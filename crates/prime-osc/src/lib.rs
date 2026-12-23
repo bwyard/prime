@@ -138,6 +138,88 @@ pub fn osc_step(phase: f32, freq: f32, sample_rate: f32, shape: fn(f32) -> f32) 
     (shape(new_phase), new_phase)
 }
 
+// ── Band-limited oscillators ─────────────────────────────────────────────────
+
+/// Distance from the smoothed jump to the sharp one, `t` samples away from it.
+fn blep_residual(t: f32) -> f32 {
+    if t >= 2.0 {
+        0.0
+    } else if t >= 1.0 {
+        (2.0 - t).powi(4) / 12.0
+    } else {
+        1.0 - t * (4.0 / 3.0 - t * t * (2.0 / 3.0 - t / 4.0))
+    }
+}
+
+/// Correction that rounds off an upward jump of height 2 at phase 0 (four-sample PolyBLEP).
+///
+/// `step` is the phase advance per sample.
+fn poly_blep(phase: f32, step: f32) -> f32 {
+    if step <= 0.0 {
+        return 0.0;
+    }
+    blep_residual((1.0 - phase) / step) - blep_residual(phase / step)
+}
+
+fn phase_step(freq: f32, sample_rate: f32) -> f32 {
+    (freq / sample_rate.max(1.0)).clamp(0.0, 0.5)
+}
+
+/// Sawtooth for audio rates: like [`osc_step`] with [`lfo_sawtooth`], with far less aliasing.
+///
+/// # Math
+///   d = freq / sample_rate
+///   new_phase = frac(phase + d)
+///   y = 2 × new_phase − 1 − blep(new_phase, d)
+///
+/// where `blep` replaces the jump with a smooth curve, two samples wide on each side.
+/// The curve also softens the top end: about 2.5 dB at 10 kHz with a 48 kHz sample rate.
+///
+/// # Returns
+/// `(sample, new_phase)` — thread `new_phase` into the next call.
+///
+/// # Edge cases
+/// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
+///
+/// # Example
+/// ```rust
+/// let (y, next) = prime_osc::saw_step(0.25, 480.0, 48_000.0);
+/// assert!((next - 0.26).abs() < 1e-6);
+/// assert!((y + 0.48).abs() < 1e-5);
+/// ```
+pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
+    let step = phase_step(freq, sample_rate);
+    let new_phase = (phase + step).fract();
+    (2.0 * new_phase - 1.0 - poly_blep(new_phase, step), new_phase)
+}
+
+/// Pulse wave for audio rates: like [`osc_step`] with [`lfo_square`], with far less aliasing.
+///
+/// # Math
+///   d = freq / sample_rate
+///   new_phase = frac(phase + d)
+///   y = square(new_phase, width) + blep(new_phase, d) − blep(frac(new_phase − width), d)
+///
+/// # Returns
+/// `(sample, new_phase)` — thread `new_phase` into the next call.
+///
+/// # Edge cases
+/// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
+/// * `width` is clamped to [0.001, 0.999]; 0.5 is a square wave
+///
+/// # Example
+/// ```rust
+/// let (y, _) = prime_osc::pulse_step(0.25, 480.0, 48_000.0, 0.5);
+/// assert_eq!(y, 1.0);
+/// ```
+pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {
+    let step = phase_step(freq, sample_rate);
+    let new_phase = (phase + step).fract();
+    let since_fall = (new_phase - width.clamp(0.001, 0.999)).rem_euclid(1.0);
+    let sample = lfo_square(new_phase, width) + poly_blep(new_phase, step) - poly_blep(since_fall, step);
+    (sample, new_phase)
+}
+
 // ── ADSR envelope ────────────────────────────────────────────────────────────
 
 /// ADSR envelope parameters. All times in seconds.
@@ -304,7 +386,7 @@ mod tests {
     #[test]
     fn sine_range() {
         (0..1000).map(|i| lfo_sine(i as f32 / 1000.0))
-            .for_each(|v| { assert!(v >= -1.0 - EPS && v <= 1.0 + EPS); });
+            .for_each(|v| { assert!((-1.0 - EPS..=1.0 + EPS).contains(&v)); });
     }
 
     // lfo_triangle
@@ -319,7 +401,7 @@ mod tests {
     #[test]
     fn triangle_range() {
         (0..1000).map(|i| lfo_triangle(i as f32 / 1000.0))
-            .for_each(|v| { assert!(v >= -1.0 - EPS && v <= 1.0 + EPS); });
+            .for_each(|v| { assert!((-1.0 - EPS..=1.0 + EPS).contains(&v)); });
     }
 
     // lfo_sawtooth
@@ -330,7 +412,7 @@ mod tests {
     #[test]
     fn sawtooth_range() {
         (0..1000).map(|i| lfo_sawtooth(i as f32 / 1000.0))
-            .for_each(|v| { assert!(v >= -1.0 - EPS && v <= 1.0 + EPS); });
+            .for_each(|v| { assert!((-1.0 - EPS..=1.0 + EPS).contains(&v)); });
     }
 
     // lfo_cosine
@@ -345,7 +427,7 @@ mod tests {
     #[test]
     fn cosine_range() {
         (0..1000).map(|i| lfo_cosine(i as f32 / 1000.0))
-            .for_each(|v| { assert!(v >= -1.0 - EPS && v <= 1.0 + EPS); });
+            .for_each(|v| { assert!((-1.0 - EPS..=1.0 + EPS).contains(&v)); });
     }
 
     // lfo_square

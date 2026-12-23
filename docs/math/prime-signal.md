@@ -181,3 +181,15 @@ jump at the deadzone boundary. The power curve $\gamma$ shapes the response:
 - $|r| > 1$ clamped to $[-1, 1]$
 - $d \geq 1$ always returns $0$
 - $\gamma \leq 0$ clamped to $0.01$
+
+## svf_step
+
+Resonant state-variable filter, solved with the trapezoidal rule (Simper, 2013). The state is the
+charge of two integrators, $s_b$ and $s_l$. With $g = \tan(\pi f_c / f_s)$ and $k = 1/Q$:
+
+$$b = \frac{s_b + g\,(x - s_l)}{1 + g\,(g + k)} \qquad l = s_l + g\,b \qquad h = x - k\,b - l$$
+
+$$s_b' = 2b - s_b \qquad s_l' = 2l - s_l$$
+
+The gain at $f_c$ is $Q$ for the low-pass and high-pass outputs. Stability does not depend on the cutoff
+staying still, so it can move every sample.

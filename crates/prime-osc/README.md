@@ -8,6 +8,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 
 - `lfo_sine` / `lfo_cosine` / `lfo_triangle` / `lfo_sawtooth` / `lfo_square` — LFO shapes from a phase value
 - `osc_step` — advance phase by one sample, returns `(sample, next_phase)`
+- `saw_step` / `pulse_step` — band-limited sawtooth and pulse for audio rates
 - `adsr_step` — ADSR envelope simulation, returns `(level, next_state)`
 - `AdsrParams` / `AdsrState` / `AdsrStage` — envelope state types
 

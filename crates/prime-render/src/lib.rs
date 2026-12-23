@@ -80,6 +80,70 @@ pub fn render<S>(
     samples
 }
 
+/// The scan loop of [`render`], one sample at a time. Made by [`samples`].
+pub struct Samples<S, F> {
+    // Empty only while `step` runs, which takes the state by value.
+    state: Option<S>,
+    next_sample: u64,
+    dt: f64,
+    step: F,
+}
+
+impl<S, F> Samples<S, F> {
+    /// The state after the last sample taken. Pass it to [`samples`] to carry on from there.
+    ///
+    /// # Panics
+    /// If an earlier call to `step` panicked, which loses the state.
+    pub fn into_state(self) -> S {
+        self.state.expect("step panicked and lost the state")
+    }
+}
+
+impl<S, F: Fn(S, f64) -> (f32, S)> Iterator for Samples<S, F> {
+    type Item = f32;
+
+    fn next(&mut self) -> Option<f32> {
+        let time = self.next_sample as f64 * self.dt;
+        let (sample, next_state) = (self.step)(self.state.take()?, time);
+        self.state = Some(next_state);
+        self.next_sample += 1;
+        Some(sample)
+    }
+}
+
+/// Render without an end and without allocating, for audio that arrives in blocks.
+///
+/// Gives the same samples as [`render`], however they are divided into blocks. The caller owns the
+/// buffer, so writing to it stays outside PRIME.
+///
+/// To fill a buffer, put it first: `buffer.iter_mut().zip(&mut source)`. The other way round, `zip`
+/// takes one sample too many and drops it.
+///
+/// # Math
+///   t_n = n / sample_rate, for n = start_sample, start_sample + 1, …
+///   output_n, state_{n+1} = step(state_n, t_n)
+///
+/// # Example
+/// ```rust
+/// use prime_render::samples;
+///
+/// let count = |n: u32, _t: f64| (n as f32, n + 1);
+/// let mut first = samples(0, 48_000, 0, count);
+/// let block: Vec<f32> = first.by_ref().take(3).collect();
+/// assert_eq!(block, [0.0, 1.0, 2.0]);
+///
+/// let mut second = samples(first.into_state(), 48_000, 3, count);
+/// assert_eq!(second.next(), Some(3.0));
+/// ```
+pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
+    initial_state: S,
+    sample_rate: u32,
+    start_sample: u64,
+    step: F,
+) -> Samples<S, F> {
+    Samples { state: Some(initial_state), next_sample: start_sample, dt: 1.0 / f64::from(sample_rate), step }
+}
+
 /// Render a stereo audio buffer by folding a pure step function over time.
 ///
 /// Identical to [`render`] but the step function produces a `(left, right)`

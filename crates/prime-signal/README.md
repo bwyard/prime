@@ -9,6 +9,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `smoothdamp` / `smoothdamp_vec2` / `smoothdamp_vec3` — Unity-style smooth follow
 - `spring` / `spring_vec2` / `spring_vec3` — spring-damper simulation
 - `low_pass` / `high_pass` — first-order filters
+- `svf_step` — resonant low-pass, band-pass and high-pass in one step
 - `deadzone` — input deadzone with curve shaping
 
 ## Usage

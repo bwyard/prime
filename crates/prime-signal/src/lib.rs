@@ -5,6 +5,7 @@
 //! - [`spring`] — Hooke spring with damping (oscillating follow)
 //! - [`low_pass`] — exponential low-pass filter (smooth noisy input)
 //! - [`high_pass`] — exponential high-pass filter (isolate fast changes)
+//! - [`svf_step`] — resonant state-variable filter (audio)
 //! - [`deadzone`] — axis deadzone and response curve (gamepad input)
 
 /// Smoothly damps a value toward a target using a critically damped spring.
@@ -204,6 +205,67 @@ pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
 pub fn high_pass(previous_lp: f32, input: f32, time_constant: f32, dt: f32) -> (f32, f32) {
     let new_lp = low_pass(previous_lp, input, time_constant, dt);
     (input - new_lp, new_lp)
+}
+
+/// State of [`svf_step`]. Thread it forward from sample to sample.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SvfState {
+    /// Charge of the band-pass integrator.
+    pub band: f32,
+    /// Charge of the low-pass integrator.
+    pub low: f32,
+}
+
+impl SvfState {
+    /// A filter that has heard nothing yet.
+    pub const REST: Self = Self { band: 0.0, low: 0.0 };
+}
+
+/// The three outputs of [`svf_step`], all from the same input sample.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SvfOutput {
+    pub low: f32,
+    pub band: f32,
+    pub high: f32,
+}
+
+/// Resonant state-variable filter: low-pass, band-pass and high-pass, 12 dB per octave.
+///
+/// Uses trapezoidal integration, so it stays stable and in tune while the cutoff moves every sample.
+///
+/// # Math
+///   g = tan(π × cutoff / sample_rate),  k = 1 / q
+///   v3 = input − s_low
+///   band = (s_band + g × v3) / (1 + g × (g + k))
+///   low  = s_low + g × band
+///   high = input − k × band − low
+///   s_band' = 2 × band − s_band,  s_low' = 2 × low − s_low
+///
+/// # Arguments
+/// * `q` - Resonance. `1/√2` is flat, higher values lift the cutoff by a factor of `q`.
+///
+/// # Returns
+/// `(output, new_state)` — thread `new_state` into the next call.
+///
+/// # Edge cases
+/// * `cutoff` is clamped to [1 Hz, 0.49 × sample_rate]
+/// * `q` is clamped to at least 0.01
+///
+/// # Example
+/// ```rust
+/// use prime_signal::{svf_step, SvfState};
+/// let settled = (0..4_800).fold(SvfState::REST, |s, _| svf_step(s, 1.0, 200.0, 0.7, 48_000.0).1);
+/// let (out, _) = svf_step(settled, 1.0, 200.0, 0.7, 48_000.0);
+/// assert!((out.low - 1.0).abs() < 1e-3 && out.high.abs() < 1e-3);
+/// ```
+pub fn svf_step(state: SvfState, input: f32, cutoff: f32, q: f32, sample_rate: f32) -> (SvfOutput, SvfState) {
+    let ratio = (cutoff / sample_rate.max(1.0)).min(0.49).max(1.0 / sample_rate.max(1.0));
+    let g = (std::f32::consts::PI * ratio).tan();
+    let k = 1.0 / q.max(0.01);
+    let band = (state.band + g * (input - state.low)) / (1.0 + g * (g + k));
+    let low = state.low + g * band;
+    let output = SvfOutput { low, band, high: input - k * band - low };
+    (output, SvfState { band: 2.0 * band - state.band, low: 2.0 * low - state.low })
 }
 
 /// Apply deadzone and response curve to a raw axis value.
