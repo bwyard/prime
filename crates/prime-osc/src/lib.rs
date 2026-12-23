@@ -220,6 +220,103 @@ pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, 
     (sample, new_phase)
 }
 
+/// Distance from the smoothed corner to the sharp one, `t` samples away from it, for a slope change of 2.
+///
+/// The integral of [`blep_residual`] from `t` to 2.
+fn blamp_residual(t: f32) -> f32 {
+    if t >= 2.0 {
+        0.0
+    } else if t >= 1.0 {
+        (2.0 - t).powi(5) / 60.0
+    } else {
+        7.0 / 15.0 - t * (1.0 - t * (2.0 / 3.0 - t * t * (1.0 / 6.0 - t / 20.0)))
+    }
+}
+
+/// Correction that rounds off a corner at phase 0 whose slope rises by 2 per sample.
+fn poly_blamp(phase: f32, step: f32) -> f32 {
+    if step <= 0.0 {
+        return 0.0;
+    }
+    blamp_residual((1.0 - phase) / step) + blamp_residual(phase / step)
+}
+
+/// Triangle for audio rates: like [`osc_step`] with [`lfo_triangle`], with far less aliasing.
+///
+/// # Math
+///   d = freq / sample_rate
+///   new_phase = frac(phase + d)
+///   y = triangle(new_phase) + 4d × (blamp(frac(new_phase − 0.75), d) − blamp(frac(new_phase − 0.25), d))
+///
+/// where `blamp` replaces each corner with a smooth curve, two samples wide on each side.
+///
+/// # Returns
+/// `(sample, new_phase)` — thread `new_phase` into the next call.
+///
+/// # Edge cases
+/// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
+///
+/// # Example
+/// ```rust
+/// let (y, next) = prime_osc::triangle_step(0.115, 480.0, 48_000.0);
+/// assert!((next - 0.125).abs() < 1e-6);
+/// assert!((y - 0.5).abs() < 1e-5);
+/// ```
+pub fn triangle_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
+    let step = phase_step(freq, sample_rate);
+    let new_phase = (phase + step).fract();
+    let since = |corner: f32| (new_phase - corner).rem_euclid(1.0);
+    let rounding = poly_blamp(since(0.75), step) - poly_blamp(since(0.25), step);
+    (lfo_triangle(new_phase) + 4.0 * step * rounding, new_phase)
+}
+
+// ── Curves ───────────────────────────────────────────────────────────────────
+
+/// How far an exponential approach has come at `t`, scaled to arrive exactly at `t = 1`.
+///
+/// # Math
+///   y = (1 − e^(−bend × t)) / (1 − e^(−bend))
+///   bend = 0 → y = t
+///
+/// # Arguments
+/// * `t` - Time as a share of the whole, clamped to [0, 1]
+/// * `bend` - 0 is a straight line. At 7 half the way is done after a tenth of the time.
+///   Below 0 counts as 0.
+///
+/// # Example
+/// ```rust
+/// assert_eq!(prime_osc::exp_curve(0.5, 0.0), 0.5);
+/// assert!((prime_osc::exp_curve(0.1, 7.0) - 0.504).abs() < 1e-3);
+/// ```
+pub fn exp_curve(t: f32, bend: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    if bend > 0.0 {
+        (-bend * t).exp_m1() / (-bend).exp_m1()
+    } else {
+        t
+    }
+}
+
+/// Pitch on the way from one frequency to another, by equal intervals in equal times.
+///
+/// # Math
+///   y = from × (to / from)^t
+///
+/// # Arguments
+/// * `t` - Share of the way, clamped to [0, 1]
+///
+/// # Edge cases
+/// * Frequencies below 0.001 count as 0.001, because no interval leads to 0
+///
+/// # Example
+/// ```rust
+/// assert!((prime_osc::glide(110.0, 440.0, 0.5) - 220.0).abs() < 1e-3);
+/// ```
+pub fn glide(from: f32, to: f32, t: f32) -> f32 {
+    let (from, to) = (from.max(1e-3), to.max(1e-3));
+    from * (to / from).powf(t.clamp(0.0, 1.0))
+}
+
 // ── ADSR envelope ────────────────────────────────────────────────────────────
 
 /// ADSR envelope parameters. All times in seconds.
@@ -296,6 +393,31 @@ impl AdsrState {
 /// assert!(v > 0.0);
 /// ```
 pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> (f32, AdsrState) {
+    adsr_curve_step(state, params, 0.0, gate, dt)
+}
+
+/// [`adsr_step`] with a decay and release that fall fast at first and then level out.
+///
+/// # Math
+///   Decay:   value = lerp(1, sustain, curve(elapsed / decay))
+///   Release: value = sustain_at_release × (1 − curve(elapsed / release))
+///
+/// where `curve` is [`exp_curve`] with this `bend`. Attack and all times are those of [`adsr_step`].
+///
+/// # Arguments
+/// * `bend` - 0 gives [`adsr_step`]. Struck and plucked sounds are around 5.
+///
+/// # Returns
+/// `(value, new_state)` — thread `new_state` forward.
+///
+/// # Example
+/// ```rust
+/// use prime_osc::{adsr_curve_step, AdsrParams, AdsrState};
+/// let params = AdsrParams { attack: 0.0, decay: 0.1, sustain: 0.0, release: 0.1 };
+/// let halfway = (0..51).fold((0.0, AdsrState::IDLE), |(_, s), _| adsr_curve_step(s, &params, 5.0, true, 0.001));
+/// assert!((halfway.0 - 0.076).abs() < 1e-3);
+/// ```
+pub fn adsr_curve_step(state: AdsrState, params: &AdsrParams, bend: f32, gate: bool, dt: f32) -> (f32, AdsrState) {
     let attack = params.attack.max(1e-4);
     let decay = params.decay.max(1e-4);
     let release = params.release.max(1e-4);
@@ -317,7 +439,7 @@ pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> 
 
         (AdsrStage::Release, false) => {
             let t = (state.elapsed / release).min(1.0);
-            let new_val = state.value * (1.0 - t);
+            let new_val = state.value * (1.0 - exp_curve(t, bend));
             let new_elapsed = state.elapsed + dt;
             if new_elapsed >= release {
                 (0.0, AdsrState::IDLE)
@@ -351,7 +473,7 @@ pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> 
         (AdsrStage::Decay, true) => {
             let new_elapsed = state.elapsed + dt;
             let t = (new_elapsed / decay).min(1.0);
-            let new_val = 1.0 + (sustain - 1.0) * t;
+            let new_val = 1.0 + (sustain - 1.0) * exp_curve(t, bend);
             if new_elapsed >= decay {
                 (sustain, AdsrState { stage: AdsrStage::Sustain, value: sustain, elapsed: 0.0 })
             } else {
