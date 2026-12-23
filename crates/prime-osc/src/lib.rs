@@ -134,7 +134,7 @@ pub fn lfo_square(phase: f32, width: f32) -> f32 {
 /// ```
 pub fn osc_step(phase: f32, freq: f32, sample_rate: f32, shape: fn(f32) -> f32) -> (f32, f32) {
     let sr = sample_rate.max(1.0);
-    let new_phase = (phase + freq / sr).fract();
+    let new_phase = turn(phase + freq / sr);
     (shape(new_phase), new_phase)
 }
 
@@ -159,6 +159,31 @@ fn poly_blep(phase: f32, step: f32) -> f32 {
         return 0.0;
     }
     blep_residual((1.0 - phase) / step) - blep_residual(phase / step)
+}
+
+/// `x.fract()`, without its library call for a phase that is at most one turn too far.
+fn turn(x: f32) -> f32 {
+    if (0.0..1.0).contains(&x) {
+        // Like the library, never a negative zero.
+        x + 0.0
+    } else if (1.0..2.0).contains(&x) {
+        x - 1.0
+    } else {
+        x.fract()
+    }
+}
+
+/// `x.rem_euclid(1.0)`, without its library call for a phase that is at most one turn off.
+fn turn_forward(x: f32) -> f32 {
+    if x > -1.0 && x < 0.0 {
+        x + 1.0
+    } else if (0.0..1.0).contains(&x) {
+        x
+    } else if (1.0..2.0).contains(&x) {
+        x - 1.0
+    } else {
+        x.rem_euclid(1.0)
+    }
 }
 
 fn phase_step(freq: f32, sample_rate: f32) -> f32 {
@@ -189,7 +214,7 @@ fn phase_step(freq: f32, sample_rate: f32) -> f32 {
 /// ```
 pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
-    let new_phase = (phase + step).fract();
+    let new_phase = turn(phase + step);
     (2.0 * new_phase - 1.0 - poly_blep(new_phase, step), new_phase)
 }
 
@@ -214,8 +239,8 @@ pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
 /// ```
 pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
-    let new_phase = (phase + step).fract();
-    let since_fall = (new_phase - width.clamp(0.001, 0.999)).rem_euclid(1.0);
+    let new_phase = turn(phase + step);
+    let since_fall = turn_forward(new_phase - width.clamp(0.001, 0.999));
     let sample = lfo_square(new_phase, width) + poly_blep(new_phase, step) - poly_blep(since_fall, step);
     (sample, new_phase)
 }
@@ -264,8 +289,8 @@ fn poly_blamp(phase: f32, step: f32) -> f32 {
 /// ```
 pub fn triangle_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
-    let new_phase = (phase + step).fract();
-    let since = |corner: f32| (new_phase - corner).rem_euclid(1.0);
+    let new_phase = turn(phase + step);
+    let since = |corner: f32| turn_forward(new_phase - corner);
     let rounding = poly_blamp(since(0.75), step) - poly_blamp(since(0.25), step);
     (lfo_triangle(new_phase) + 4.0 * step * rounding, new_phase)
 }
@@ -619,5 +644,29 @@ mod tests {
             |(_, s), _| adsr_step(s, &params, false, 0.016),
         );
         assert!(v.abs() < 0.01);
+    }
+}
+
+#[cfg(test)]
+mod turn_tests {
+    use super::{turn, turn_forward};
+
+    /// Every kind of value a phase can have, and the ones it should never have.
+    fn phases() -> impl Iterator<Item = f32> {
+        let near_whole = (-3..=3).flat_map(|whole| {
+            let whole = whole as f32;
+            [whole.next_down(), whole, whole.next_up()]
+        });
+        (-40_000..40_000).map(|n| n as f32 / 9_999.7).chain(near_whole).chain([
+            -0.0, 1e-30, -1e-30, 1e9, -1e9, f32::MAX, f32::INFINITY, f32::NAN,
+        ])
+    }
+
+    #[test]
+    fn a_turn_is_bit_for_bit_what_the_library_gives() {
+        for x in phases() {
+            assert_eq!(turn(x).to_bits(), x.fract().to_bits(), "{x}");
+            assert_eq!(turn_forward(x).to_bits(), x.rem_euclid(1.0).to_bits(), "{x}");
+        }
     }
 }
