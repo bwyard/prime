@@ -25,7 +25,7 @@
 ///   new_value = target + (change + temp) / k
 ///
 /// The polynomial denominator `k` approximates the exact exponential decay.
-/// Error < 0.1% for typical dt values (< 0.1s).
+/// Error is about 0.1% while `dt` is below a third of `smooth_time`, and grows quickly above that.
 ///
 /// # Arguments
 /// * `current` - Current value

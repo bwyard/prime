@@ -48,7 +48,8 @@ pub fn prng_next(seed: u32) -> (f32, u32) {
     let z1 = (z0 ^ (z0 >> 15)).wrapping_mul(z0 | 1);
     let z2 = z1 ^ z1.wrapping_add((z1 ^ (z1 >> 7)).wrapping_mul(z1 | 61));
     let value = (z2 ^ (z2 >> 14)) as f64 / 4_294_967_296.0;
-    (value as f32, z0)
+    // The largest draws round up to 1.0 as f32.
+    ((value as f32).min(1.0_f32.next_down()), z0)
 }
 
 /// Float in `[min, max)`. Returns `(min, seed)` when `min >= max`.
@@ -60,10 +61,10 @@ pub fn prng_next(seed: u32) -> (f32, u32) {
 pub fn prng_range_f32(seed: u32, min: f32, max: f32) -> (f32, u32) {
     if min >= max { return (min, seed); }
     let (v, next) = prng_next(seed);
-    (min + v * (max - min), next)
+    ((min + v * (max - min)).min(max.next_down()), next)
 }
 
-/// Integer in `[0, n)`.
+/// Integer in `[0, n)`. Returns 0 when `n` is 0.
 /// ```rust
 /// # use prime_random::prng_range_usize;
 /// let (i, _) = prng_range_usize(0, 10);
@@ -71,7 +72,7 @@ pub fn prng_range_f32(seed: u32, min: f32, max: f32) -> (f32, u32) {
 /// ```
 pub fn prng_range_usize(seed: u32, n: usize) -> (usize, u32) {
     let (v, next) = prng_next(seed);
-    ((v * n as f32) as usize, next)
+    (((v * n as f32) as usize).min(n.saturating_sub(1)), next)
 }
 
 /// Bool with probability `p` of true. Clamps `p` to `[0, 1]`.
@@ -115,7 +116,7 @@ pub fn prng_next_64(seed: u64) -> (f64, u64) {
     let z1 = (z0 ^ (z0 >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
     let z2 = (z1 ^ (z1 >> 27)).wrapping_mul(0x94D049BB133111EB);
     let z3 = z2 ^ (z2 >> 31);
-    (z3 as f64 / u64::MAX as f64, z0)
+    ((z3 as f64 / u64::MAX as f64).min(1.0_f64.next_down()), z0)
 }
 
 /// 64-bit float in [min, max).
@@ -127,7 +128,7 @@ pub fn prng_next_64(seed: u64) -> (f64, u64) {
 pub fn prng_range_f64(seed: u64, min: f64, max: f64) -> (f64, u64) {
     if min >= max { return (min, seed); }
     let (v, next) = prng_next_64(seed);
-    (min + v * (max - min), next)
+    ((min + v * (max - min)).min(max.next_down()), next)
 }
 
 /// 64-bit Gaussian via Box-Muller. Higher precision than f32 variant.
