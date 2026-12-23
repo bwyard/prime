@@ -9,6 +9,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `render` — fold a mono step function over a sample buffer
 - `render_stereo` — fold a stereo step function over an interleaved buffer
 - `render_fold` — fold with an accumulator (collect events, gather analysis data)
+- `samples` — the same loop as an iterator, for filling audio buffers block by block without allocating
 
 ## Usage
 
