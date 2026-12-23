@@ -285,6 +285,7 @@ impl AdsrState {
 ///
 /// # Edge cases
 /// * Gate goes false mid-attack → transitions immediately to release.
+/// * Gate goes true mid-release → attack restarts from 0.
 /// * Zero attack time → jumps directly to decay in one step.
 ///
 /// # Example
@@ -327,8 +328,8 @@ pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> 
 
         // Gate on
         (AdsrStage::Done, true) | (AdsrStage::Release, true) => {
-            // (Re-)trigger: restart from attack
-            let new_elapsed = state.elapsed + dt;
+            // (Re-)trigger: restart from attack. `state.elapsed` still holds the release time.
+            let new_elapsed = dt;
             let new_val = (new_elapsed / attack).min(1.0);
             if new_elapsed >= attack {
                 (1.0, AdsrState { stage: AdsrStage::Decay, value: 1.0, elapsed: 0.0 })

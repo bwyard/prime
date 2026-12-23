@@ -4,7 +4,7 @@
 //! buffer is the result of folding a pure step function over time:
 //!
 //! ```text
-//! output[n] = f(state_n, t_n)   where   state_{n+1} = step(state_n, t_n).sample_rate
+//! output[n] = f(state_n, t_n)   where   state_{n+1} = step(state_n, t_n)
 //! ```
 //!
 //! `render` is the only place in PRIME where ADVANCE is the *explicit* design.
@@ -42,7 +42,7 @@
 /// * `step`          — pure function: `(state, time_in_seconds) → (sample, next_state)`
 ///
 /// # Returns
-/// `Vec<f32>` of exactly `num_samples` mono samples in [-1.0, 1.0].
+/// `Vec<f32>` of exactly `num_samples` mono samples, as `step` returned them.
 ///
 /// # Edge cases
 /// * `num_samples == 0` → returns empty `Vec`
