@@ -167,3 +167,29 @@ $$\text{saw}(p) = 2p - 1 - b(p) \qquad \text{pulse}(p, w) = \text{square}(p, w) 
 The curve scales a partial at frequency $f$ by $\text{sinc}^4(f / f_s)$, which is −2.5 dB at 10 kHz with
 $f_s$ = 48 kHz. For a sawtooth at 1010 Hz, the loudest false tone below 10 kHz is 82 dB under the
 fundamental. The plain sawtooth reaches 32 dB, and a two-sample correction 57 dB.
+
+## Band-limited triangle
+
+A triangle has corners instead of jumps. Its false tones are weaker, but at 3.5 kHz they still reach
+31 dB under the note. PolyBLAMP rounds the corners with the integral of the curve above. For a slope
+that rises by 2 per sample, $t$ samples away:
+
+$$R(t) = \int_t^2 r(u)\,du = \begin{cases} \tfrac{7}{15} - t + \tfrac{2}{3}t^2 - \tfrac{1}{6}t^4 + \tfrac{1}{20}t^5 & 0 \le t < 1 \ \tfrac{1}{60}(2 - t)^5 & 1 \le t < 2 \ 0 & t \ge 2 \end{cases}$$
+
+The slope of a triangle changes by $8d$ per sample at phase 0.75 and by $-8d$ at 0.25, so each corner
+gets $\pm 4d\,R$, counted on both of its sides.
+
+## Exponential curve
+
+$$c(t) = \frac{1 - e^{-kt}}{1 - e^{-k}} \qquad c(t) = t \text{ for } k = 0$$
+
+A circuit that empties through a resistor loses the same share in equal times and never arrives.
+Dividing by $1 - e^{-k}$ makes it arrive exactly at $t = 1$, so an envelope keeps its written times.
+`adsr_curve_step` puts $c$ in the place of $t$ in decay and release.
+
+## Glide
+
+$$f(t) = f_0 \left(\frac{f_1}{f_0}\right)^t$$
+
+Hearing follows ratios. A straight line in hertz seems to hang and then drop; this one passes equal
+intervals in equal times.
