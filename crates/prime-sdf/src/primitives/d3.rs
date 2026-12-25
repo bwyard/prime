@@ -96,35 +96,76 @@ mod tests {
     use super::*;
 
     const EPSILON: f32 = 1e-5;
-    fn approx_eq(a: f32, b: f32) -> bool { (a - b).abs() < EPSILON }
+    fn approx_eq(a: f32, b: f32) -> bool {
+        (a - b).abs() < EPSILON
+    }
 
     #[test]
-    fn sphere_outside() { assert!(approx_eq(sphere(Vec3::new(2.0, 0.0, 0.0), Vec3::ZERO, 1.0), 1.0)); }
+    fn sphere_outside() {
+        assert!(approx_eq(
+            sphere(Vec3::new(2.0, 0.0, 0.0), Vec3::ZERO, 1.0),
+            1.0
+        ));
+    }
     #[test]
-    fn sphere_inside() { assert!(approx_eq(sphere(Vec3::ZERO, Vec3::ZERO, 2.0), -2.0)); }
+    fn sphere_inside() {
+        assert!(approx_eq(sphere(Vec3::ZERO, Vec3::ZERO, 2.0), -2.0));
+    }
     #[test]
-    fn sphere_on_surface() { assert!(approx_eq(sphere(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, 1.0), 0.0)); }
+    fn sphere_on_surface() {
+        assert!(approx_eq(
+            sphere(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, 1.0),
+            0.0
+        ));
+    }
     #[test]
-    fn box_3d_outside() { assert!(approx_eq(box_3d(Vec3::new(3.0, 0.0, 0.0), Vec3::ZERO, Vec3::ONE), 2.0)); }
+    fn box_3d_outside() {
+        assert!(approx_eq(
+            box_3d(Vec3::new(3.0, 0.0, 0.0), Vec3::ZERO, Vec3::ONE),
+            2.0
+        ));
+    }
     #[test]
-    fn plane_above() { assert!(approx_eq(plane(Vec3::new(0.0, 5.0, 0.0), Vec3::Y, 0.0), 5.0)); }
+    fn plane_above() {
+        assert!(approx_eq(
+            plane(Vec3::new(0.0, 5.0, 0.0), Vec3::Y, 0.0),
+            5.0
+        ));
+    }
     #[test]
-    fn plane_below() { assert!(approx_eq(plane(Vec3::new(0.0, -3.0, 0.0), Vec3::Y, 0.0), -3.0)); }
+    fn plane_below() {
+        assert!(approx_eq(
+            plane(Vec3::new(0.0, -3.0, 0.0), Vec3::Y, 0.0),
+            -3.0
+        ));
+    }
     #[test]
     fn torus_outside() {
-        assert!(approx_eq(torus(Vec3::new(6.0, 0.0, 0.0), Vec3::ZERO, 3.0, 1.0), 2.0));
+        assert!(approx_eq(
+            torus(Vec3::new(6.0, 0.0, 0.0), Vec3::ZERO, 3.0, 1.0),
+            2.0
+        ));
     }
     #[test]
     fn torus_inside() {
-        assert!(approx_eq(torus(Vec3::new(3.0, 0.5, 0.0), Vec3::ZERO, 3.0, 1.0), -0.5));
+        assert!(approx_eq(
+            torus(Vec3::new(3.0, 0.5, 0.0), Vec3::ZERO, 3.0, 1.0),
+            -0.5
+        ));
     }
     #[test]
     fn torus_on_surface() {
-        assert!(approx_eq(torus(Vec3::new(4.0, 0.0, 0.0), Vec3::ZERO, 3.0, 1.0), 0.0));
+        assert!(approx_eq(
+            torus(Vec3::new(4.0, 0.0, 0.0), Vec3::ZERO, 3.0, 1.0),
+            0.0
+        ));
     }
     #[test]
     fn cylinder_outside() {
-        assert!(approx_eq(cylinder(Vec3::new(3.0, 0.0, 0.0), Vec3::ZERO, 2.0, 1.0), 2.0));
+        assert!(approx_eq(
+            cylinder(Vec3::new(3.0, 0.0, 0.0), Vec3::ZERO, 2.0, 1.0),
+            2.0
+        ));
     }
     #[test]
     fn cylinder_inside() {
@@ -132,21 +173,39 @@ mod tests {
     }
     #[test]
     fn cylinder_on_curved_surface() {
-        assert!(approx_eq(cylinder(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, 2.0, 1.0), 0.0));
+        assert!(approx_eq(
+            cylinder(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, 2.0, 1.0),
+            0.0
+        ));
     }
     #[test]
     fn capsule_3d_midpoint() {
-        let d = capsule_3d(Vec3::new(1.0, 1.0, 0.0), Vec3::ZERO, Vec3::new(0.0, 2.0, 0.0), 0.5);
+        let d = capsule_3d(
+            Vec3::new(1.0, 1.0, 0.0),
+            Vec3::ZERO,
+            Vec3::new(0.0, 2.0, 0.0),
+            0.5,
+        );
         assert!(approx_eq(d, 0.5));
     }
     #[test]
     fn capsule_3d_endpoint() {
-        let d = capsule_3d(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, Vec3::new(0.0, 2.0, 0.0), 0.5);
+        let d = capsule_3d(
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::ZERO,
+            Vec3::new(0.0, 2.0, 0.0),
+            0.5,
+        );
         assert!(approx_eq(d, 0.5));
     }
     #[test]
     fn capsule_3d_on_surface() {
-        let d = capsule_3d(Vec3::new(0.5, 1.0, 0.0), Vec3::ZERO, Vec3::new(0.0, 2.0, 0.0), 0.5);
+        let d = capsule_3d(
+            Vec3::new(0.5, 1.0, 0.0),
+            Vec3::ZERO,
+            Vec3::new(0.0, 2.0, 0.0),
+            0.5,
+        );
         assert!(approx_eq(d, 0.0));
     }
 }

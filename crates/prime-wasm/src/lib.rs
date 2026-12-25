@@ -24,17 +24,65 @@ use wasm_bindgen::prelude::*;
 // prime-noise
 // ---------------------------------------------------------------------------
 
-#[wasm_bindgen] pub fn value_noise_2d(x: f32, y: f32) -> f32 { prime_noise::value_noise_2d(x, y) }
-#[wasm_bindgen] pub fn perlin_2d(x: f32, y: f32) -> f32 { prime_noise::perlin_2d(x, y) }
-#[wasm_bindgen] pub fn fbm_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 { prime_noise::fbm_2d(x, y, octaves, lacunarity, gain) }
-#[wasm_bindgen] pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 { prime_noise::worley_2d(x, y, seed) }
-#[wasm_bindgen] pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 { prime_noise::value_noise_3d(x, y, z) }
-#[wasm_bindgen] pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 { prime_noise::perlin_3d(x, y, z) }
-#[wasm_bindgen] pub fn fbm_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 { prime_noise::fbm_3d(x, y, z, octaves, lacunarity, gain) }
-#[wasm_bindgen] pub fn simplex_2d(x: f32, y: f32) -> f32 { prime_noise::simplex_2d(x, y) }
-#[wasm_bindgen] pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 { prime_noise::simplex_3d(x, y, z) }
-#[wasm_bindgen] pub fn domain_warp_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32, warp_scale: f32) -> f32 { prime_noise::domain_warp_2d(x, y, octaves, lacunarity, gain, warp_scale) }
-#[wasm_bindgen] pub fn domain_warp_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32, warp_scale: f32) -> f32 { prime_noise::domain_warp_3d(x, y, z, octaves, lacunarity, gain, warp_scale) }
+#[wasm_bindgen]
+pub fn value_noise_2d(x: f32, y: f32) -> f32 {
+    prime_noise::value_noise_2d(x, y)
+}
+#[wasm_bindgen]
+pub fn perlin_2d(x: f32, y: f32) -> f32 {
+    prime_noise::perlin_2d(x, y)
+}
+#[wasm_bindgen]
+pub fn fbm_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
+    prime_noise::fbm_2d(x, y, octaves, lacunarity, gain)
+}
+#[wasm_bindgen]
+pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
+    prime_noise::worley_2d(x, y, seed)
+}
+#[wasm_bindgen]
+pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 {
+    prime_noise::value_noise_3d(x, y, z)
+}
+#[wasm_bindgen]
+pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
+    prime_noise::perlin_3d(x, y, z)
+}
+#[wasm_bindgen]
+pub fn fbm_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
+    prime_noise::fbm_3d(x, y, z, octaves, lacunarity, gain)
+}
+#[wasm_bindgen]
+pub fn simplex_2d(x: f32, y: f32) -> f32 {
+    prime_noise::simplex_2d(x, y)
+}
+#[wasm_bindgen]
+pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
+    prime_noise::simplex_3d(x, y, z)
+}
+#[wasm_bindgen]
+pub fn domain_warp_2d(
+    x: f32,
+    y: f32,
+    octaves: u32,
+    lacunarity: f32,
+    gain: f32,
+    warp_scale: f32,
+) -> f32 {
+    prime_noise::domain_warp_2d(x, y, octaves, lacunarity, gain, warp_scale)
+}
+#[wasm_bindgen]
+pub fn domain_warp_3d(
+    x: f32,
+    y: f32,
+    z: f32,
+    octaves: u32,
+    lacunarity: f32,
+    gain: f32,
+    warp_scale: f32,
+) -> f32 {
+    prime_noise::domain_warp_3d(x, y, z, octaves, lacunarity, gain, warp_scale)
+}
 
 /// 2D curl noise. Returns `[cx, cy]`.
 #[wasm_bindgen]
@@ -54,50 +102,170 @@ pub fn curl_3d(x: f32, y: f32, z: f32, eps: f32) -> Box<[f32]> {
 // prime-interp
 // ---------------------------------------------------------------------------
 
-#[wasm_bindgen] pub fn lerp(a: f32, b: f32, t: f32) -> f32 { prime_interp::lerp(a, b, t) }
-#[wasm_bindgen] pub fn inv_lerp(a: f32, b: f32, v: f32) -> f32 { prime_interp::inv_lerp(a, b, v) }
-#[wasm_bindgen] pub fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 { prime_interp::remap(value, in_min, in_max, out_min, out_max) }
+#[wasm_bindgen]
+pub fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    prime_interp::lerp(a, b, t)
+}
+#[wasm_bindgen]
+pub fn inv_lerp(a: f32, b: f32, v: f32) -> f32 {
+    prime_interp::inv_lerp(a, b, v)
+}
+#[wasm_bindgen]
+pub fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 {
+    prime_interp::remap(value, in_min, in_max, out_min, out_max)
+}
 /// Smoothstep over [0, 1]. Convenience alias for smoothstep(0, 1, t).
-#[wasm_bindgen] pub fn smoothstep(t: f32) -> f32 { prime_interp::smoothstep(0.0, 1.0, t) }
+#[wasm_bindgen]
+pub fn smoothstep(t: f32) -> f32 {
+    prime_interp::smoothstep(0.0, 1.0, t)
+}
 /// Smootherstep over [0, 1]. Convenience alias for smootherstep(0, 1, t).
-#[wasm_bindgen] pub fn smootherstep(t: f32) -> f32 { prime_interp::smootherstep(0.0, 1.0, t) }
+#[wasm_bindgen]
+pub fn smootherstep(t: f32) -> f32 {
+    prime_interp::smootherstep(0.0, 1.0, t)
+}
 /// Smoothstep with explicit edge range.
-#[wasm_bindgen] pub fn smoothstep_range(edge0: f32, edge1: f32, x: f32) -> f32 { prime_interp::smoothstep(edge0, edge1, x) }
+#[wasm_bindgen]
+pub fn smoothstep_range(edge0: f32, edge1: f32, x: f32) -> f32 {
+    prime_interp::smoothstep(edge0, edge1, x)
+}
 /// Smootherstep with explicit edge range.
-#[wasm_bindgen] pub fn smootherstep_range(edge0: f32, edge1: f32, x: f32) -> f32 { prime_interp::smootherstep(edge0, edge1, x) }
-#[wasm_bindgen] pub fn clamp(value: f32, min: f32, max: f32) -> f32 { value.clamp(min, max) }
-#[wasm_bindgen] pub fn ease_in_quad(t: f32) -> f32 { prime_interp::ease_in_quad(t) }
-#[wasm_bindgen] pub fn ease_out_quad(t: f32) -> f32 { prime_interp::ease_out_quad(t) }
-#[wasm_bindgen] pub fn ease_in_out_quad(t: f32) -> f32 { prime_interp::ease_in_out_quad(t) }
-#[wasm_bindgen] pub fn ease_in_cubic(t: f32) -> f32 { prime_interp::ease_in_cubic(t) }
-#[wasm_bindgen] pub fn ease_out_cubic(t: f32) -> f32 { prime_interp::ease_out_cubic(t) }
-#[wasm_bindgen] pub fn ease_in_out_cubic(t: f32) -> f32 { prime_interp::ease_in_out_cubic(t) }
-#[wasm_bindgen] pub fn ease_in_quart(t: f32) -> f32 { prime_interp::ease_in_quart(t) }
-#[wasm_bindgen] pub fn ease_out_quart(t: f32) -> f32 { prime_interp::ease_out_quart(t) }
-#[wasm_bindgen] pub fn ease_in_out_quart(t: f32) -> f32 { prime_interp::ease_in_out_quart(t) }
-#[wasm_bindgen] pub fn ease_in_quint(t: f32) -> f32 { prime_interp::ease_in_quint(t) }
-#[wasm_bindgen] pub fn ease_out_quint(t: f32) -> f32 { prime_interp::ease_out_quint(t) }
-#[wasm_bindgen] pub fn ease_in_out_quint(t: f32) -> f32 { prime_interp::ease_in_out_quint(t) }
-#[wasm_bindgen] pub fn ease_in_sine(t: f32) -> f32 { prime_interp::ease_in_sine(t) }
-#[wasm_bindgen] pub fn ease_out_sine(t: f32) -> f32 { prime_interp::ease_out_sine(t) }
-#[wasm_bindgen] pub fn ease_in_out_sine(t: f32) -> f32 { prime_interp::ease_in_out_sine(t) }
-#[wasm_bindgen] pub fn ease_in_expo(t: f32) -> f32 { prime_interp::ease_in_expo(t) }
-#[wasm_bindgen] pub fn ease_out_expo(t: f32) -> f32 { prime_interp::ease_out_expo(t) }
-#[wasm_bindgen] pub fn ease_in_out_expo(t: f32) -> f32 { prime_interp::ease_in_out_expo(t) }
-#[wasm_bindgen] pub fn ease_in_circ(t: f32) -> f32 { prime_interp::ease_in_circ(t) }
-#[wasm_bindgen] pub fn ease_out_circ(t: f32) -> f32 { prime_interp::ease_out_circ(t) }
-#[wasm_bindgen] pub fn ease_in_out_circ(t: f32) -> f32 { prime_interp::ease_in_out_circ(t) }
-#[wasm_bindgen] pub fn ease_in_elastic(t: f32) -> f32 { prime_interp::ease_in_elastic(t) }
-#[wasm_bindgen] pub fn ease_out_elastic(t: f32) -> f32 { prime_interp::ease_out_elastic(t) }
-#[wasm_bindgen] pub fn ease_in_out_elastic(t: f32) -> f32 { prime_interp::ease_in_out_elastic(t) }
-#[wasm_bindgen] pub fn ease_in_bounce(t: f32) -> f32 { prime_interp::ease_in_bounce(t) }
-#[wasm_bindgen] pub fn ease_out_bounce(t: f32) -> f32 { prime_interp::ease_out_bounce(t) }
-#[wasm_bindgen] pub fn ease_in_out_bounce(t: f32) -> f32 { prime_interp::ease_in_out_bounce(t) }
-#[wasm_bindgen] pub fn ease_in_back(t: f32) -> f32 { prime_interp::ease_in_back(t) }
-#[wasm_bindgen] pub fn ease_out_back(t: f32) -> f32 { prime_interp::ease_out_back(t) }
-#[wasm_bindgen] pub fn lerp_clamped(a: f32, b: f32, t: f32) -> f32 { prime_interp::lerp_clamped(a, b, t) }
-#[wasm_bindgen] pub fn repeat(t: f32, length: f32) -> f32 { prime_interp::repeat(t, length) }
-#[wasm_bindgen] pub fn pingpong(t: f32, length: f32) -> f32 { prime_interp::pingpong(t, length) }
+#[wasm_bindgen]
+pub fn smootherstep_range(edge0: f32, edge1: f32, x: f32) -> f32 {
+    prime_interp::smootherstep(edge0, edge1, x)
+}
+#[wasm_bindgen]
+pub fn clamp(value: f32, min: f32, max: f32) -> f32 {
+    value.clamp(min, max)
+}
+#[wasm_bindgen]
+pub fn ease_in_quad(t: f32) -> f32 {
+    prime_interp::ease_in_quad(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_quad(t: f32) -> f32 {
+    prime_interp::ease_out_quad(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_quad(t: f32) -> f32 {
+    prime_interp::ease_in_out_quad(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_cubic(t: f32) -> f32 {
+    prime_interp::ease_in_cubic(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_cubic(t: f32) -> f32 {
+    prime_interp::ease_out_cubic(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_cubic(t: f32) -> f32 {
+    prime_interp::ease_in_out_cubic(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_quart(t: f32) -> f32 {
+    prime_interp::ease_in_quart(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_quart(t: f32) -> f32 {
+    prime_interp::ease_out_quart(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_quart(t: f32) -> f32 {
+    prime_interp::ease_in_out_quart(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_quint(t: f32) -> f32 {
+    prime_interp::ease_in_quint(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_quint(t: f32) -> f32 {
+    prime_interp::ease_out_quint(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_quint(t: f32) -> f32 {
+    prime_interp::ease_in_out_quint(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_sine(t: f32) -> f32 {
+    prime_interp::ease_in_sine(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_sine(t: f32) -> f32 {
+    prime_interp::ease_out_sine(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_sine(t: f32) -> f32 {
+    prime_interp::ease_in_out_sine(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_expo(t: f32) -> f32 {
+    prime_interp::ease_in_expo(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_expo(t: f32) -> f32 {
+    prime_interp::ease_out_expo(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_expo(t: f32) -> f32 {
+    prime_interp::ease_in_out_expo(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_circ(t: f32) -> f32 {
+    prime_interp::ease_in_circ(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_circ(t: f32) -> f32 {
+    prime_interp::ease_out_circ(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_circ(t: f32) -> f32 {
+    prime_interp::ease_in_out_circ(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_elastic(t: f32) -> f32 {
+    prime_interp::ease_in_elastic(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_elastic(t: f32) -> f32 {
+    prime_interp::ease_out_elastic(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_elastic(t: f32) -> f32 {
+    prime_interp::ease_in_out_elastic(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_bounce(t: f32) -> f32 {
+    prime_interp::ease_in_bounce(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_bounce(t: f32) -> f32 {
+    prime_interp::ease_out_bounce(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_out_bounce(t: f32) -> f32 {
+    prime_interp::ease_in_out_bounce(t)
+}
+#[wasm_bindgen]
+pub fn ease_in_back(t: f32) -> f32 {
+    prime_interp::ease_in_back(t)
+}
+#[wasm_bindgen]
+pub fn ease_out_back(t: f32) -> f32 {
+    prime_interp::ease_out_back(t)
+}
+#[wasm_bindgen]
+pub fn lerp_clamped(a: f32, b: f32, t: f32) -> f32 {
+    prime_interp::lerp_clamped(a, b, t)
+}
+#[wasm_bindgen]
+pub fn repeat(t: f32, length: f32) -> f32 {
+    prime_interp::repeat(t, length)
+}
+#[wasm_bindgen]
+pub fn pingpong(t: f32, length: f32) -> f32 {
+    prime_interp::pingpong(t, length)
+}
 
 // ---------------------------------------------------------------------------
 // prime-color  (Oklab, sRGB, HSL)
@@ -206,39 +374,109 @@ pub fn palette_analogous(r: f32, g: f32, b: f32) -> Box<[f32]> {
 /// Sphere SDF. `p` and `center` are world-space coords.
 #[wasm_bindgen]
 pub fn sdf_sphere(px: f32, py: f32, pz: f32, cx: f32, cy: f32, cz: f32, radius: f32) -> f32 {
-    prime_sdf::sphere(glam::Vec3::new(px, py, pz), glam::Vec3::new(cx, cy, cz), radius)
+    prime_sdf::sphere(
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(cx, cy, cz),
+        radius,
+    )
 }
 
 /// Axis-aligned box SDF. `half_extents` is half-size on each axis.
 #[wasm_bindgen]
-pub fn sdf_box(px: f32, py: f32, pz: f32, cx: f32, cy: f32, cz: f32, hx: f32, hy: f32, hz: f32) -> f32 {
-    prime_sdf::box_3d(glam::Vec3::new(px, py, pz), glam::Vec3::new(cx, cy, cz), glam::Vec3::new(hx, hy, hz))
+pub fn sdf_box(
+    px: f32,
+    py: f32,
+    pz: f32,
+    cx: f32,
+    cy: f32,
+    cz: f32,
+    hx: f32,
+    hy: f32,
+    hz: f32,
+) -> f32 {
+    prime_sdf::box_3d(
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(cx, cy, cz),
+        glam::Vec3::new(hx, hy, hz),
+    )
 }
 
 /// Torus SDF. `major` = ring radius, `minor` = tube radius.
 #[wasm_bindgen]
-pub fn sdf_torus(px: f32, py: f32, pz: f32, cx: f32, cy: f32, cz: f32, major: f32, minor: f32) -> f32 {
-    prime_sdf::torus(glam::Vec3::new(px, py, pz), glam::Vec3::new(cx, cy, cz), major, minor)
+pub fn sdf_torus(
+    px: f32,
+    py: f32,
+    pz: f32,
+    cx: f32,
+    cy: f32,
+    cz: f32,
+    major: f32,
+    minor: f32,
+) -> f32 {
+    prime_sdf::torus(
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(cx, cy, cz),
+        major,
+        minor,
+    )
 }
 
 /// Capsule SDF. `a` and `b` are endpoint centers.
 #[wasm_bindgen]
-pub fn sdf_capsule(px: f32, py: f32, pz: f32, ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32, r: f32) -> f32 {
-    prime_sdf::capsule_3d(glam::Vec3::new(px, py, pz), glam::Vec3::new(ax, ay, az), glam::Vec3::new(bx, by, bz), r)
+pub fn sdf_capsule(
+    px: f32,
+    py: f32,
+    pz: f32,
+    ax: f32,
+    ay: f32,
+    az: f32,
+    bx: f32,
+    by: f32,
+    bz: f32,
+    r: f32,
+) -> f32 {
+    prime_sdf::capsule_3d(
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(ax, ay, az),
+        glam::Vec3::new(bx, by, bz),
+        r,
+    )
 }
 
 /// Plane SDF. `normal` must be unit length.
 #[wasm_bindgen]
 pub fn sdf_plane(px: f32, py: f32, pz: f32, nx: f32, ny: f32, nz: f32, offset: f32) -> f32 {
-    prime_sdf::plane(glam::Vec3::new(px, py, pz), glam::Vec3::new(nx, ny, nz), offset)
+    prime_sdf::plane(
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(nx, ny, nz),
+        offset,
+    )
 }
 
-#[wasm_bindgen] pub fn sdf_union(a: f32, b: f32) -> f32 { prime_sdf::union(a, b) }
-#[wasm_bindgen] pub fn sdf_subtract(a: f32, b: f32) -> f32 { prime_sdf::subtract(a, b) }
-#[wasm_bindgen] pub fn sdf_intersection(a: f32, b: f32) -> f32 { prime_sdf::intersection(a, b) }
-#[wasm_bindgen] pub fn sdf_smooth_union(a: f32, b: f32, k: f32) -> f32 { prime_sdf::smooth_union(a, b, k) }
-#[wasm_bindgen] pub fn sdf_smooth_subtract(a: f32, b: f32, k: f32) -> f32 { prime_sdf::smooth_subtract(a, b, k) }
-#[wasm_bindgen] pub fn sdf_smooth_intersection(a: f32, b: f32, k: f32) -> f32 { prime_sdf::smooth_intersection(a, b, k) }
+#[wasm_bindgen]
+pub fn sdf_union(a: f32, b: f32) -> f32 {
+    prime_sdf::union(a, b)
+}
+#[wasm_bindgen]
+pub fn sdf_subtract(a: f32, b: f32) -> f32 {
+    prime_sdf::subtract(a, b)
+}
+#[wasm_bindgen]
+pub fn sdf_intersection(a: f32, b: f32) -> f32 {
+    prime_sdf::intersection(a, b)
+}
+#[wasm_bindgen]
+pub fn sdf_smooth_union(a: f32, b: f32, k: f32) -> f32 {
+    prime_sdf::smooth_union(a, b, k)
+}
+#[wasm_bindgen]
+pub fn sdf_smooth_subtract(a: f32, b: f32, k: f32) -> f32 {
+    prime_sdf::smooth_subtract(a, b, k)
+}
+#[wasm_bindgen]
+pub fn sdf_smooth_intersection(a: f32, b: f32, k: f32) -> f32 {
+    prime_sdf::smooth_intersection(a, b, k)
+}
 
 // ---------------------------------------------------------------------------
 // prime-signal
@@ -246,14 +484,27 @@ pub fn sdf_plane(px: f32, py: f32, pz: f32, nx: f32, ny: f32, nz: f32, offset: f
 
 /// Smoothdamp step. Returns `[new_value, new_velocity]`.
 #[wasm_bindgen]
-pub fn smoothdamp(current: f32, target: f32, velocity: f32, smooth_time: f32, delta_time: f32) -> Box<[f32]> {
+pub fn smoothdamp(
+    current: f32,
+    target: f32,
+    velocity: f32,
+    smooth_time: f32,
+    delta_time: f32,
+) -> Box<[f32]> {
     let (v, vel) = prime_signal::smoothdamp(current, target, velocity, smooth_time, delta_time);
     vec![v, vel].into_boxed_slice()
 }
 
 /// Spring step. Returns `[new_value, new_velocity]`.
 #[wasm_bindgen]
-pub fn spring(value: f32, velocity: f32, target: f32, stiffness: f32, damping: f32, dt: f32) -> Box<[f32]> {
+pub fn spring(
+    value: f32,
+    velocity: f32,
+    target: f32,
+    stiffness: f32,
+    damping: f32,
+    dt: f32,
+) -> Box<[f32]> {
     let (v, vel) = prime_signal::spring(value, velocity, target, stiffness, damping, dt);
     vec![v, vel].into_boxed_slice()
 }
@@ -261,12 +512,21 @@ pub fn spring(value: f32, velocity: f32, target: f32, stiffness: f32, damping: f
 /// Smoothdamp Vec2 step. Returns `[new_x, new_y, new_vel_x, new_vel_y]`.
 #[wasm_bindgen]
 pub fn smoothdamp_vec2(
-    cx: f32, cy: f32, tx: f32, ty: f32,
-    vx: f32, vy: f32, smooth_time: f32, dt: f32,
+    cx: f32,
+    cy: f32,
+    tx: f32,
+    ty: f32,
+    vx: f32,
+    vy: f32,
+    smooth_time: f32,
+    dt: f32,
 ) -> Box<[f32]> {
     let (pos, vel) = prime_signal::smoothdamp_vec2(
-        glam::Vec2::new(cx, cy), glam::Vec2::new(tx, ty),
-        glam::Vec2::new(vx, vy), smooth_time, dt,
+        glam::Vec2::new(cx, cy),
+        glam::Vec2::new(tx, ty),
+        glam::Vec2::new(vx, vy),
+        smooth_time,
+        dt,
     );
     vec![pos.x, pos.y, vel.x, vel.y].into_boxed_slice()
 }
@@ -274,12 +534,24 @@ pub fn smoothdamp_vec2(
 /// Smoothdamp Vec3 step. Returns `[new_x, new_y, new_z, new_vel_x, new_vel_y, new_vel_z]`.
 #[wasm_bindgen]
 pub fn smoothdamp_vec3(
-    cx: f32, cy: f32, cz: f32, tx: f32, ty: f32, tz: f32,
-    vx: f32, vy: f32, vz: f32, smooth_time: f32, dt: f32,
+    cx: f32,
+    cy: f32,
+    cz: f32,
+    tx: f32,
+    ty: f32,
+    tz: f32,
+    vx: f32,
+    vy: f32,
+    vz: f32,
+    smooth_time: f32,
+    dt: f32,
 ) -> Box<[f32]> {
     let (pos, vel) = prime_signal::smoothdamp_vec3(
-        glam::Vec3::new(cx, cy, cz), glam::Vec3::new(tx, ty, tz),
-        glam::Vec3::new(vx, vy, vz), smooth_time, dt,
+        glam::Vec3::new(cx, cy, cz),
+        glam::Vec3::new(tx, ty, tz),
+        glam::Vec3::new(vx, vy, vz),
+        smooth_time,
+        dt,
     );
     vec![pos.x, pos.y, pos.z, vel.x, vel.y, vel.z].into_boxed_slice()
 }
@@ -287,12 +559,23 @@ pub fn smoothdamp_vec3(
 /// Spring Vec2 step. Returns `[new_x, new_y, new_vel_x, new_vel_y]`.
 #[wasm_bindgen]
 pub fn spring_vec2(
-    px: f32, py: f32, vx: f32, vy: f32,
-    tx: f32, ty: f32, stiffness: f32, damping: f32, dt: f32,
+    px: f32,
+    py: f32,
+    vx: f32,
+    vy: f32,
+    tx: f32,
+    ty: f32,
+    stiffness: f32,
+    damping: f32,
+    dt: f32,
 ) -> Box<[f32]> {
     let (pos, vel) = prime_signal::spring_vec2(
-        glam::Vec2::new(px, py), glam::Vec2::new(vx, vy),
-        glam::Vec2::new(tx, ty), stiffness, damping, dt,
+        glam::Vec2::new(px, py),
+        glam::Vec2::new(vx, vy),
+        glam::Vec2::new(tx, ty),
+        stiffness,
+        damping,
+        dt,
     );
     vec![pos.x, pos.y, vel.x, vel.y].into_boxed_slice()
 }
@@ -300,12 +583,26 @@ pub fn spring_vec2(
 /// Spring Vec3 step. Returns `[new_x, new_y, new_z, new_vel_x, new_vel_y, new_vel_z]`.
 #[wasm_bindgen]
 pub fn spring_vec3(
-    px: f32, py: f32, pz: f32, vx: f32, vy: f32, vz: f32,
-    tx: f32, ty: f32, tz: f32, stiffness: f32, damping: f32, dt: f32,
+    px: f32,
+    py: f32,
+    pz: f32,
+    vx: f32,
+    vy: f32,
+    vz: f32,
+    tx: f32,
+    ty: f32,
+    tz: f32,
+    stiffness: f32,
+    damping: f32,
+    dt: f32,
 ) -> Box<[f32]> {
     let (pos, vel) = prime_signal::spring_vec3(
-        glam::Vec3::new(px, py, pz), glam::Vec3::new(vx, vy, vz),
-        glam::Vec3::new(tx, ty, tz), stiffness, damping, dt,
+        glam::Vec3::new(px, py, pz),
+        glam::Vec3::new(vx, vy, vz),
+        glam::Vec3::new(tx, ty, tz),
+        stiffness,
+        damping,
+        dt,
     );
     vec![pos.x, pos.y, pos.z, vel.x, vel.y, vel.z].into_boxed_slice()
 }
@@ -420,21 +717,46 @@ pub fn halton_3d(n: u32) -> Box<[f32]> {
 
 /// Poisson-disk 2D sampling. Returns flat `[x0, y0, x1, y1, ...]`.
 #[wasm_bindgen]
-pub fn poisson_disk_2d(seed: f64, width: f32, height: f32, min_dist: f32, max_attempts: f64) -> Box<[f32]> {
-    let (pts, _) = prime_random::poisson_disk_2d(seed as u32, width, height, min_dist, max_attempts as usize);
-    pts.into_iter().flat_map(|(x, y)| [x, y]).collect::<Vec<f32>>().into_boxed_slice()
+pub fn poisson_disk_2d(
+    seed: f64,
+    width: f32,
+    height: f32,
+    min_dist: f32,
+    max_attempts: f64,
+) -> Box<[f32]> {
+    let (pts, _) =
+        prime_random::poisson_disk_2d(seed as u32, width, height, min_dist, max_attempts as usize);
+    pts.into_iter()
+        .flat_map(|(x, y)| [x, y])
+        .collect::<Vec<f32>>()
+        .into_boxed_slice()
 }
 
 // ---------------------------------------------------------------------------
 // prime-osc
 // ---------------------------------------------------------------------------
 
-#[wasm_bindgen] pub fn lfo_sine(phase: f32) -> f32 { prime_osc::lfo_sine(phase) }
-#[wasm_bindgen] pub fn lfo_triangle(phase: f32) -> f32 { prime_osc::lfo_triangle(phase) }
-#[wasm_bindgen] pub fn lfo_sawtooth(phase: f32) -> f32 { prime_osc::lfo_sawtooth(phase) }
-#[wasm_bindgen] pub fn lfo_cosine(phase: f32) -> f32 { prime_osc::lfo_cosine(phase) }
+#[wasm_bindgen]
+pub fn lfo_sine(phase: f32) -> f32 {
+    prime_osc::lfo_sine(phase)
+}
+#[wasm_bindgen]
+pub fn lfo_triangle(phase: f32) -> f32 {
+    prime_osc::lfo_triangle(phase)
+}
+#[wasm_bindgen]
+pub fn lfo_sawtooth(phase: f32) -> f32 {
+    prime_osc::lfo_sawtooth(phase)
+}
+#[wasm_bindgen]
+pub fn lfo_cosine(phase: f32) -> f32 {
+    prime_osc::lfo_cosine(phase)
+}
 /// Square LFO with pulse width [0, 1]. Use 0.5 for 50% duty cycle.
-#[wasm_bindgen] pub fn lfo_square(phase: f32, width: f32) -> f32 { prime_osc::lfo_square(phase, width) }
+#[wasm_bindgen]
+pub fn lfo_square(phase: f32, width: f32) -> f32 {
+    prime_osc::lfo_square(phase, width)
+}
 
 /// ADSR envelope step.
 ///
@@ -444,11 +766,17 @@ pub fn poisson_disk_2d(seed: f64, width: f32, height: f32, min_dist: f32, max_at
 /// Returns `[level, new_stage, new_value, new_elapsed]`.
 #[wasm_bindgen]
 pub fn adsr_step(
-    stage: u32, state_value: f32, elapsed: f32,
-    attack: f32, decay: f32, sustain: f32, release: f32,
-    gate: bool, dt: f32,
+    stage: u32,
+    state_value: f32,
+    elapsed: f32,
+    attack: f32,
+    decay: f32,
+    sustain: f32,
+    release: f32,
+    gate: bool,
+    dt: f32,
 ) -> Box<[f32]> {
-    use prime_osc::{AdsrState, AdsrStage, AdsrParams};
+    use prime_osc::{AdsrParams, AdsrStage, AdsrState};
     let adsr_stage = match stage {
         1 => AdsrStage::Attack,
         2 => AdsrStage::Decay,
@@ -456,15 +784,24 @@ pub fn adsr_step(
         4 => AdsrStage::Release,
         _ => AdsrStage::Done,
     };
-    let state = AdsrState { stage: adsr_stage, value: state_value, elapsed };
-    let params = AdsrParams { attack, decay, sustain, release };
+    let state = AdsrState {
+        stage: adsr_stage,
+        value: state_value,
+        elapsed,
+    };
+    let params = AdsrParams {
+        attack,
+        decay,
+        sustain,
+        release,
+    };
     let (level, new_state) = prime_osc::adsr_step(state, &params, gate, dt);
     let new_stage = match new_state.stage {
-        AdsrStage::Attack  => 1.0_f32,
-        AdsrStage::Decay   => 2.0,
+        AdsrStage::Attack => 1.0_f32,
+        AdsrStage::Decay => 2.0,
         AdsrStage::Sustain => 3.0,
         AdsrStage::Release => 4.0,
-        AdsrStage::Done    => 0.0,
+        AdsrStage::Done => 0.0,
     };
     vec![level, new_stage, new_state.value, new_state.elapsed].into_boxed_slice()
 }
@@ -473,11 +810,26 @@ pub fn adsr_step(
 // prime-splines
 // ---------------------------------------------------------------------------
 
-#[wasm_bindgen] pub fn bezier_quadratic(t: f32, p0: f32, p1: f32, p2: f32) -> f32 { prime_splines::bezier_quadratic(t, p0, p1, p2) }
-#[wasm_bindgen] pub fn bezier_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 { prime_splines::bezier_cubic(t, p0, p1, p2, p3) }
-#[wasm_bindgen] pub fn hermite(t: f32, p0: f32, m0: f32, p1: f32, m1: f32) -> f32 { prime_splines::hermite(t, p0, m0, p1, m1) }
-#[wasm_bindgen] pub fn catmull_rom(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 { prime_splines::catmull_rom(t, p0, p1, p2, p3) }
-#[wasm_bindgen] pub fn b_spline_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 { prime_splines::b_spline_cubic(t, p0, p1, p2, p3) }
+#[wasm_bindgen]
+pub fn bezier_quadratic(t: f32, p0: f32, p1: f32, p2: f32) -> f32 {
+    prime_splines::bezier_quadratic(t, p0, p1, p2)
+}
+#[wasm_bindgen]
+pub fn bezier_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
+    prime_splines::bezier_cubic(t, p0, p1, p2, p3)
+}
+#[wasm_bindgen]
+pub fn hermite(t: f32, p0: f32, m0: f32, p1: f32, m1: f32) -> f32 {
+    prime_splines::hermite(t, p0, m0, p1, m1)
+}
+#[wasm_bindgen]
+pub fn catmull_rom(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
+    prime_splines::catmull_rom(t, p0, p1, p2, p3)
+}
+#[wasm_bindgen]
+pub fn b_spline_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
+    prime_splines::b_spline_cubic(t, p0, p1, p2, p3)
+}
 
 /// Approximate arc length of a cubic Bezier curve (scalar). Uses Gauss-Legendre quadrature.
 #[wasm_bindgen]
@@ -487,7 +839,17 @@ pub fn bezier_cubic_arc_length(p0: f32, p1: f32, p2: f32, p3: f32, steps: u32) -
 
 /// Slerp for unit quaternions `(x, y, z, w)`. Returns `[x, y, z, w]`.
 #[wasm_bindgen]
-pub fn slerp(t: f32, q0x: f32, q0y: f32, q0z: f32, q0w: f32, q1x: f32, q1y: f32, q1z: f32, q1w: f32) -> Box<[f32]> {
+pub fn slerp(
+    t: f32,
+    q0x: f32,
+    q0y: f32,
+    q0z: f32,
+    q0w: f32,
+    q1x: f32,
+    q1y: f32,
+    q1z: f32,
+    q1w: f32,
+) -> Box<[f32]> {
     let (rx, ry, rz, rw) = prime_splines::slerp(t, (q0x, q0y, q0z, q0w), (q1x, q1y, q1z, q1w));
     vec![rx, ry, rz, rw].into_boxed_slice()
 }
@@ -512,10 +874,27 @@ pub fn rossler_step(x: f32, y: f32, z: f32, a: f32, b: f32, c: f32, dt: f32) -> 
 
 /// Duffing step. Returns `[x, v]`.
 #[wasm_bindgen]
-pub fn duffing_step(x: f32, v: f32, t: f32, delta: f32, alpha: f32, beta: f32, gamma: f32, omega: f32, dt: f32) -> Box<[f32]> {
+pub fn duffing_step(
+    x: f32,
+    v: f32,
+    t: f32,
+    delta: f32,
+    alpha: f32,
+    beta: f32,
+    gamma: f32,
+    omega: f32,
+    dt: f32,
+) -> Box<[f32]> {
     let (x1, v1) = prime_dynamics::duffing_step(
-        (x, v), t,
-        prime_dynamics::DuffingParams { delta, alpha, beta, gamma, omega },
+        (x, v),
+        t,
+        prime_dynamics::DuffingParams {
+            delta,
+            alpha,
+            beta,
+            gamma,
+            omega,
+        },
         dt,
     );
     vec![x1, v1].into_boxed_slice()
@@ -535,7 +914,15 @@ pub fn logistic(x: f32, r: f32) -> f32 {
 
 /// Lotka-Volterra predator-prey step. Returns `[x, y]`.
 #[wasm_bindgen]
-pub fn lotka_volterra_step(x: f32, y: f32, alpha: f32, beta: f32, delta: f32, gamma: f32, dt: f32) -> Box<[f32]> {
+pub fn lotka_volterra_step(
+    x: f32,
+    y: f32,
+    alpha: f32,
+    beta: f32,
+    delta: f32,
+    gamma: f32,
+    dt: f32,
+) -> Box<[f32]> {
     let (x1, y1) = prime_dynamics::lotka_volterra_step(x, y, alpha, beta, delta, gamma, dt);
     vec![x1, y1].into_boxed_slice()
 }
@@ -549,7 +936,15 @@ pub fn sir_step(s: f32, i: f32, r: f32, beta: f32, gamma: f32, dt: f32) -> Box<[
 
 /// Gray-Scott reaction-diffusion step. Returns `[u, v]`.
 #[wasm_bindgen]
-pub fn gray_scott_step(u: f32, v: f32, laplacian_u: f32, laplacian_v: f32, f: f32, k: f32, dt: f32) -> Box<[f32]> {
+pub fn gray_scott_step(
+    u: f32,
+    v: f32,
+    laplacian_u: f32,
+    laplacian_v: f32,
+    f: f32,
+    k: f32,
+    dt: f32,
+) -> Box<[f32]> {
     let (u1, v1) = prime_dynamics::gray_scott_step(u, v, laplacian_u, laplacian_v, f, k, dt);
     vec![u1, v1].into_boxed_slice()
 }
@@ -558,8 +953,14 @@ pub fn gray_scott_step(u: f32, v: f32, laplacian_u: f32, laplacian_v: f32, f: f3
 // prime-diffusion
 // ---------------------------------------------------------------------------
 
-#[wasm_bindgen] pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 { prime_diffusion::ou_step(x, mu, theta, sigma, dt, w) }
-#[wasm_bindgen] pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 { prime_diffusion::gbm_step(x, mu, sigma, dt, w) }
+#[wasm_bindgen]
+pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 {
+    prime_diffusion::ou_step(x, mu, theta, sigma, dt, w)
+}
+#[wasm_bindgen]
+pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
+    prime_diffusion::gbm_step(x, mu, sigma, dt, w)
+}
 
 // ---------------------------------------------------------------------------
 // prime-spatial
@@ -570,17 +971,51 @@ pub fn gray_scott_step(u: f32, v: f32, laplacian_u: f32, laplacian_v: f32, f: f3
 /// Returns `1.0` if visible, `0.0` if culled.
 #[wasm_bindgen]
 pub fn frustum_cull_aabb(
-    min_x: f32, min_y: f32, min_z: f32,
-    max_x: f32, max_y: f32, max_z: f32,
+    min_x: f32,
+    min_y: f32,
+    min_z: f32,
+    max_x: f32,
+    max_y: f32,
+    max_z: f32,
     planes_flat: &[f32],
 ) -> f32 {
     let planes: [(f32, f32, f32, f32); 6] = [
-        (planes_flat[0],  planes_flat[1],  planes_flat[2],  planes_flat[3]),
-        (planes_flat[4],  planes_flat[5],  planes_flat[6],  planes_flat[7]),
-        (planes_flat[8],  planes_flat[9],  planes_flat[10], planes_flat[11]),
-        (planes_flat[12], planes_flat[13], planes_flat[14], planes_flat[15]),
-        (planes_flat[16], planes_flat[17], planes_flat[18], planes_flat[19]),
-        (planes_flat[20], planes_flat[21], planes_flat[22], planes_flat[23]),
+        (
+            planes_flat[0],
+            planes_flat[1],
+            planes_flat[2],
+            planes_flat[3],
+        ),
+        (
+            planes_flat[4],
+            planes_flat[5],
+            planes_flat[6],
+            planes_flat[7],
+        ),
+        (
+            planes_flat[8],
+            planes_flat[9],
+            planes_flat[10],
+            planes_flat[11],
+        ),
+        (
+            planes_flat[12],
+            planes_flat[13],
+            planes_flat[14],
+            planes_flat[15],
+        ),
+        (
+            planes_flat[16],
+            planes_flat[17],
+            planes_flat[18],
+            planes_flat[19],
+        ),
+        (
+            planes_flat[20],
+            planes_flat[21],
+            planes_flat[22],
+            planes_flat[23],
+        ),
     ];
     if prime_spatial::frustum_cull_aabb((min_x, min_y, min_z), (max_x, max_y, max_z), &planes) {
         1.0
@@ -597,8 +1032,12 @@ pub fn frustum_cull_aabb(
 /// Returns `[index, distance]` or `[-1, 0]` if empty.
 #[wasm_bindgen]
 pub fn voronoi_nearest_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
-    let seeds: Vec<(f32, f32)> =
-        seeds_flat.as_chunks::<2>().0.iter().map(|c| (c[0], c[1])).collect();
+    let seeds: Vec<(f32, f32)> = seeds_flat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| (c[0], c[1]))
+        .collect();
     match prime_voronoi::voronoi_nearest_2d((qx, qy), &seeds) {
         Some((idx, dist)) => vec![idx as f32, dist].into_boxed_slice(),
         None => vec![-1.0, 0.0].into_boxed_slice(),
@@ -609,8 +1048,12 @@ pub fn voronoi_nearest_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
 /// Returns `[f1, f2]` or `[-1, -1]` if empty.
 #[wasm_bindgen]
 pub fn voronoi_f1_f2_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
-    let seeds: Vec<(f32, f32)> =
-        seeds_flat.as_chunks::<2>().0.iter().map(|c| (c[0], c[1])).collect();
+    let seeds: Vec<(f32, f32)> = seeds_flat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| (c[0], c[1]))
+        .collect();
     match prime_voronoi::voronoi_f1_f2_2d((qx, qy), &seeds) {
         Some((f1, f2)) => vec![f1, f2].into_boxed_slice(),
         None => vec![-1.0, -1.0].into_boxed_slice(),
@@ -621,10 +1064,22 @@ pub fn voronoi_f1_f2_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
 /// Returns new seeds as flat `[x0, y0, x1, y1, ...]`.
 #[wasm_bindgen]
 pub fn lloyd_relax_step_2d(seeds_flat: &[f32], samples_flat: &[f32]) -> Box<[f32]> {
-    let seeds: Vec<(f32, f32)> =
-        seeds_flat.as_chunks::<2>().0.iter().map(|c| (c[0], c[1])).collect();
-    let samples: Vec<(f32, f32)> =
-        samples_flat.as_chunks::<2>().0.iter().map(|c| (c[0], c[1])).collect();
+    let seeds: Vec<(f32, f32)> = seeds_flat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| (c[0], c[1]))
+        .collect();
+    let samples: Vec<(f32, f32)> = samples_flat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| (c[0], c[1]))
+        .collect();
     let relaxed = prime_voronoi::lloyd_relax_step_2d(&seeds, &samples);
-    relaxed.into_iter().flat_map(|(x, y)| [x, y]).collect::<Vec<f32>>().into_boxed_slice()
+    relaxed
+        .into_iter()
+        .flat_map(|(x, y)| [x, y])
+        .collect::<Vec<f32>>()
+        .into_boxed_slice()
 }

@@ -69,7 +69,9 @@ pub fn lerp_clamped(a: f32, b: f32, t: f32) -> f32 {
 /// assert!((inv_lerp(0.0, 10.0, 5.0) - 0.5).abs() < 1e-5);
 /// ```
 pub fn inv_lerp(a: f32, b: f32, v: f32) -> f32 {
-    if (b - a).abs() < f32::EPSILON { return 0.0; }
+    if (b - a).abs() < f32::EPSILON {
+        return 0.0;
+    }
     (v - a) / (b - a)
 }
 
@@ -98,7 +100,9 @@ pub fn remap(v: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f3
 /// assert!((repeat(-0.3, 1.0) - 0.7).abs() < 1e-5);
 /// ```
 pub fn repeat(t: f32, length: f32) -> f32 {
-    if length == 0.0 { return 0.0; }
+    if length == 0.0 {
+        return 0.0;
+    }
     t - (t / length).floor() * length
 }
 
@@ -111,7 +115,9 @@ pub fn repeat(t: f32, length: f32) -> f32 {
 /// assert!((pingpong(1.5, 1.0) - 0.5).abs() < 1e-5);
 /// ```
 pub fn pingpong(t: f32, length: f32) -> f32 {
-    if length == 0.0 { return 0.0; }
+    if length == 0.0 {
+        return 0.0;
+    }
     let t = repeat(t, length * 2.0);
     length - (t - length).abs()
 }
@@ -174,13 +180,17 @@ pub fn smootherstep(edge0: f32, edge1: f32, x: f32) -> f32 {
 ///
 /// # Math
 ///   f(t) = t²
-pub fn ease_in_quad(t: f32) -> f32 { t * t }
+pub fn ease_in_quad(t: f32) -> f32 {
+    t * t
+}
 
 /// Quadratic ease-out. 1−(1−t)² — decelerates to zero.
 ///
 /// # Math
 ///   f(t) = 1 − (1−t)² = t × (2−t)
-pub fn ease_out_quad(t: f32) -> f32 { t * (2.0 - t) }
+pub fn ease_out_quad(t: f32) -> f32 {
+    t * (2.0 - t)
+}
 
 /// Quadratic ease-in-out. S-curve with quadratic segments.
 ///
@@ -188,46 +198,74 @@ pub fn ease_out_quad(t: f32) -> f32 { t * (2.0 - t) }
 ///   t < 0.5 → 2t²
 ///   t ≥ 0.5 → 1 − (−2t+2)² / 2
 pub fn ease_in_out_quad(t: f32) -> f32 {
-    if t < 0.5 { 2.0 * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(2) / 2.0 }
+    if t < 0.5 {
+        2.0 * t * t
+    } else {
+        1.0 - (-2.0 * t + 2.0).powi(2) / 2.0
+    }
 }
 
 // ── Easing — Cubic ────────────────────────────────────────────────────────
 
 /// Cubic ease-in. t³
-pub fn ease_in_cubic(t: f32) -> f32 { t * t * t }
+pub fn ease_in_cubic(t: f32) -> f32 {
+    t * t * t
+}
 
 /// Cubic ease-out. 1−(1−t)³
-pub fn ease_out_cubic(t: f32) -> f32 { 1.0 - (1.0 - t).powi(3) }
+pub fn ease_out_cubic(t: f32) -> f32 {
+    1.0 - (1.0 - t).powi(3)
+}
 
 /// Cubic ease-in-out.
 pub fn ease_in_out_cubic(t: f32) -> f32 {
-    if t < 0.5 { 4.0 * t * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(3) / 2.0 }
+    if t < 0.5 {
+        4.0 * t * t * t
+    } else {
+        1.0 - (-2.0 * t + 2.0).powi(3) / 2.0
+    }
 }
 
 // ── Easing — Quart ────────────────────────────────────────────────────────
 
 /// Quartic ease-in. t⁴
-pub fn ease_in_quart(t: f32) -> f32 { t * t * t * t }
+pub fn ease_in_quart(t: f32) -> f32 {
+    t * t * t * t
+}
 
 /// Quartic ease-out. 1−(1−t)⁴
-pub fn ease_out_quart(t: f32) -> f32 { 1.0 - (1.0 - t).powi(4) }
+pub fn ease_out_quart(t: f32) -> f32 {
+    1.0 - (1.0 - t).powi(4)
+}
 
 /// Quartic ease-in-out.
 pub fn ease_in_out_quart(t: f32) -> f32 {
-    if t < 0.5 { 8.0 * t * t * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(4) / 2.0 }
+    if t < 0.5 {
+        8.0 * t * t * t * t
+    } else {
+        1.0 - (-2.0 * t + 2.0).powi(4) / 2.0
+    }
 }
 
 // ── Easing — Quint ────────────────────────────────────────────────────────
 
 /// Quintic ease-in. t⁵
-pub fn ease_in_quint(t: f32) -> f32 { t * t * t * t * t }
+pub fn ease_in_quint(t: f32) -> f32 {
+    t * t * t * t * t
+}
 
 /// Quintic ease-out. 1−(1−t)⁵
-pub fn ease_out_quint(t: f32) -> f32 { 1.0 - (1.0 - t).powi(5) }
+pub fn ease_out_quint(t: f32) -> f32 {
+    1.0 - (1.0 - t).powi(5)
+}
 
 /// Quintic ease-in-out.
 pub fn ease_in_out_quint(t: f32) -> f32 {
-    if t < 0.5 { 16.0 * t * t * t * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(5) / 2.0 }
+    if t < 0.5 {
+        16.0 * t * t * t * t * t
+    } else {
+        1.0 - (-2.0 * t + 2.0).powi(5) / 2.0
+    }
 }
 
 // ── Easing — Sine ─────────────────────────────────────────────────────────
@@ -236,19 +274,25 @@ pub fn ease_in_out_quint(t: f32) -> f32 {
 ///
 /// # Math
 ///   f(t) = 1 − cos(t × π/2)
-pub fn ease_in_sine(t: f32) -> f32 { 1.0 - (t * PI / 2.0).cos() }
+pub fn ease_in_sine(t: f32) -> f32 {
+    1.0 - (t * PI / 2.0).cos()
+}
 
 /// Sine ease-out.
 ///
 /// # Math
 ///   f(t) = sin(t × π/2)
-pub fn ease_out_sine(t: f32) -> f32 { (t * PI / 2.0).sin() }
+pub fn ease_out_sine(t: f32) -> f32 {
+    (t * PI / 2.0).sin()
+}
 
 /// Sine ease-in-out.
 ///
 /// # Math
 ///   f(t) = −(cos(πt) − 1) / 2
-pub fn ease_in_out_sine(t: f32) -> f32 { -((PI * t).cos() - 1.0) / 2.0 }
+pub fn ease_in_out_sine(t: f32) -> f32 {
+    -((PI * t).cos() - 1.0) / 2.0
+}
 
 // ── Easing — Expo ─────────────────────────────────────────────────────────
 
@@ -258,7 +302,11 @@ pub fn ease_in_out_sine(t: f32) -> f32 { -((PI * t).cos() - 1.0) / 2.0 }
 ///   t = 0 → 0.0
 ///   t > 0 → 2^(10t − 10)
 pub fn ease_in_expo(t: f32) -> f32 {
-    if t == 0.0 { 0.0 } else { (2.0_f32).powf(10.0 * t - 10.0) }
+    if t == 0.0 {
+        0.0
+    } else {
+        (2.0_f32).powf(10.0 * t - 10.0)
+    }
 }
 
 /// Exponential ease-out.
@@ -267,15 +315,26 @@ pub fn ease_in_expo(t: f32) -> f32 {
 ///   t = 1 → 1.0
 ///   t < 1 → 1 − 2^(−10t)
 pub fn ease_out_expo(t: f32) -> f32 {
-    if t == 1.0 { 1.0 } else { 1.0 - (2.0_f32).powf(-10.0 * t) }
+    if t == 1.0 {
+        1.0
+    } else {
+        1.0 - (2.0_f32).powf(-10.0 * t)
+    }
 }
 
 /// Exponential ease-in-out.
 pub fn ease_in_out_expo(t: f32) -> f32 {
-    if t == 0.0 { return 0.0; }
-    if t == 1.0 { return 1.0; }
-    if t < 0.5 { (2.0_f32).powf(20.0 * t - 10.0) / 2.0 }
-    else { (2.0 - (2.0_f32).powf(-20.0 * t + 10.0)) / 2.0 }
+    if t == 0.0 {
+        return 0.0;
+    }
+    if t == 1.0 {
+        return 1.0;
+    }
+    if t < 0.5 {
+        (2.0_f32).powf(20.0 * t - 10.0) / 2.0
+    } else {
+        (2.0 - (2.0_f32).powf(-20.0 * t + 10.0)) / 2.0
+    }
 }
 
 // ── Easing — Circ ─────────────────────────────────────────────────────────
@@ -284,18 +343,25 @@ pub fn ease_in_out_expo(t: f32) -> f32 {
 ///
 /// # Math
 ///   f(t) = 1 − √(1 − t²)
-pub fn ease_in_circ(t: f32) -> f32 { 1.0 - (1.0 - t * t).sqrt() }
+pub fn ease_in_circ(t: f32) -> f32 {
+    1.0 - (1.0 - t * t).sqrt()
+}
 
 /// Circular ease-out.
 ///
 /// # Math
 ///   f(t) = √(1 − (t−1)²)
-pub fn ease_out_circ(t: f32) -> f32 { (1.0 - (t - 1.0).powi(2)).sqrt() }
+pub fn ease_out_circ(t: f32) -> f32 {
+    (1.0 - (t - 1.0).powi(2)).sqrt()
+}
 
 /// Circular ease-in-out.
 pub fn ease_in_out_circ(t: f32) -> f32 {
-    if t < 0.5 { (1.0 - (1.0 - (2.0 * t).powi(2)).sqrt()) / 2.0 }
-    else { ((1.0 - (-2.0 * t + 2.0).powi(2)).sqrt() + 1.0) / 2.0 }
+    if t < 0.5 {
+        (1.0 - (1.0 - (2.0 * t).powi(2)).sqrt()) / 2.0
+    } else {
+        ((1.0 - (-2.0 * t + 2.0).powi(2)).sqrt() + 1.0) / 2.0
+    }
 }
 
 // ── Easing — Elastic ──────────────────────────────────────────────────────
@@ -310,8 +376,12 @@ pub fn ease_in_out_circ(t: f32) -> f32 {
 /// # Returns
 /// May return values outside [0, 1] — the elastic overshoot is intentional.
 pub fn ease_in_elastic(t: f32) -> f32 {
-    if t == 0.0 { return 0.0; }
-    if t == 1.0 { return 1.0; }
+    if t == 0.0 {
+        return 0.0;
+    }
+    if t == 1.0 {
+        return 1.0;
+    }
     let c4 = 2.0 * PI / 3.0;
     -(2.0_f32).powf(10.0 * t - 10.0) * ((10.0 * t - 10.75) * c4).sin()
 }
@@ -323,16 +393,24 @@ pub fn ease_in_elastic(t: f32) -> f32 {
 ///   t = 0 → 0; t = 1 → 1
 ///   else → 2^(−10t) × sin((10t−0.75) × c4) + 1
 pub fn ease_out_elastic(t: f32) -> f32 {
-    if t == 0.0 { return 0.0; }
-    if t == 1.0 { return 1.0; }
+    if t == 0.0 {
+        return 0.0;
+    }
+    if t == 1.0 {
+        return 1.0;
+    }
     let c4 = 2.0 * PI / 3.0;
     (2.0_f32).powf(-10.0 * t) * ((10.0 * t - 0.75) * c4).sin() + 1.0
 }
 
 /// Elastic ease-in-out.
 pub fn ease_in_out_elastic(t: f32) -> f32 {
-    if t == 0.0 { return 0.0; }
-    if t == 1.0 { return 1.0; }
+    if t == 0.0 {
+        return 0.0;
+    }
+    if t == 1.0 {
+        return 1.0;
+    }
     let c5 = 2.0 * PI / 4.5;
     if t < 0.5 {
         -(2.0_f32).powf(20.0 * t - 10.0) * ((20.0 * t - 11.125) * c5).sin() / 2.0
@@ -375,12 +453,17 @@ pub fn ease_out_bounce(t: f32) -> f32 {
 ///
 /// # Math
 ///   f(t) = 1 − ease_out_bounce(1 − t)
-pub fn ease_in_bounce(t: f32) -> f32 { 1.0 - ease_out_bounce(1.0 - t) }
+pub fn ease_in_bounce(t: f32) -> f32 {
+    1.0 - ease_out_bounce(1.0 - t)
+}
 
 /// Bounce ease-in-out.
 pub fn ease_in_out_bounce(t: f32) -> f32 {
-    if t < 0.5 { (1.0 - ease_out_bounce(1.0 - 2.0 * t)) / 2.0 }
-    else { (1.0 + ease_out_bounce(2.0 * t - 1.0)) / 2.0 }
+    if t < 0.5 {
+        (1.0 - ease_out_bounce(1.0 - 2.0 * t)) / 2.0
+    } else {
+        (1.0 + ease_out_bounce(2.0 * t - 1.0)) / 2.0
+    }
 }
 
 // ── Easing — Back ─────────────────────────────────────────────────────────
@@ -417,26 +500,44 @@ mod tests {
     // ── lerp ──
 
     #[test]
-    fn lerp_at_t0() { assert!((lerp(3.0, 7.0, 0.0) - 3.0).abs() < EPSILON); }
+    fn lerp_at_t0() {
+        assert!((lerp(3.0, 7.0, 0.0) - 3.0).abs() < EPSILON);
+    }
     #[test]
-    fn lerp_at_t1() { assert!((lerp(3.0, 7.0, 1.0) - 7.0).abs() < EPSILON); }
+    fn lerp_at_t1() {
+        assert!((lerp(3.0, 7.0, 1.0) - 7.0).abs() < EPSILON);
+    }
     #[test]
-    fn lerp_at_midpoint() { assert!((lerp(0.0, 10.0, 0.5) - 5.0).abs() < EPSILON); }
+    fn lerp_at_midpoint() {
+        assert!((lerp(0.0, 10.0, 0.5) - 5.0).abs() < EPSILON);
+    }
     #[test]
-    fn lerp_extrapolates_below() { assert!((lerp(0.0, 10.0, -0.5) - (-5.0)).abs() < EPSILON); }
+    fn lerp_extrapolates_below() {
+        assert!((lerp(0.0, 10.0, -0.5) - (-5.0)).abs() < EPSILON);
+    }
     #[test]
-    fn lerp_extrapolates_above() { assert!((lerp(0.0, 10.0, 1.5) - 15.0).abs() < EPSILON); }
+    fn lerp_extrapolates_above() {
+        assert!((lerp(0.0, 10.0, 1.5) - 15.0).abs() < EPSILON);
+    }
 
     // ── inv_lerp ──
 
     #[test]
-    fn inv_lerp_at_start() { assert!((inv_lerp(0.0, 10.0, 0.0) - 0.0).abs() < EPSILON); }
+    fn inv_lerp_at_start() {
+        assert!((inv_lerp(0.0, 10.0, 0.0) - 0.0).abs() < EPSILON);
+    }
     #[test]
-    fn inv_lerp_at_end() { assert!((inv_lerp(0.0, 10.0, 10.0) - 1.0).abs() < EPSILON); }
+    fn inv_lerp_at_end() {
+        assert!((inv_lerp(0.0, 10.0, 10.0) - 1.0).abs() < EPSILON);
+    }
     #[test]
-    fn inv_lerp_at_midpoint() { assert!((inv_lerp(0.0, 10.0, 5.0) - 0.5).abs() < EPSILON); }
+    fn inv_lerp_at_midpoint() {
+        assert!((inv_lerp(0.0, 10.0, 5.0) - 0.5).abs() < EPSILON);
+    }
     #[test]
-    fn inv_lerp_equal_range_returns_zero() { assert_eq!(inv_lerp(5.0, 5.0, 5.0), 0.0); }
+    fn inv_lerp_equal_range_returns_zero() {
+        assert_eq!(inv_lerp(5.0, 5.0, 5.0), 0.0);
+    }
 
     // ── remap ──
 
@@ -456,30 +557,54 @@ mod tests {
     // ── smoothstep ──
 
     #[test]
-    fn smoothstep_at_edge0() { assert!((smoothstep(0.0, 1.0, 0.0) - 0.0).abs() < EPSILON); }
+    fn smoothstep_at_edge0() {
+        assert!((smoothstep(0.0, 1.0, 0.0) - 0.0).abs() < EPSILON);
+    }
     #[test]
-    fn smoothstep_at_edge1() { assert!((smoothstep(0.0, 1.0, 1.0) - 1.0).abs() < EPSILON); }
+    fn smoothstep_at_edge1() {
+        assert!((smoothstep(0.0, 1.0, 1.0) - 1.0).abs() < EPSILON);
+    }
     #[test]
-    fn smoothstep_at_midpoint() { assert!((smoothstep(0.0, 1.0, 0.5) - 0.5).abs() < EPSILON); }
+    fn smoothstep_at_midpoint() {
+        assert!((smoothstep(0.0, 1.0, 0.5) - 0.5).abs() < EPSILON);
+    }
     #[test]
-    fn smoothstep_clamped_below() { assert!((smoothstep(0.0, 1.0, -1.0) - 0.0).abs() < EPSILON); }
+    fn smoothstep_clamped_below() {
+        assert!((smoothstep(0.0, 1.0, -1.0) - 0.0).abs() < EPSILON);
+    }
     #[test]
-    fn smoothstep_clamped_above() { assert!((smoothstep(0.0, 1.0, 2.0) - 1.0).abs() < EPSILON); }
+    fn smoothstep_clamped_above() {
+        assert!((smoothstep(0.0, 1.0, 2.0) - 1.0).abs() < EPSILON);
+    }
 
     // ── smootherstep ──
 
     #[test]
-    fn smootherstep_at_edge0() { assert!((smootherstep(0.0, 1.0, 0.0) - 0.0).abs() < EPSILON); }
+    fn smootherstep_at_edge0() {
+        assert!((smootherstep(0.0, 1.0, 0.0) - 0.0).abs() < EPSILON);
+    }
     #[test]
-    fn smootherstep_at_edge1() { assert!((smootherstep(0.0, 1.0, 1.0) - 1.0).abs() < EPSILON); }
+    fn smootherstep_at_edge1() {
+        assert!((smootherstep(0.0, 1.0, 1.0) - 1.0).abs() < EPSILON);
+    }
     #[test]
-    fn smootherstep_at_midpoint() { assert!((smootherstep(0.0, 1.0, 0.5) - 0.5).abs() < EPSILON); }
+    fn smootherstep_at_midpoint() {
+        assert!((smootherstep(0.0, 1.0, 0.5) - 0.5).abs() < EPSILON);
+    }
 
     // ── Easing — boundary conditions ──
 
     fn check_ease(f: &dyn Fn(f32) -> f32, name: &str) {
-        assert!((f(0.0) - 0.0).abs() < 0.01, "{name}(0) should be ~0, got {}", f(0.0));
-        assert!((f(1.0) - 1.0).abs() < 0.01, "{name}(1) should be ~1, got {}", f(1.0));
+        assert!(
+            (f(0.0) - 0.0).abs() < 0.01,
+            "{name}(0) should be ~0, got {}",
+            f(0.0)
+        );
+        assert!(
+            (f(1.0) - 1.0).abs() < 0.01,
+            "{name}(1) should be ~1, got {}",
+            f(1.0)
+        );
     }
 
     #[test]
@@ -554,7 +679,10 @@ mod tests {
         for i in 0..=100 {
             let t = i as f32 / 100.0;
             let v = ease_out_bounce(t);
-            assert!(v >= -0.01 && v <= 1.01, "ease_out_bounce({t}) = {v} out of bounds");
+            assert!(
+                v >= -0.01 && v <= 1.01,
+                "ease_out_bounce({t}) = {v} out of bounds"
+            );
         }
     }
 

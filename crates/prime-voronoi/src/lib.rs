@@ -52,17 +52,20 @@
 /// assert!(dist < 0.2);
 /// ```
 pub fn voronoi_nearest_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(usize, f32)> {
-    seeds.iter().enumerate().fold(None, |best, (i, &(sx, sy))| {
-        let dx = query.0 - sx;
-        let dy = query.1 - sy;
-        let d2 = dx * dx + dy * dy;
-        match best {
-            None => Some((i, d2)),
-            Some((_bi, bd2)) if d2 < bd2 => Some((i, d2)),
-            other => other,
-        }
-    })
-    .map(|(i, d2)| (i, d2.sqrt()))
+    seeds
+        .iter()
+        .enumerate()
+        .fold(None, |best, (i, &(sx, sy))| {
+            let dx = query.0 - sx;
+            let dy = query.1 - sy;
+            let d2 = dx * dx + dy * dy;
+            match best {
+                None => Some((i, d2)),
+                Some((_bi, bd2)) if d2 < bd2 => Some((i, d2)),
+                other => other,
+            }
+        })
+        .map(|(i, d2)| (i, d2.sqrt()))
 }
 
 // ── Voronoi F1 + F2 ───────────────────────────────────────────────────────────
@@ -100,9 +103,9 @@ pub fn voronoi_f1_f2_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(f32,
         return None;
     }
 
-    let (f1_d2, f2_d2) = seeds.iter().fold(
-        (f32::MAX, f32::MAX),
-        |(f1, f2), &(sx, sy)| {
+    let (f1_d2, f2_d2) = seeds
+        .iter()
+        .fold((f32::MAX, f32::MAX), |(f1, f2), &(sx, sy)| {
             let dx = query.0 - sx;
             let dy = query.1 - sy;
             let d2 = dx * dx + dy * dy;
@@ -113,8 +116,7 @@ pub fn voronoi_f1_f2_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(f32,
             } else {
                 (f1, f2)
             }
-        },
-    );
+        });
 
     Some((f1_d2.sqrt(), f2_d2.min(f32::MAX).sqrt()))
 }
@@ -177,15 +179,16 @@ pub fn lloyd_relax_step_2d(seeds: &[(f32, f32)], samples: &[(f32, f32)]) -> Vec<
 
     let accum = samples.iter().fold(init, |mut acc, &(sx, sy)| {
         // Find nearest seed to this sample
-        let nearest = seeds.iter().enumerate().fold(
-            (0usize, f32::MAX),
-            |(bi, bd2), (i, &(px, py))| {
+        let nearest = seeds
+            .iter()
+            .enumerate()
+            .fold((0usize, f32::MAX), |(bi, bd2), (i, &(px, py))| {
                 let dx = sx - px;
                 let dy = sy - py;
                 let d2 = dx * dx + dy * dy;
                 if d2 < bd2 { (i, d2) } else { (bi, bd2) }
-            },
-        ).0;
+            })
+            .0;
 
         acc[nearest].0 += sx;
         acc[nearest].1 += sy;
@@ -225,10 +228,14 @@ pub fn lloyd_relax_step_2d(seeds: &[(f32, f32)], samples: &[(f32, f32)]) -> Vec<
 /// For CW triangles the sign is flipped.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn in_circumcircle(
-    px: f32, py: f32,
-    ax: f32, ay: f32,
-    bx: f32, by: f32,
-    cx: f32, cy: f32,
+    px: f32,
+    py: f32,
+    ax: f32,
+    ay: f32,
+    bx: f32,
+    by: f32,
+    cx: f32,
+    cy: f32,
 ) -> bool {
     let dx = ax - px;
     let dy = ay - py;
@@ -241,9 +248,8 @@ pub(crate) fn in_circumcircle(
     let ex2_ey2 = ex * ex + ey * ey;
     let fx2_fy2 = fx * fx + fy * fy;
 
-    let det = dx * (ey * fx2_fy2 - fy * ex2_ey2)
-            - dy * (ex * fx2_fy2 - fx * ex2_ey2)
-            + dx2_dy2 * (ex * fy - ey * fx);
+    let det = dx * (ey * fx2_fy2 - fy * ex2_ey2) - dy * (ex * fx2_fy2 - fx * ex2_ey2)
+        + dx2_dy2 * (ex * fy - ey * fx);
 
     // Check triangle orientation (sign of cross product)
     let orient = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -283,13 +289,20 @@ pub fn delaunay_2d(points: &[(f32, f32)]) -> Vec<(usize, usize, usize)> {
     // Internal only — public API is pure: &[(f32,f32)] -> Vec<(usize,usize,usize)>
 
     // Compute bounding box
-    let (mut min_x, mut min_y, mut max_x, mut max_y) =
-        (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+    let (mut min_x, mut min_y, mut max_x, mut max_y) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
     for &(x, y) in points {
-        if x < min_x { min_x = x; }
-        if y < min_y { min_y = y; }
-        if x > max_x { max_x = x; }
-        if y > max_y { max_y = y; }
+        if x < min_x {
+            min_x = x;
+        }
+        if y < min_y {
+            min_y = y;
+        }
+        if x > max_x {
+            max_x = x;
+        }
+        if y > max_y {
+            max_y = y;
+        }
     }
 
     let dx = max_x - min_x;
@@ -338,9 +351,9 @@ pub fn delaunay_2d(points: &[(f32, f32)]) -> Vec<(usize, usize, usize)> {
                     other != t && {
                         let (oa, ob, oc) = triangles[other];
                         let other_edges = [(oa, ob), (ob, oc), (oc, oa)];
-                        other_edges.iter().any(|&(o0, o1)| {
-                            (e0 == o0 && e1 == o1) || (e0 == o1 && e1 == o0)
-                        })
+                        other_edges
+                            .iter()
+                            .any(|&(o0, o1)| (e0 == o0 && e1 == o1) || (e0 == o1 && e1 == o0))
                     }
                 });
                 if !shared {
@@ -475,9 +488,9 @@ mod tests {
     #[test]
     fn lloyd_relax_deterministic() {
         let seeds = vec![(0.1_f32, 0.2), (0.8_f32, 0.7)];
-        let samples: Vec<(f32, f32)> = (0..5).flat_map(|i| {
-            (0..5).map(move |j| (i as f32 * 0.25, j as f32 * 0.25))
-        }).collect();
+        let samples: Vec<(f32, f32)> = (0..5)
+            .flat_map(|i| (0..5).map(move |j| (i as f32 * 0.25, j as f32 * 0.25)))
+            .collect();
         let a = lloyd_relax_step_2d(&seeds, &samples);
         let b = lloyd_relax_step_2d(&seeds, &samples);
         assert_eq!(a, b);
@@ -516,7 +529,13 @@ mod tests {
     #[test]
     fn delaunay_circumcircle_property() {
         // For every Delaunay triangle, no other point should be inside its circumcircle
-        let pts = vec![(0.0_f32, 0.0), (4.0, 0.0), (2.0, 3.0), (1.0, 1.0), (3.0, 1.0)];
+        let pts = vec![
+            (0.0_f32, 0.0),
+            (4.0, 0.0),
+            (2.0, 3.0),
+            (1.0, 1.0),
+            (3.0, 1.0),
+        ];
         let tris = delaunay_2d(&pts);
         assert!(!tris.is_empty());
         for &(i, j, k) in &tris {
@@ -524,7 +543,9 @@ mod tests {
             let (bx, by) = pts[j];
             let (cx, cy) = pts[k];
             for (m, &(px, py)) in pts.iter().enumerate() {
-                if m == i || m == j || m == k { continue; }
+                if m == i || m == j || m == k {
+                    continue;
+                }
                 assert!(
                     !in_circumcircle(px, py, ax, ay, bx, by, cx, cy),
                     "point {m} inside circumcircle of triangle ({i},{j},{k})"

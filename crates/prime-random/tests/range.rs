@@ -1,5 +1,6 @@
 use prime_random::{
-    prng_bool, prng_choose, prng_exponential, prng_next, prng_range_f32, prng_range_f64, prng_range_usize, prng_shuffled,
+    prng_bool, prng_choose, prng_exponential, prng_next, prng_range_f32, prng_range_f64,
+    prng_range_usize, prng_shuffled,
 };
 
 /// Seeds whose draw is so close to 1 that rounding to `f32` used to give exactly 1.
@@ -23,7 +24,10 @@ fn ranges_never_reach_their_upper_end() {
         }
         for (min, max) in [(0.0, 1.0), (2.0, 5.0), (-1.0, 1.0), (1_000.0, 1_000.001)] {
             let (value, _) = prng_range_f32(seed, min, max);
-            assert!((min..max).contains(&value), "seed {seed}: {value} in {min}..{max}");
+            assert!(
+                (min..max).contains(&value),
+                "seed {seed}: {value} in {min}..{max}"
+            );
         }
     }
     assert_eq!(prng_range_usize(1, 0).0, 0);

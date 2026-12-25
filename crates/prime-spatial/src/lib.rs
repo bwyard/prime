@@ -212,11 +212,7 @@ pub fn ray_plane(
         return None; // Parallel
     }
     let t = (plane_d - dot3(plane_normal, ray_origin)) / denom;
-    if t > EPS {
-        Some(t)
-    } else {
-        None
-    }
+    if t > EPS { Some(t) } else { None }
 }
 
 // ── AABB overlap ──────────────────────────────────────────────────────────────
@@ -287,14 +283,8 @@ pub fn aabb_overlaps(
 /// assert!(aabb_contains((0.0,0.0,0.0), (1.0,1.0,1.0), (0.0,0.0,0.0))); // on surface
 /// assert!(!aabb_contains((0.0,0.0,0.0), (1.0,1.0,1.0), (2.0,0.0,0.0)));
 /// ```
-pub fn aabb_contains(
-    min: (f32, f32, f32),
-    max: (f32, f32, f32),
-    p: (f32, f32, f32),
-) -> bool {
-    p.0 >= min.0 && p.0 <= max.0
-        && p.1 >= min.1 && p.1 <= max.1
-        && p.2 >= min.2 && p.2 <= max.2
+pub fn aabb_contains(min: (f32, f32, f32), max: (f32, f32, f32), p: (f32, f32, f32)) -> bool {
+    p.0 >= min.0 && p.0 <= max.0 && p.1 >= min.1 && p.1 <= max.1 && p.2 >= min.2 && p.2 <= max.2
 }
 
 // ── AABB union ────────────────────────────────────────────────────────────────
@@ -600,48 +590,28 @@ mod tests {
 
     #[test]
     fn ray_sphere_hit() {
-        let t = ray_sphere(
-            (0.0, 0.0, -5.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 0.0),
-            1.0,
-        );
+        let t = ray_sphere((0.0, 0.0, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 1.0);
         assert!(t.is_some());
         assert!(approx_eq(t.unwrap(), 4.0)); // front of sphere at z = -1
     }
 
     #[test]
     fn ray_sphere_miss() {
-        let t = ray_sphere(
-            (5.0, 0.0, -5.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 0.0),
-            1.0,
-        );
+        let t = ray_sphere((5.0, 0.0, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 1.0);
         assert!(t.is_none());
     }
 
     #[test]
     fn ray_sphere_behind() {
         // Sphere is entirely behind the ray origin.
-        let t = ray_sphere(
-            (0.0, 0.0, 5.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 0.0),
-            1.0,
-        );
+        let t = ray_sphere((0.0, 0.0, 5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 1.0);
         assert!(t.is_none());
     }
 
     #[test]
     fn ray_sphere_origin_inside() {
         // Origin is inside the sphere — should return exit t.
-        let t = ray_sphere(
-            (0.0, 0.0, 0.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 0.0),
-            2.0,
-        );
+        let t = ray_sphere((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 2.0);
         assert!(t.is_some());
         assert!(approx_eq(t.unwrap(), 2.0)); // exits at z = 2
     }
@@ -649,12 +619,7 @@ mod tests {
     #[test]
     fn ray_sphere_tangent() {
         // Ray just grazes the sphere at the equator.
-        let t = ray_sphere(
-            (0.0, 1.0, -5.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 0.0),
-            1.0,
-        );
+        let t = ray_sphere((0.0, 1.0, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 1.0);
         // Tangent hit at z = 0.
         assert!(t.is_some());
         assert!(approx_eq(t.unwrap(), 5.0));
@@ -665,12 +630,7 @@ mod tests {
     #[test]
     fn ray_plane_hit_xy_plane() {
         // XY plane at z = 0: normal = (0,0,1), d = 0.
-        let t = ray_plane(
-            (0.0, 0.0, -3.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 1.0),
-            0.0,
-        );
+        let t = ray_plane((0.0, 0.0, -3.0), (0.0, 0.0, 1.0), (0.0, 0.0, 1.0), 0.0);
         assert!(t.is_some());
         assert!(approx_eq(t.unwrap(), 3.0));
     }
@@ -678,12 +638,7 @@ mod tests {
     #[test]
     fn ray_plane_hit_offset() {
         // Plane z = 5: normal = (0,0,1), d = 5.
-        let t = ray_plane(
-            (0.0, 0.0, 0.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 1.0),
-            5.0,
-        );
+        let t = ray_plane((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 1.0), 5.0);
         assert!(t.is_some());
         assert!(approx_eq(t.unwrap(), 5.0));
     }
@@ -691,24 +646,14 @@ mod tests {
     #[test]
     fn ray_plane_miss_parallel() {
         // Ray travelling parallel to the XY plane never hits it.
-        let t = ray_plane(
-            (0.0, 0.0, 1.0),
-            (1.0, 0.0, 0.0),
-            (0.0, 0.0, 1.0),
-            0.0,
-        );
+        let t = ray_plane((0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.0);
         assert!(t.is_none());
     }
 
     #[test]
     fn ray_plane_behind() {
         // Plane is at z = -5 behind a +Z pointing ray at z = 0.
-        let t = ray_plane(
-            (0.0, 0.0, 0.0),
-            (0.0, 0.0, 1.0),
-            (0.0, 0.0, 1.0),
-            -5.0,
-        );
+        let t = ray_plane((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 1.0), -5.0);
         assert!(t.is_none());
     }
 
@@ -841,43 +786,27 @@ mod tests {
 
     #[test]
     fn aabb_closest_point_outside_x() {
-        let q = aabb_closest_point(
-            (0.0, 0.0, 0.0),
-            (1.0, 1.0, 1.0),
-            (3.0, 0.5, 0.5),
-        );
+        let q = aabb_closest_point((0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (3.0, 0.5, 0.5));
         assert!(approx_eq3(q, (1.0, 0.5, 0.5)));
     }
 
     #[test]
     fn aabb_closest_point_inside() {
-        let q = aabb_closest_point(
-            (0.0, 0.0, 0.0),
-            (1.0, 1.0, 1.0),
-            (0.5, 0.5, 0.5),
-        );
+        let q = aabb_closest_point((0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (0.5, 0.5, 0.5));
         assert!(approx_eq3(q, (0.5, 0.5, 0.5)));
     }
 
     #[test]
     fn aabb_closest_point_corner() {
         // Point is past the (+x, +y, +z) corner.
-        let q = aabb_closest_point(
-            (0.0, 0.0, 0.0),
-            (1.0, 1.0, 1.0),
-            (5.0, 5.0, 5.0),
-        );
+        let q = aabb_closest_point((0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (5.0, 5.0, 5.0));
         assert!(approx_eq3(q, (1.0, 1.0, 1.0)));
     }
 
     #[test]
     fn aabb_closest_point_on_face() {
         // Point already on the face.
-        let q = aabb_closest_point(
-            (0.0, 0.0, 0.0),
-            (1.0, 1.0, 1.0),
-            (0.0, 0.5, 0.5),
-        );
+        let q = aabb_closest_point((0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (0.0, 0.5, 0.5));
         assert!(approx_eq3(q, (0.0, 0.5, 0.5)));
     }
 
@@ -948,18 +877,36 @@ mod tests {
 
     #[test]
     fn aabb_overlap_degenerate_touching() {
-        assert!(aabb_overlaps((1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)));
+        assert!(aabb_overlaps(
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0)
+        ));
     }
 
     #[test]
     fn aabb_overlap_degenerate_apart() {
-        assert!(!aabb_overlaps((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)));
+        assert!(!aabb_overlaps(
+            (0.0, 0.0, 0.0),
+            (0.0, 0.0, 0.0),
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0)
+        ));
     }
 
     #[test]
     fn aabb_contains_degenerate_on_point() {
-        assert!(aabb_contains((1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)));
-        assert!(!aabb_contains((1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.1)));
+        assert!(aabb_contains(
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0)
+        ));
+        assert!(!aabb_contains(
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.1)
+        ));
     }
 
     #[test]
@@ -973,14 +920,24 @@ mod tests {
     #[test]
     fn ray_aabb_zero_x_dir_outside_slab_misses() {
         // x-component of dir is 0; origin is outside x-slab [0,1] → miss.
-        let t = ray_aabb((5.0, 0.5, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+        let t = ray_aabb(
+            (5.0, 0.5, -5.0),
+            (0.0, 0.0, 1.0),
+            (0.0, 0.0, 0.0),
+            (1.0, 1.0, 1.0),
+        );
         assert!(t.is_none());
     }
 
     #[test]
     fn ray_aabb_zero_x_dir_inside_slab_hits() {
         // x-component of dir is 0; origin is inside x-slab → hits via z-travel.
-        let t = ray_aabb((0.5, 0.5, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+        let t = ray_aabb(
+            (0.5, 0.5, -5.0),
+            (0.0, 0.0, 1.0),
+            (0.0, 0.0, 0.0),
+            (1.0, 1.0, 1.0),
+        );
         assert!(t.is_some());
     }
 
@@ -990,21 +947,33 @@ mod tests {
     fn frustum_cull_aabb_inside() {
         let planes = unit_cube_frustum();
         // Small box fully inside the frustum.
-        assert!(frustum_cull_aabb((-0.5, -0.5, -0.5), (0.5, 0.5, 0.5), &planes));
+        assert!(frustum_cull_aabb(
+            (-0.5, -0.5, -0.5),
+            (0.5, 0.5, 0.5),
+            &planes
+        ));
     }
 
     #[test]
     fn frustum_cull_aabb_fully_outside() {
         let planes = unit_cube_frustum();
         // Box entirely to the right of the frustum.
-        assert!(!frustum_cull_aabb((5.0, 5.0, 5.0), (6.0, 6.0, 6.0), &planes));
+        assert!(!frustum_cull_aabb(
+            (5.0, 5.0, 5.0),
+            (6.0, 6.0, 6.0),
+            &planes
+        ));
     }
 
     #[test]
     fn frustum_cull_aabb_intersecting() {
         let planes = unit_cube_frustum();
         // Box straddles the right face: partially inside.
-        assert!(frustum_cull_aabb((0.5, -0.5, -0.5), (2.0, 0.5, 0.5), &planes));
+        assert!(frustum_cull_aabb(
+            (0.5, -0.5, -0.5),
+            (2.0, 0.5, 0.5),
+            &planes
+        ));
     }
 
     #[test]
@@ -1023,20 +992,32 @@ mod tests {
     #[test]
     fn frustum_cull_aabb_degenerate_point_outside() {
         let planes = unit_cube_frustum();
-        assert!(!frustum_cull_aabb((5.0, 0.0, 0.0), (5.0, 0.0, 0.0), &planes));
+        assert!(!frustum_cull_aabb(
+            (5.0, 0.0, 0.0),
+            (5.0, 0.0, 0.0),
+            &planes
+        ));
     }
 
     #[test]
     fn frustum_cull_aabb_large_box_spans_frustum() {
         let planes = unit_cube_frustum();
         // Box much larger than the frustum — should be considered inside.
-        assert!(frustum_cull_aabb((-100.0, -100.0, -100.0), (100.0, 100.0, 100.0), &planes));
+        assert!(frustum_cull_aabb(
+            (-100.0, -100.0, -100.0),
+            (100.0, 100.0, 100.0),
+            &planes
+        ));
     }
 
     #[test]
     fn frustum_cull_aabb_outside_single_axis() {
         let planes = unit_cube_frustum();
         // Box is inside on y and z, but fully outside on x (left of left plane).
-        assert!(!frustum_cull_aabb((-5.0, -0.5, -0.5), (-3.0, 0.5, 0.5), &planes));
+        assert!(!frustum_cull_aabb(
+            (-5.0, -0.5, -0.5),
+            (-3.0, 0.5, 0.5),
+            &planes
+        ));
     }
 }

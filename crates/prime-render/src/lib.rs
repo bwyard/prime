@@ -141,7 +141,12 @@ pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
     start_sample: u64,
     step: F,
 ) -> Samples<S, F> {
-    Samples { state: Some(initial_state), next_sample: start_sample, dt: 1.0 / f64::from(sample_rate), step }
+    Samples {
+        state: Some(initial_state),
+        next_sample: start_sample,
+        dt: 1.0 / f64::from(sample_rate),
+        step,
+    }
 }
 
 /// Render a stereo audio buffer by folding a pure step function over time.
@@ -220,14 +225,11 @@ pub fn render_fold<S, A>(
     combine: impl Fn(A, f32) -> A,
 ) -> A {
     let dt = 1.0 / sample_rate as f64;
-    let (_, acc) = (0..num_samples).fold(
-        (initial_state, initial_acc),
-        |(state, acc), n| {
-            let t = n as f64 * dt;
-            let (sample, next_state) = step(state, t);
-            (next_state, combine(acc, sample))
-        },
-    );
+    let (_, acc) = (0..num_samples).fold((initial_state, initial_acc), |(state, acc), n| {
+        let t = n as f64 * dt;
+        let (sample, next_state) = step(state, t);
+        (next_state, combine(acc, sample))
+    });
     acc
 }
 
@@ -331,7 +333,10 @@ mod tests {
     fn render_stereo_constant() {
         let out = render_stereo((), 44100, 4, |s, _t| ((0.5_f32, -0.5_f32), s));
         assert_eq!(out.len(), 4);
-        assert!(out.iter().all(|&(l, r)| (l - 0.5).abs() < EPSILON && (r + 0.5).abs() < EPSILON));
+        assert!(
+            out.iter()
+                .all(|&(l, r)| (l - 0.5).abs() < EPSILON && (r + 0.5).abs() < EPSILON)
+        );
     }
 
     #[test]
@@ -358,7 +363,11 @@ mod tests {
     #[test]
     fn render_fold_sum() {
         // 100 samples of 0.1 → sum = 10.0
-        let total = render_fold((), 0.0_f32, 44100, 100,
+        let total = render_fold(
+            (),
+            0.0_f32,
+            44100,
+            100,
             |s, _t| (0.1_f32, s),
             |acc, x| acc + x,
         );
@@ -372,18 +381,13 @@ mod tests {
             let next = (phase + TAU * 440.0 / 44100.0) % TAU;
             (s, next)
         };
-        let peak = render_fold(0.0_f64, f32::NEG_INFINITY, 44100, 200, step,
-            f32::max,
-        );
+        let peak = render_fold(0.0_f64, f32::NEG_INFINITY, 44100, 200, step, f32::max);
         assert!(peak > 0.99, "peak={}", peak);
     }
 
     #[test]
     fn render_fold_count() {
-        let count = render_fold((), 0_usize, 44100, 77,
-            |s, _t| (0.0, s),
-            |acc, _x| acc + 1,
-        );
+        let count = render_fold((), 0_usize, 44100, 77, |s, _t| (0.0, s), |acc, _x| acc + 1);
         assert_eq!(count, 77);
     }
 

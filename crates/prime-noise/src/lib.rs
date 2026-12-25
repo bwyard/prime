@@ -346,11 +346,7 @@ pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
         let ddy = y - feat_y;
         let dist = (ddx * ddx + ddy * ddy).sqrt();
 
-        if dist < min_so_far {
-            dist
-        } else {
-            min_so_far
-        }
+        if dist < min_so_far { dist } else { min_so_far }
     });
 
     min_dist.clamp(0.0, 1.0)
@@ -363,9 +359,7 @@ pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
 /// Hash a 3-D integer lattice coordinate to a `f32` in [0, 1].
 #[inline(always)]
 fn hash_3d(xi: i32, yi: i32, zi: i32) -> f32 {
-    let h = hash_u32(
-        hash_u32(hash_u32(xi as u32).wrapping_add(yi as u32)).wrapping_add(zi as u32),
-    );
+    let h = hash_u32(hash_u32(hash_u32(xi as u32).wrapping_add(yi as u32)).wrapping_add(zi as u32));
     (h as f32) / (u32::MAX as f32)
 }
 
@@ -446,13 +440,13 @@ pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 {
     let yi1 = yi.wrapping_add(1);
     let zi1 = zi.wrapping_add(1);
 
-    let v000 = hash_3d(xi,  yi,  zi );
-    let v100 = hash_3d(xi1, yi,  zi );
-    let v010 = hash_3d(xi,  yi1, zi );
-    let v110 = hash_3d(xi1, yi1, zi );
-    let v001 = hash_3d(xi,  yi,  zi1);
-    let v101 = hash_3d(xi1, yi,  zi1);
-    let v011 = hash_3d(xi,  yi1, zi1);
+    let v000 = hash_3d(xi, yi, zi);
+    let v100 = hash_3d(xi1, yi, zi);
+    let v010 = hash_3d(xi, yi1, zi);
+    let v110 = hash_3d(xi1, yi1, zi);
+    let v001 = hash_3d(xi, yi, zi1);
+    let v101 = hash_3d(xi1, yi, zi1);
+    let v011 = hash_3d(xi, yi1, zi1);
     let v111 = hash_3d(xi1, yi1, zi1);
 
     let bot = lerp(lerp(v000, v100, tx), lerp(v010, v110, tx), ty);
@@ -507,22 +501,22 @@ pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
     let yi1 = yi.wrapping_add(1);
     let zi1 = zi.wrapping_add(1);
 
-    let g000 = gradient_3d(hash_3d(xi,  yi,  zi ));
-    let g100 = gradient_3d(hash_3d(xi1, yi,  zi ));
-    let g010 = gradient_3d(hash_3d(xi,  yi1, zi ));
-    let g110 = gradient_3d(hash_3d(xi1, yi1, zi ));
-    let g001 = gradient_3d(hash_3d(xi,  yi,  zi1));
-    let g101 = gradient_3d(hash_3d(xi1, yi,  zi1));
-    let g011 = gradient_3d(hash_3d(xi,  yi1, zi1));
+    let g000 = gradient_3d(hash_3d(xi, yi, zi));
+    let g100 = gradient_3d(hash_3d(xi1, yi, zi));
+    let g010 = gradient_3d(hash_3d(xi, yi1, zi));
+    let g110 = gradient_3d(hash_3d(xi1, yi1, zi));
+    let g001 = gradient_3d(hash_3d(xi, yi, zi1));
+    let g101 = gradient_3d(hash_3d(xi1, yi, zi1));
+    let g011 = gradient_3d(hash_3d(xi, yi1, zi1));
     let g111 = gradient_3d(hash_3d(xi1, yi1, zi1));
 
-    let n000 = grad_dot_3d(g000, fx,       fy,       fz      );
-    let n100 = grad_dot_3d(g100, fx - 1.0, fy,       fz      );
-    let n010 = grad_dot_3d(g010, fx,       fy - 1.0, fz      );
-    let n110 = grad_dot_3d(g110, fx - 1.0, fy - 1.0, fz      );
-    let n001 = grad_dot_3d(g001, fx,       fy,       fz - 1.0);
-    let n101 = grad_dot_3d(g101, fx - 1.0, fy,       fz - 1.0);
-    let n011 = grad_dot_3d(g011, fx,       fy - 1.0, fz - 1.0);
+    let n000 = grad_dot_3d(g000, fx, fy, fz);
+    let n100 = grad_dot_3d(g100, fx - 1.0, fy, fz);
+    let n010 = grad_dot_3d(g010, fx, fy - 1.0, fz);
+    let n110 = grad_dot_3d(g110, fx - 1.0, fy - 1.0, fz);
+    let n001 = grad_dot_3d(g001, fx, fy, fz - 1.0);
+    let n101 = grad_dot_3d(g101, fx - 1.0, fy, fz - 1.0);
+    let n011 = grad_dot_3d(g011, fx, fy - 1.0, fz - 1.0);
     let n111 = grad_dot_3d(g111, fx - 1.0, fy - 1.0, fz - 1.0);
 
     let bot = lerp(lerp(n000, n100, tx), lerp(n010, n110, tx), ty);
@@ -555,7 +549,11 @@ pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
 /// ```
 pub fn fbm_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
     let (value, _, _) = (0..octaves).fold((0.0_f32, 1.0_f32, 1.0_f32), |(acc, freq, amp), _| {
-        (acc + amp * perlin_3d(x * freq, y * freq, z * freq), freq * lacunarity, amp * gain)
+        (
+            acc + amp * perlin_3d(x * freq, y * freq, z * freq),
+            freq * lacunarity,
+            amp * gain,
+        )
     });
     value
 }
@@ -612,7 +610,11 @@ pub fn simplex_2d(x: f32, y: f32) -> f32 {
     let y0 = y - (j as f32 - t);
 
     // Which triangle?
-    let (i1, j1) = if x0 > y0 { (1_i32, 0_i32) } else { (0_i32, 1_i32) };
+    let (i1, j1) = if x0 > y0 {
+        (1_i32, 0_i32)
+    } else {
+        (0_i32, 1_i32)
+    };
 
     let x1 = x0 - i1 as f32 + SIMPLEX_G2;
     let y1 = y0 - j1 as f32 + SIMPLEX_G2;
@@ -671,12 +673,20 @@ pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
 
     // Which tetrahedron?
     let (i1, j1, k1, i2, j2, k2) = if x0 >= y0 {
-        if y0 >= z0      { (1, 0, 0,  1, 1, 0) }
-        else if x0 >= z0 { (1, 0, 0,  1, 0, 1) }
-        else             { (0, 0, 1,  1, 0, 1) }
-    } else if y0 < z0       { (0, 0, 1,  0, 1, 1) }
-      else if x0 < z0  { (0, 1, 0,  0, 1, 1) }
-      else             { (0, 1, 0,  1, 1, 0) };
+        if y0 >= z0 {
+            (1, 0, 0, 1, 1, 0)
+        } else if x0 >= z0 {
+            (1, 0, 0, 1, 0, 1)
+        } else {
+            (0, 0, 1, 1, 0, 1)
+        }
+    } else if y0 < z0 {
+        (0, 0, 1, 0, 1, 1)
+    } else if x0 < z0 {
+        (0, 1, 0, 0, 1, 1)
+    } else {
+        (0, 1, 0, 1, 1, 0)
+    };
 
     let x1 = x0 - i1 as f32 + SIMPLEX_G3;
     let y1 = y0 - j1 as f32 + SIMPLEX_G3;
@@ -698,12 +708,10 @@ pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
         }
     };
 
-    32.0 * (
-        contrib(i,      j,      k,      x0, y0, z0)
-      + contrib(i + i1, j + j1, k + k1, x1, y1, z1)
-      + contrib(i + i2, j + j2, k + k2, x2, y2, z2)
-      + contrib(i + 1,  j + 1,  k + 1,  x3, y3, z3)
-    )
+    32.0 * (contrib(i, j, k, x0, y0, z0)
+        + contrib(i + i1, j + j1, k + k1, x1, y1, z1)
+        + contrib(i + i2, j + j2, k + k2, x2, y2, z2)
+        + contrib(i + 1, j + 1, k + 1, x3, y3, z3))
 }
 
 // ---------------------------------------------------------------------------
@@ -741,10 +749,23 @@ pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
 /// let v = domain_warp_2d(0.3, 0.7, 6, 2.0, 0.5, 1.0);
 /// assert!(v.abs() < 4.0);
 /// ```
-pub fn domain_warp_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32, warp_scale: f32) -> f32 {
-    let wx = fbm_2d(x,       y,       octaves, lacunarity, gain);
+pub fn domain_warp_2d(
+    x: f32,
+    y: f32,
+    octaves: u32,
+    lacunarity: f32,
+    gain: f32,
+    warp_scale: f32,
+) -> f32 {
+    let wx = fbm_2d(x, y, octaves, lacunarity, gain);
     let wy = fbm_2d(x + 5.2, y + 1.3, octaves, lacunarity, gain);
-    fbm_2d(x + warp_scale * wx, y + warp_scale * wy, octaves, lacunarity, gain)
+    fbm_2d(
+        x + warp_scale * wx,
+        y + warp_scale * wy,
+        octaves,
+        lacunarity,
+        gain,
+    )
 }
 
 /// Domain-warped FBM in 3-D.
@@ -777,11 +798,26 @@ pub fn domain_warp_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32, 
 /// let v = domain_warp_3d(0.3, 0.7, 0.2, 4, 2.0, 0.5, 1.0);
 /// assert!(v.abs() < 4.0);
 /// ```
-pub fn domain_warp_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32, warp_scale: f32) -> f32 {
-    let wx = fbm_3d(x,       y,       z,       octaves, lacunarity, gain);
+pub fn domain_warp_3d(
+    x: f32,
+    y: f32,
+    z: f32,
+    octaves: u32,
+    lacunarity: f32,
+    gain: f32,
+    warp_scale: f32,
+) -> f32 {
+    let wx = fbm_3d(x, y, z, octaves, lacunarity, gain);
     let wy = fbm_3d(x + 5.2, y + 1.3, z + 2.7, octaves, lacunarity, gain);
     let wz = fbm_3d(x + 3.1, y + 7.4, z + 0.9, octaves, lacunarity, gain);
-    fbm_3d(x + warp_scale * wx, y + warp_scale * wy, z + warp_scale * wz, octaves, lacunarity, gain)
+    fbm_3d(
+        x + warp_scale * wx,
+        y + warp_scale * wy,
+        z + warp_scale * wz,
+        octaves,
+        lacunarity,
+        gain,
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -864,15 +900,19 @@ pub fn curl_3d(x: f32, y: f32, z: f32, eps: f32) -> (f32, f32, f32) {
 
     // ∂N2/∂x, ∂N2/∂z
     let dn2_dx = (perlin_3d(x + eps + O2.0, y + O2.1, z + O2.2)
-                - perlin_3d(x - eps + O2.0, y + O2.1, z + O2.2)) * inv_2eps;
+        - perlin_3d(x - eps + O2.0, y + O2.1, z + O2.2))
+        * inv_2eps;
     let dn2_dz = (perlin_3d(x + O2.0, y + O2.1, z + eps + O2.2)
-                - perlin_3d(x + O2.0, y + O2.1, z - eps + O2.2)) * inv_2eps;
+        - perlin_3d(x + O2.0, y + O2.1, z - eps + O2.2))
+        * inv_2eps;
 
     // ∂N3/∂x, ∂N3/∂y
     let dn3_dx = (perlin_3d(x + eps + O3.0, y + O3.1, z + O3.2)
-                - perlin_3d(x - eps + O3.0, y + O3.1, z + O3.2)) * inv_2eps;
+        - perlin_3d(x - eps + O3.0, y + O3.1, z + O3.2))
+        * inv_2eps;
     let dn3_dy = (perlin_3d(x + O3.0, y + eps + O3.1, z + O3.2)
-                - perlin_3d(x + O3.0, y - eps + O3.1, z + O3.2)) * inv_2eps;
+        - perlin_3d(x + O3.0, y - eps + O3.1, z + O3.2))
+        * inv_2eps;
 
     // curl = (∂N3/∂y - ∂N2/∂z, ∂N1/∂z - ∂N3/∂x, ∂N2/∂x - ∂N1/∂y)
     (dn3_dy - dn2_dz, dn1_dz - dn3_dx, dn2_dx - dn1_dy)
@@ -931,7 +971,10 @@ mod tests {
     fn value_noise_different_coords_differ() {
         let a = value_noise_2d(0.5, 0.5);
         let b = value_noise_2d(1.5, 0.5);
-        assert_ne!(a, b, "distinct coordinates should (almost certainly) differ");
+        assert_ne!(
+            a, b,
+            "distinct coordinates should (almost certainly) differ"
+        );
     }
 
     // --- perlin_2d ---
@@ -967,10 +1010,7 @@ mod tests {
         // gradient dot products are 0 and the result is 0.
         for (xi, yi) in [(0, 0), (1, 2), (-3, 5), (10, -4)] {
             let v = perlin_2d(xi as f32, yi as f32);
-            assert!(
-                v.abs() < EPSILON,
-                "perlin_2d({xi}, {yi}) = {v}, expected 0"
-            );
+            assert!(v.abs() < EPSILON, "perlin_2d({xi}, {yi}) = {v}, expected 0");
         }
     }
 
@@ -1064,7 +1104,10 @@ mod tests {
     fn worley_different_seeds_differ() {
         let a = worley_2d(0.5, 0.5, 0);
         let b = worley_2d(0.5, 0.5, 1);
-        assert_ne!(a, b, "different seeds should produce different feature fields");
+        assert_ne!(
+            a, b,
+            "different seeds should produce different feature fields"
+        );
     }
 
     #[test]

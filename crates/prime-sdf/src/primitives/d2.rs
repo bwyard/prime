@@ -139,21 +139,41 @@ mod tests {
     use super::*;
 
     const EPSILON: f32 = 1e-5;
-    fn approx_eq(a: f32, b: f32) -> bool { (a - b).abs() < EPSILON }
+    fn approx_eq(a: f32, b: f32) -> bool {
+        (a - b).abs() < EPSILON
+    }
 
     #[test]
-    fn circle_outside() { assert!(approx_eq(circle(Vec2::new(3.0, 0.0), Vec2::ZERO, 1.0), 2.0)); }
+    fn circle_outside() {
+        assert!(approx_eq(circle(Vec2::new(3.0, 0.0), Vec2::ZERO, 1.0), 2.0));
+    }
     #[test]
-    fn circle_inside() { assert!(approx_eq(circle(Vec2::ZERO, Vec2::ZERO, 2.0), -2.0)); }
+    fn circle_inside() {
+        assert!(approx_eq(circle(Vec2::ZERO, Vec2::ZERO, 2.0), -2.0));
+    }
     #[test]
-    fn circle_on_surface() { assert!(approx_eq(circle(Vec2::new(1.0, 0.0), Vec2::ZERO, 1.0), 0.0)); }
+    fn circle_on_surface() {
+        assert!(approx_eq(circle(Vec2::new(1.0, 0.0), Vec2::ZERO, 1.0), 0.0));
+    }
     #[test]
-    fn box_2d_outside() { assert!(approx_eq(box_2d(Vec2::new(3.0, 0.0), Vec2::ZERO, Vec2::new(1.0, 1.0)), 2.0)); }
+    fn box_2d_outside() {
+        assert!(approx_eq(
+            box_2d(Vec2::new(3.0, 0.0), Vec2::ZERO, Vec2::new(1.0, 1.0)),
+            2.0
+        ));
+    }
     #[test]
-    fn box_2d_inside() { assert!(box_2d(Vec2::new(0.5, 0.0), Vec2::ZERO, Vec2::new(1.0, 1.0)) < 0.0); }
+    fn box_2d_inside() {
+        assert!(box_2d(Vec2::new(0.5, 0.0), Vec2::ZERO, Vec2::new(1.0, 1.0)) < 0.0);
+    }
     #[test]
     fn capsule_2d_midpoint() {
-        let d = capsule_2d(Vec2::new(0.0, 1.0), Vec2::new(-1.0, 0.0), Vec2::new(1.0, 0.0), 0.5);
+        let d = capsule_2d(
+            Vec2::new(0.0, 1.0),
+            Vec2::new(-1.0, 0.0),
+            Vec2::new(1.0, 0.0),
+            0.5,
+        );
         assert!(approx_eq(d, 0.5));
     }
     #[test]

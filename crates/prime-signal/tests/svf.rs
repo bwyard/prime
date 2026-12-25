@@ -1,4 +1,4 @@
-use prime_signal::{svf_step, SvfOutput, SvfState};
+use prime_signal::{SvfOutput, SvfState, svf_step};
 use std::f32::consts::{FRAC_1_SQRT_2, TAU};
 
 const SAMPLE_RATE: f32 = 48_000.0;
@@ -10,7 +10,11 @@ fn gain(hz: f32, cutoff: f32, q: f32, pick: fn(SvfOutput) -> f32) -> f32 {
         .fold((SvfState::REST, 0.0_f64), |(state, sum), n| {
             let input = (TAU * (hz * n as f32 / SAMPLE_RATE).fract()).sin();
             let (output, next) = svf_step(state, input, cutoff, q, SAMPLE_RATE);
-            let level = if n >= samples / 2 { f64::from(pick(output)) } else { 0.0 };
+            let level = if n >= samples / 2 {
+                f64::from(pick(output))
+            } else {
+                0.0
+            };
             (next, sum + level * level)
         })
         .1;
@@ -25,7 +29,11 @@ fn db(gain: f32) -> f32 {
 fn low_pass_keeps_lows_and_falls_12_db_per_octave() {
     let low = |hz| db(gain(hz, 1_000.0, FRAC_1_SQRT_2, |out| out.low));
     assert!(low(100.0).abs() < 0.1);
-    assert!((low(1_000.0) + 3.0).abs() < 0.1, "at cutoff: {}", low(1_000.0));
+    assert!(
+        (low(1_000.0) + 3.0).abs() < 0.1,
+        "at cutoff: {}",
+        low(1_000.0)
+    );
     let slope = low(4_000.0) - low(2_000.0);
     assert!((-13.0..-11.0).contains(&slope), "slope {slope}");
 }
@@ -49,7 +57,16 @@ fn resonance_lifts_the_cutoff_by_q() {
 #[test]
 fn outputs_add_back_up_to_the_input() {
     let q = 3.0;
-    let (out, _) = svf_step(SvfState { band: 0.2, low: -0.4 }, 0.7, 500.0, q, SAMPLE_RATE);
+    let (out, _) = svf_step(
+        SvfState {
+            band: 0.2,
+            low: -0.4,
+        },
+        0.7,
+        500.0,
+        q,
+        SAMPLE_RATE,
+    );
     assert!((out.low + out.band / q + out.high - 0.7).abs() < 1e-6);
 }
 
@@ -69,13 +86,21 @@ fn stays_stable_while_the_cutoff_jumps_every_sample() {
 #[test]
 fn accepts_settings_outside_the_usual_range() {
     for (cutoff, q) in [(-10.0, 1.0), (0.0, 0.0), (90_000.0, 1.0), (1_000.0, -5.0)] {
-        let end = (0..1_000).fold(SvfState::REST, |state, _| svf_step(state, 1.0, cutoff, q, SAMPLE_RATE).1);
-        assert!(end.low.is_finite() && end.band.is_finite(), "cutoff {cutoff}, q {q}");
+        let end = (0..1_000).fold(SvfState::REST, |state, _| {
+            svf_step(state, 1.0, cutoff, q, SAMPLE_RATE).1
+        });
+        assert!(
+            end.low.is_finite() && end.band.is_finite(),
+            "cutoff {cutoff}, q {q}"
+        );
     }
 }
 
 #[test]
 fn silence_in_gives_silence_out() {
     let (out, next) = svf_step(SvfState::REST, 0.0, 1_000.0, 1.0, SAMPLE_RATE);
-    assert_eq!((out.low, out.band, out.high, next), (0.0, 0.0, 0.0, SvfState::REST));
+    assert_eq!(
+        (out.low, out.band, out.high, next),
+        (0.0, 0.0, 0.0, SvfState::REST)
+    );
 }
