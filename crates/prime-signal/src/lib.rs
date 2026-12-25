@@ -8,6 +8,8 @@
 //! - [`svf_step`] — resonant state-variable filter (audio)
 //! - [`deadzone`] — axis deadzone and response curve (gamepad input)
 
+#![forbid(unsafe_code)]
+
 /// Smoothly damps a value toward a target using a critically damped spring.
 ///
 /// This is the standard "camera follow" function — smooth, no overshoot,
@@ -52,6 +54,7 @@
 /// // After 100 frames at 60fps, should be very close to 10.0
 /// assert!((pos - 10.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn smoothdamp(
     current: f32,
     target: f32,
@@ -59,7 +62,9 @@ pub fn smoothdamp(
     smooth_time: f32,
     dt: f32,
 ) -> (f32, f32) {
-    if dt <= 0.0 { return (current, velocity); }
+    if dt <= 0.0 {
+        return (current, velocity);
+    }
     let smooth_time = smooth_time.max(1e-4);
     let omega = 2.0 / smooth_time;
     let x = omega * dt;
@@ -111,6 +116,7 @@ pub fn smoothdamp(
 /// }
 /// assert!((pos - 10.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn spring(
     position: f32,
     velocity: f32,
@@ -119,7 +125,9 @@ pub fn spring(
     damping: f32,
     dt: f32,
 ) -> (f32, f32) {
-    if dt <= 0.0 { return (position, velocity); }
+    if dt <= 0.0 {
+        return (position, velocity);
+    }
     let force = -stiffness * (position - target) - damping * velocity;
     let new_vel = velocity + force * dt;
     let new_pos = position + new_vel * dt;
@@ -163,8 +171,11 @@ pub fn spring(
 /// }
 /// assert!((filtered - 1.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
-    if dt <= 0.0 { return previous; }
+    if dt <= 0.0 {
+        return previous;
+    }
     let tc = time_constant.max(1e-6);
     let alpha = 1.0 - (-dt / tc).exp();
     previous + alpha * (input - previous)
@@ -202,6 +213,7 @@ pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
 /// }
 /// assert!(out.abs() < 0.01);
 /// ```
+#[must_use]
 pub fn high_pass(previous_lp: f32, input: f32, time_constant: f32, dt: f32) -> (f32, f32) {
     let new_lp = low_pass(previous_lp, input, time_constant, dt);
     (input - new_lp, new_lp)
@@ -218,14 +230,20 @@ pub struct SvfState {
 
 impl SvfState {
     /// A filter that has heard nothing yet.
-    pub const REST: Self = Self { band: 0.0, low: 0.0 };
+    pub const REST: Self = Self {
+        band: 0.0,
+        low: 0.0,
+    };
 }
 
 /// The three outputs of [`svf_step`], all from the same input sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SvfOutput {
+    /// What is below the cutoff.
     pub low: f32,
+    /// What is around the cutoff.
     pub band: f32,
+    /// What is above the cutoff.
     pub high: f32,
 }
 
@@ -258,14 +276,33 @@ pub struct SvfOutput {
 /// let (out, _) = svf_step(settled, 1.0, 200.0, 0.7, 48_000.0);
 /// assert!((out.low - 1.0).abs() < 1e-3 && out.high.abs() < 1e-3);
 /// ```
-pub fn svf_step(state: SvfState, input: f32, cutoff: f32, q: f32, sample_rate: f32) -> (SvfOutput, SvfState) {
-    let ratio = (cutoff / sample_rate.max(1.0)).min(0.49).max(1.0 / sample_rate.max(1.0));
+#[must_use]
+pub fn svf_step(
+    state: SvfState,
+    input: f32,
+    cutoff: f32,
+    q: f32,
+    sample_rate: f32,
+) -> (SvfOutput, SvfState) {
+    let ratio = (cutoff / sample_rate.max(1.0))
+        .min(0.49)
+        .max(1.0 / sample_rate.max(1.0));
     let g = (std::f32::consts::PI * ratio).tan();
     let k = 1.0 / q.max(0.01);
     let band = (state.band + g * (input - state.low)) / (1.0 + g * (g + k));
     let low = state.low + g * band;
-    let output = SvfOutput { low, band, high: input - k * band - low };
-    (output, SvfState { band: 2.0 * band - state.band, low: 2.0 * low - state.low })
+    let output = SvfOutput {
+        low,
+        band,
+        high: input - k * band - low,
+    };
+    (
+        output,
+        SvfState {
+            band: 2.0 * band - state.band,
+            low: 2.0 * low - state.low,
+        },
+    )
 }
 
 /// Apply deadzone and response curve to a raw axis value.
@@ -302,12 +339,15 @@ pub fn svf_step(state: SvfState, input: f32, cutoff: f32, q: f32, sample_rate: f
 /// assert!((deadzone(1.0, 0.1, 1.0) - 1.0).abs() < 1e-5); // full deflection
 /// assert_eq!(deadzone(-0.05, 0.1, 1.0), 0.0); // negative inside deadzone
 /// ```
+#[must_use]
 pub fn deadzone(value: f32, deadzone: f32, curve: f32) -> f32 {
     let v = value.clamp(-1.0, 1.0);
     let dz = deadzone.clamp(0.0, 0.9999);
     let curve = curve.max(0.01);
     let abs = v.abs();
-    if abs < dz { return 0.0; }
+    if abs < dz {
+        return 0.0;
+    }
     let t = (abs - dz) / (1.0 - dz);
     let shaped = t.powf(curve);
     v.signum() * shaped
@@ -328,7 +368,14 @@ use glam::{Vec2, Vec3};
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
-pub fn smoothdamp_vec2(current: Vec2, target: Vec2, velocity: Vec2, smooth_time: f32, dt: f32) -> (Vec2, Vec2) {
+#[must_use]
+pub fn smoothdamp_vec2(
+    current: Vec2,
+    target: Vec2,
+    velocity: Vec2,
+    smooth_time: f32,
+    dt: f32,
+) -> (Vec2, Vec2) {
     let (x, vx) = smoothdamp(current.x, target.x, velocity.x, smooth_time, dt);
     let (y, vy) = smoothdamp(current.y, target.y, velocity.y, smooth_time, dt);
     (Vec2::new(x, y), Vec2::new(vx, vy))
@@ -347,7 +394,14 @@ pub fn smoothdamp_vec2(current: Vec2, target: Vec2, velocity: Vec2, smooth_time:
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
-pub fn smoothdamp_vec3(current: Vec3, target: Vec3, velocity: Vec3, smooth_time: f32, dt: f32) -> (Vec3, Vec3) {
+#[must_use]
+pub fn smoothdamp_vec3(
+    current: Vec3,
+    target: Vec3,
+    velocity: Vec3,
+    smooth_time: f32,
+    dt: f32,
+) -> (Vec3, Vec3) {
     let (x, vx) = smoothdamp(current.x, target.x, velocity.x, smooth_time, dt);
     let (y, vy) = smoothdamp(current.y, target.y, velocity.y, smooth_time, dt);
     let (z, vz) = smoothdamp(current.z, target.z, velocity.z, smooth_time, dt);
@@ -367,7 +421,15 @@ pub fn smoothdamp_vec3(current: Vec3, target: Vec3, velocity: Vec3, smooth_time:
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
-pub fn spring_vec2(pos: Vec2, vel: Vec2, target: Vec2, stiffness: f32, damping: f32, dt: f32) -> (Vec2, Vec2) {
+#[must_use]
+pub fn spring_vec2(
+    pos: Vec2,
+    vel: Vec2,
+    target: Vec2,
+    stiffness: f32,
+    damping: f32,
+    dt: f32,
+) -> (Vec2, Vec2) {
     let (x, vx) = spring(pos.x, vel.x, target.x, stiffness, damping, dt);
     let (y, vy) = spring(pos.y, vel.y, target.y, stiffness, damping, dt);
     (Vec2::new(x, y), Vec2::new(vx, vy))
@@ -386,7 +448,15 @@ pub fn spring_vec2(pos: Vec2, vel: Vec2, target: Vec2, stiffness: f32, damping: 
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
-pub fn spring_vec3(pos: Vec3, vel: Vec3, target: Vec3, stiffness: f32, damping: f32, dt: f32) -> (Vec3, Vec3) {
+#[must_use]
+pub fn spring_vec3(
+    pos: Vec3,
+    vel: Vec3,
+    target: Vec3,
+    stiffness: f32,
+    damping: f32,
+    dt: f32,
+) -> (Vec3, Vec3) {
     let (x, vx) = spring(pos.x, vel.x, target.x, stiffness, damping, dt);
     let (y, vy) = spring(pos.y, vel.y, target.y, stiffness, damping, dt);
     let (z, vz) = spring(pos.z, vel.z, target.z, stiffness, damping, dt);
@@ -418,7 +488,10 @@ mod tests {
             (pos, vel) = smoothdamp(pos, 10.0, vel, 0.3, 0.016);
             max_pos = max_pos.max(pos);
         }
-        assert!(max_pos <= 10.0 + 0.001, "smoothdamp overshot: max={max_pos}");
+        assert!(
+            max_pos <= 10.0 + 0.001,
+            "smoothdamp overshot: max={max_pos}"
+        );
     }
 
     #[test]
@@ -468,7 +541,10 @@ mod tests {
             (pos, vel) = spring(pos, vel, 10.0, 200.0, 5.0, 0.016);
             max_pos = max_pos.max(pos);
         }
-        assert!(max_pos > 10.0, "underdamped spring should overshoot, max={max_pos}");
+        assert!(
+            max_pos > 10.0,
+            "underdamped spring should overshoot, max={max_pos}"
+        );
     }
 
     // ── low_pass ──
@@ -491,7 +567,10 @@ mod tests {
     #[test]
     fn low_pass_large_time_constant_is_slow() {
         let filtered = low_pass(0.0, 1.0, 10.0, 0.016);
-        assert!(filtered < 0.01, "large TC should respond slowly: {filtered}");
+        assert!(
+            filtered < 0.01,
+            "large TC should respond slowly: {filtered}"
+        );
     }
 
     #[test]
@@ -556,7 +635,10 @@ mod tests {
         // curve=2 should give smaller values near deadzone than linear
         let linear = deadzone(0.55, 0.1, 1.0);
         let quad = deadzone(0.55, 0.1, 2.0);
-        assert!(quad < linear, "quadratic curve should be smaller near deadzone");
+        assert!(
+            quad < linear,
+            "quadratic curve should be smaller near deadzone"
+        );
     }
 
     // ── spring edge cases ─────────────────────────────────────────────────────
@@ -564,21 +646,32 @@ mod tests {
     #[test]
     fn spring_zero_stiffness_no_nan() {
         let (v1, vel1) = spring(1.0, 0.5, 0.0, 0.0, 0.5, 0.016);
-        assert!(v1.is_finite(), "value must be finite with stiffness=0; got {v1}");
-        assert!(vel1.is_finite(), "velocity must be finite with stiffness=0; got {vel1}");
+        assert!(
+            v1.is_finite(),
+            "value must be finite with stiffness=0; got {v1}"
+        );
+        assert!(
+            vel1.is_finite(),
+            "velocity must be finite with stiffness=0; got {vel1}"
+        );
     }
 
     #[test]
     fn spring_zero_damping_accelerates_toward_target() {
         let (_, vel) = spring(0.0, 0.0, 1.0, 100.0, 0.0, 0.016);
-        assert!(vel > 0.0, "undamped spring should accelerate toward target; vel={vel}");
+        assert!(
+            vel > 0.0,
+            "undamped spring should accelerate toward target; vel={vel}"
+        );
     }
 
     #[test]
     fn smoothdamp_zero_smooth_time_no_nan() {
         let (v, vel) = smoothdamp(0.0, 1.0, 0.0, 0.0, 0.016);
-        assert!(v.is_finite() && vel.is_finite(),
-            "smooth_time=0 must not produce NaN/Inf; v={v} vel={vel}");
+        assert!(
+            v.is_finite() && vel.is_finite(),
+            "smooth_time=0 must not produce NaN/Inf; v={v} vel={vel}"
+        );
     }
 
     // ── smoothdamp_vec2 ──
@@ -695,3 +788,7 @@ mod tests {
         assert!((pos - target).length() < 0.01);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

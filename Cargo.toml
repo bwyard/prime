@@ -15,25 +15,42 @@ members = [
     "crates/prime-dynamics",
     "crates/prime-render",
     "crates/prime-wasm",
+    # Tests the examples in README.md, not published
+    "tests/readme",
 ]
-resolver = "2"
+resolver = "3"
 
 [workspace.dependencies]
 glam      = "0.32"
 criterion = { version = "0.8", features = ["html_reports"] }
 
 [workspace.package]
-version    = "1.1.1"
-edition    = "2021"
+version    = "1.2.0"
+edition    = "2024"
 license    = "MIT"
 repository = "https://github.com/bwyard/prime"
 authors    = ["Bree Yard"]
-readme     = "README.md"
 
-# No unsafe code, no &mut in public API — pure functions throughout.
-# CI runs: cargo clippy --workspace -- -D warnings (all lints are errors)
+# No unsafe code, no &mut in the public API: pure functions throughout. CI turns every warning into an error.
 [workspace.lints.rust]
+missing_docs = "warn"
+# deny, not forbid, so one test can count allocations. The crates forbid it themselves.
 unsafe_code = "deny"
+missing_debug_implementations = "warn"
 
 [workspace.lints.clippy]
-needless_pass_by_ref_mut = "warn"  # catches &mut params that don't need mutation
+pedantic = { level = "warn", priority = -1 }
+needless_pass_by_ref_mut = "warn"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+# Formulas count in whole numbers and work in floats, and keep the letters they have in the literature.
+cast_precision_loss = "allow"
+many_single_char_names = "allow"
+similar_names = "allow"
+# `(a + b) * 0.5` is the formula, and what the TypeScript packages compute.
+manual_midpoint = "allow"
+# The formulas in the docs are full of names it takes for code.
+doc_markdown = "allow"

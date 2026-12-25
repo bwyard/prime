@@ -2,7 +2,7 @@
 
 Pure math foundation for the FORM/SCORE/STAGE ecosystem. No game concepts, no audio, no graphics pipeline — just math expressed as pure functions.
 
-```
+```text
 PRIME   pure math foundation  ← this library
 SCORE   audio framework       → imports prime-osc, prime-interp, prime-signal, prime-random
 FORM    graphics framework    → imports prime-sdf, prime-noise, prime-color, prime-spatial
@@ -30,42 +30,54 @@ These map to four operations that every PRIME function follows:
 No mutation. No side effects. No `&mut` in any public API. Same inputs always produce the same outputs. See [ADR-001](docs/adr/001-pure-functions-only.md), [ADR-003](docs/adr/003-four-temporal-operations.md).
 
 ```rust
-// The seed IS the RNG. No class, no write head, no hidden state.
-let (value, next_seed) = prng_next(seed);
+use glam::Vec3;
+use prime_random::prng_next;
+use prime_sdf::{box_3d, smooth_union, sphere};
+use prime_signal::smoothdamp;
 
-// Animation is a fold, not a mutation loop.
-let (pos, vel) = smoothdamp(current, target, velocity, smooth_time, dt);
+// The seed IS the RNG. No class, no write head, no hidden state.
+let (value, next_seed) = prng_next(42);
+
+// Animation is a fold, not a mutation loop: 60 frames toward 10.
+let (position, velocity) = (0..60).fold((0.0, 0.0), |(position, velocity), _frame| {
+    smoothdamp(position, 10.0, velocity, 0.3, 1.0 / 60.0)
+});
+assert!(position > 9.0);
 
 // Composition replaces inheritance.
-let d = smooth_union(sphere(p, center, r), box_3d(p, c, half), k);
+let p = Vec3::new(1.0, 0.0, 0.0);
+let ball = sphere(p, Vec3::ZERO, 0.5);
+let block = box_3d(p, Vec3::new(1.0, 1.0, 0.0), Vec3::splat(0.3));
+let distance = smooth_union(ball, block, 0.1);
 ```
 
 ## Crates
 
 | Crate | Description | Functions | Tests |
 |-------|-------------|-----------|-------|
-| **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 23 | 75 |
-| **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 48 |
-| **prime-signal** | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | 9 | 40 |
-| **prime-osc** | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | 7 | 35 |
-| **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 75 |
-| **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 68 |
-| **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 59 |
-| **prime-spatial** | Ray-sphere/AABB/plane, frustum culling, AABB ops | 9 | 60 |
-| **prime-voronoi** | Voronoi nearest, F1/F2, Lloyd relaxation | 3 | 16 |
-| **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 23 |
-| **prime-dynamics** | Euler/RK4, Lorenz, Lotka-Volterra, SIR, Gray-Scott | 10 | 45 |
-| **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 43 |
+| **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 27 | 104 |
+| **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 49 |
+| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filter, deadzone (f32/Vec2/Vec3) | 10 | 49 |
+| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, ADSR and curved envelopes, pitch glides | 13 | 59 |
+| **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 76 |
+| **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 69 |
+| **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 60 |
+| **prime-spatial** | Ray-sphere/AABB/plane, frustum culling, AABB ops | 9 | 61 |
+| **prime-voronoi** | Voronoi nearest, F1/F2, Lloyd relaxation, Delaunay | 4 | 24 |
+| **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 24 |
+| **prime-dynamics** | Euler/RK4/RK45, Lorenz, Lotka-Volterra, SIR, Gray-Scott, L-systems, integration, root finding | 22 | 94 |
+| **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 44 |
+| **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
+| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 127 | 0 |
 
-**608 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
+**744 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
 ```toml
-# Cargo.toml (pre-publish, use git dependency)
 [dependencies]
-prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
-prime-interp = { git = "https://github.com/bwyard/prime", branch = "dev" }
+prime-random = "1"
+prime-interp = "1"
 ```
 
 ```rust
@@ -81,7 +93,7 @@ let (points, _seed) = poisson_disk_2d(42, 100.0, 100.0, 10.0, 30);
 
 // Monte Carlo integration — pure fold, no mutation
 let (integral, _seed) = monte_carlo_1d(42, |x| x.sin(), 0.0, std::f32::consts::PI, 10000);
-// integral ≈ 2.0
+assert!((integral - 2.0).abs() < 0.1);
 
 // Easing and interpolation
 let t = ease_out_elastic(0.7);
@@ -89,6 +101,8 @@ let blended = lerp(0.0, 100.0, smoothstep(0.0, 1.0, t));
 ```
 
 ## TypeScript
+
+The TypeScript packages are not on npm yet, so point at this repository:
 
 ```json
 {
@@ -134,7 +148,7 @@ Pure functions have zero overhead for point operations. Spatial algorithms (Brid
 
 ## Architecture
 
-```
+```text
 docs/
 ├── math/           # LaTeX formulas and derivations for every algorithm
 │   ├── prime-random.md
@@ -167,14 +181,14 @@ docs/
 # Build all crates
 cargo build --workspace
 
-# Test all (608 tests)
+# Test all
 cargo test --workspace
 
 # Benchmark prime-random
 cargo bench -p prime-random
 
 # Clippy (CI-level strictness)
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 
 # TypeScript tests
 npx vitest run

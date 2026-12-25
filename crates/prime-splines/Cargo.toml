@@ -11,4 +11,6 @@ keywords    = ["splines", "bezier", "interpolation", "curves", "catmull-rom"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-glam = { workspace = true }
+
+[lints]
+workspace = true

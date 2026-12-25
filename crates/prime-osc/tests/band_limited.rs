@@ -1,3 +1,5 @@
+//! The oscillators that keep false tones out.
+
 use prime_osc::{lfo_sawtooth, lfo_square, osc_step, pulse_step, saw_step};
 use std::f64::consts::TAU;
 
@@ -16,10 +18,16 @@ fn run(step: impl Fn(f32) -> (f32, f32)) -> Vec<f32> {
 }
 
 fn level(signal: &[f32], bin: usize) -> f64 {
-    let (re, im) = signal.iter().enumerate().fold((0.0, 0.0), |(re, im), (n, &x)| {
-        let angle = TAU * ((bin * n) % LENGTH) as f64 / LENGTH as f64;
-        (re + f64::from(x) * angle.cos(), im - f64::from(x) * angle.sin())
-    });
+    let (re, im) = signal
+        .iter()
+        .enumerate()
+        .fold((0.0, 0.0), |(re, im), (n, &x)| {
+            let angle = TAU * ((bin * n) % LENGTH) as f64 / LENGTH as f64;
+            (
+                re + f64::from(x) * angle.cos(),
+                im - f64::from(x) * angle.sin(),
+            )
+        });
     2.0 * re.hypot(im) / LENGTH as f64
 }
 
@@ -39,7 +47,10 @@ fn saw_has_the_harmonics_of_a_saw() {
     for harmonic in 1..=10_u32 {
         let expected = 2.0 / (std::f64::consts::PI * f64::from(harmonic));
         let measured = level(&signal, 10 * harmonic as usize);
-        assert!((measured / expected - 1.0).abs() < 0.01, "harmonic {harmonic}: {measured} vs {expected}");
+        assert!(
+            (measured / expected - 1.0).abs() < 0.01,
+            "harmonic {harmonic}: {measured} vs {expected}"
+        );
     }
 }
 
@@ -58,11 +69,20 @@ fn aliasing_is_well_below_the_plain_shapes() {
         let plain_saw = run(|p| osc_step(p, freq, SAMPLE_RATE, lfo_sawtooth));
         let square = run(|p| pulse_step(p, freq, SAMPLE_RATE, 0.5));
         let plain_square = run(|p| osc_step(p, freq, SAMPLE_RATE, |p| lfo_square(p, 0.5)));
-        for (name, smooth, plain) in [("saw", &saw, &plain_saw), ("square", &square, &plain_square)] {
+        for (name, smooth, plain) in [
+            ("saw", &saw, &plain_saw),
+            ("square", &square, &plain_square),
+        ] {
             let (everywhere, before) = (alias_db(smooth, hz, 24_000), alias_db(plain, hz, 24_000));
             let below_10k = alias_db(smooth, hz, 10_000);
-            assert!(everywhere < before - 10.0, "{name} at {hz}: {everywhere:.1} vs {before:.1}");
-            assert!(below_10k < -75.0, "{name} at {hz} below 10 kHz: {below_10k:.1}");
+            assert!(
+                everywhere < before - 10.0,
+                "{name} at {hz}: {everywhere:.1} vs {before:.1}"
+            );
+            assert!(
+                below_10k < -75.0,
+                "{name} at {hz} below 10 kHz: {below_10k:.1}"
+            );
         }
     }
 }
@@ -83,7 +103,10 @@ fn stays_bounded_at_extreme_settings() {
         for width in [0.0, 0.5, 1.0] {
             let saw = run(|p| saw_step(p, freq, SAMPLE_RATE));
             let pulse = run(|p| pulse_step(p, freq, SAMPLE_RATE, width));
-            assert!(saw.iter().chain(&pulse).all(|x| x.abs() <= 2.0), "freq {freq}, width {width}");
+            assert!(
+                saw.iter().chain(&pulse).all(|x| x.abs() <= 2.0),
+                "freq {freq}, width {width}"
+            );
         }
     }
 }

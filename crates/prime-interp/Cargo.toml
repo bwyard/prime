@@ -11,4 +11,6 @@ keywords    = ["easing", "interpolation", "animation", "smoothstep", "lerp"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-glam = { workspace = true }
+
+[lints]
+workspace = true

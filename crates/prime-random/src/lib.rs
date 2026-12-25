@@ -27,11 +27,24 @@
 //! Information is relational — a property of the relationship between the
 //! causal datum and the function that reads it.
 
+#![forbid(unsafe_code)]
+
 use std::f32::consts::PI;
 // Note: im::Vector was benchmarked but Vec clone is faster at typical grid sizes
 // (<5600 cells). Persistent data structures win at >10K elements. See ADR-001.
 
 // ── Pure PRNG primitives ─────────────────────────────────────────────────────
+
+/// The whole part of a number. Anything below zero counts as zero.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "only the whole part is asked for, and it saturates at both ends"
+)]
+#[inline]
+fn whole(x: f32) -> usize {
+    x as usize
+}
 
 /// Mulberry32 pure step. `(seed) → (value in [0,1), next_seed)`.
 ///
@@ -43,11 +56,16 @@ use std::f32::consts::PI;
 /// let (v, s1) = prng_next(42);
 /// assert!(v >= 0.0 && v < 1.0);
 /// ```
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "rounds to the nearest `f32`"
+)]
+#[must_use]
 pub fn prng_next(seed: u32) -> (f32, u32) {
-    let z0 = seed.wrapping_add(0x6D2B79F5);
+    let z0 = seed.wrapping_add(0x6D2B_79F5);
     let z1 = (z0 ^ (z0 >> 15)).wrapping_mul(z0 | 1);
-    let z2 = z1 ^ z1.wrapping_add((z1 ^ (z1 >> 7)).wrapping_mul(z1 | 61));
-    let value = (z2 ^ (z2 >> 14)) as f64 / 4_294_967_296.0;
+    let z2 = z1 ^ z1.wrapping_add((z1 ^ (z1 >> 7)).wrapping_mul(z1 | 0x3D));
+    let value = f64::from(z2 ^ (z2 >> 14)) / 4_294_967_296.0;
     // The largest draws round up to 1.0 as f32.
     ((value as f32).min(1.0_f32.next_down()), z0)
 }
@@ -58,8 +76,11 @@ pub fn prng_next(seed: u32) -> (f32, u32) {
 /// let (v, _) = prng_range_f32(0, 2.0, 5.0);
 /// assert!(v >= 2.0 && v < 5.0);
 /// ```
+#[must_use]
 pub fn prng_range_f32(seed: u32, min: f32, max: f32) -> (f32, u32) {
-    if min >= max { return (min, seed); }
+    if min >= max {
+        return (min, seed);
+    }
     let (v, next) = prng_next(seed);
     ((min + v * (max - min)).min(max.next_down()), next)
 }
@@ -70,9 +91,10 @@ pub fn prng_range_f32(seed: u32, min: f32, max: f32) -> (f32, u32) {
 /// let (i, _) = prng_range_usize(0, 10);
 /// assert!(i < 10);
 /// ```
+#[must_use]
 pub fn prng_range_usize(seed: u32, n: usize) -> (usize, u32) {
     let (v, next) = prng_next(seed);
-    (((v * n as f32) as usize).min(n.saturating_sub(1)), next)
+    (whole(v * n as f32).min(n.saturating_sub(1)), next)
 }
 
 /// Bool with probability `p` of true. Clamps `p` to `[0, 1]`.
@@ -81,6 +103,7 @@ pub fn prng_range_usize(seed: u32, n: usize) -> (usize, u32) {
 /// let (b, _) = prng_bool(0, 1.0);
 /// assert!(b);
 /// ```
+#[must_use]
 pub fn prng_bool(seed: u32, p: f32) -> (bool, u32) {
     let (v, next) = prng_next(seed);
     (v < p.clamp(0.0, 1.0), next)
@@ -89,9 +112,10 @@ pub fn prng_bool(seed: u32, p: f32) -> (bool, u32) {
 /// PRNG step with external entropy XOR'd into next_seed. `entropy = 0` is identical to [`prng_next`].
 /// ```rust
 /// # use prime_random::prng_next_with_entropy;
-/// let (v, _) = prng_next_with_entropy(42, 0xDEADBEEF);
+/// let (v, _) = prng_next_with_entropy(42, 0xDEAD_BEEF);
 /// assert!(v >= 0.0 && v < 1.0);
 /// ```
+#[must_use]
 pub fn prng_next_with_entropy(seed: u32, entropy: u32) -> (f32, u32) {
     let (value, next) = prng_next(seed);
     (value, next ^ entropy)
@@ -111,10 +135,11 @@ pub fn prng_next_with_entropy(seed: u32, entropy: u32) -> (f32, u32) {
 /// let (v, s1) = prng_next_64(42u64);
 /// assert!(v >= 0.0 && v < 1.0);
 /// ```
+#[must_use]
 pub fn prng_next_64(seed: u64) -> (f64, u64) {
-    let z0 = seed.wrapping_add(0x9E3779B97F4A7C15);
-    let z1 = (z0 ^ (z0 >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
-    let z2 = (z1 ^ (z1 >> 27)).wrapping_mul(0x94D049BB133111EB);
+    let z0 = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let z1 = (z0 ^ (z0 >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    let z2 = (z1 ^ (z1 >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
     let z3 = z2 ^ (z2 >> 31);
     ((z3 as f64 / u64::MAX as f64).min(1.0_f64.next_down()), z0)
 }
@@ -125,8 +150,11 @@ pub fn prng_next_64(seed: u64) -> (f64, u64) {
 /// let (v, _) = prng_range_f64(42u64, 10.0, 20.0);
 /// assert!(v >= 10.0 && v < 20.0);
 /// ```
+#[must_use]
 pub fn prng_range_f64(seed: u64, min: f64, max: f64) -> (f64, u64) {
-    if min >= max { return (min, seed); }
+    if min >= max {
+        return (min, seed);
+    }
     let (v, next) = prng_next_64(seed);
     ((min + v * (max - min)).min(max.next_down()), next)
 }
@@ -137,6 +165,7 @@ pub fn prng_range_f64(seed: u64, min: f64, max: f64) -> (f64, u64) {
 /// let (z, _) = prng_gaussian_64(42u64);
 /// assert!(z.is_finite());
 /// ```
+#[must_use]
 pub fn prng_gaussian_64(seed: u64) -> (f64, u64) {
     let (u1, s1) = prng_next_64(seed);
     let (u2, s2) = prng_next_64(s1);
@@ -174,9 +203,14 @@ pub struct CausalStep<T> {
 /// assert_eq!(step.parent_seed, 42);
 /// assert!(step.value >= 0.0 && step.value < 1.0);
 /// ```
+#[must_use]
 pub fn prng_next_causal(seed: u32) -> CausalStep<f32> {
     let (value, next_seed) = prng_next(seed);
-    CausalStep { value, parent_seed: seed, next_seed }
+    CausalStep {
+        value,
+        parent_seed: seed,
+        next_seed,
+    }
 }
 
 /// `prng_gaussian` with causal ancestry recorded.
@@ -186,9 +220,14 @@ pub fn prng_next_causal(seed: u32) -> CausalStep<f32> {
 /// assert!(step.value.is_finite());
 /// assert_eq!(step.parent_seed, 42);
 /// ```
+#[must_use]
 pub fn prng_gaussian_causal(seed: u32) -> CausalStep<f32> {
     let (value, next_seed) = prng_gaussian(seed);
-    CausalStep { value, parent_seed: seed, next_seed }
+    CausalStep {
+        value,
+        parent_seed: seed,
+        next_seed,
+    }
 }
 
 /// Fisher-Yates shuffle. Returns new Vec, original unchanged. O(n).
@@ -198,15 +237,15 @@ pub fn prng_gaussian_causal(seed: u32) -> CausalStep<f32> {
 /// let (s, _) = prng_shuffled(0, &v);
 /// assert_eq!(s.len(), 5);
 /// ```
+#[must_use]
 pub fn prng_shuffled<T: Clone>(seed: u32, slice: &[T]) -> (Vec<T>, u32) {
-    (1..slice.len()).rev().fold(
-        (slice.to_vec(), seed),
-        |(mut out, s), i| {
+    (1..slice.len())
+        .rev()
+        .fold((slice.to_vec(), seed), |(mut out, s), i| {
             let (j, next) = prng_range_usize(s, i + 1);
             out.swap(i, j);
             (out, next)
-        },
-    )
+        })
 }
 
 /// Random element from slice. `None` if empty.
@@ -215,10 +254,13 @@ pub fn prng_shuffled<T: Clone>(seed: u32, slice: &[T]) -> (Vec<T>, u32) {
 /// let (pick, _) = prng_choose(0, &["a", "b", "c"]);
 /// assert!(pick.is_some());
 /// ```
+#[must_use]
 pub fn prng_choose<T>(seed: u32, slice: &[T]) -> (Option<&T>, u32) {
-    if slice.is_empty() { return (None, seed); }
+    if slice.is_empty() {
+        return (None, seed);
+    }
     let (i, next) = prng_range_usize(seed, slice.len());
-    (Some(&slice[i]), next)
+    (slice.get(i), next)
 }
 
 // ── Probability distributions ───────────────────────────────────────────────
@@ -231,6 +273,7 @@ pub fn prng_choose<T>(seed: u32, slice: &[T]) -> (Option<&T>, u32) {
 /// let (z, _) = prng_gaussian(42);
 /// assert!(z.is_finite());
 /// ```
+#[must_use]
 pub fn prng_gaussian(seed: u32) -> (f32, u32) {
     let (u1, s1) = prng_next(seed);
     let (u2, s2) = prng_next(s1);
@@ -245,6 +288,7 @@ pub fn prng_gaussian(seed: u32) -> (f32, u32) {
 /// let (z0, z1, _) = prng_gaussian_pair(42);
 /// assert!(z0.is_finite() && z1.is_finite());
 /// ```
+#[must_use]
 pub fn prng_gaussian_pair(seed: u32) -> (f32, f32, u32) {
     let (u1, s1) = prng_next(seed);
     let (u2, s2) = prng_next(s1);
@@ -260,9 +304,12 @@ pub fn prng_gaussian_pair(seed: u32) -> (f32, f32, u32) {
 /// let (x, _) = prng_exponential(42, 1.0);
 /// assert!(x > 0.0);
 /// ```
+#[must_use]
 pub fn prng_exponential(seed: u32, lambda: f32) -> (f32, u32) {
     let (u, next) = prng_next(seed);
-    if lambda <= 0.0 { return (0.0, next); }
+    if lambda <= 0.0 {
+        return (0.0, next);
+    }
     (-(1.0 - u).ln() / lambda, next)
 }
 
@@ -274,6 +321,7 @@ pub fn prng_exponential(seed: u32, lambda: f32) -> (f32, u32) {
 /// let (x, y, s1) = prng_disk_uniform(42, 5.0);
 /// assert!(x * x + y * y <= 25.0 + 1e-5);
 /// ```
+#[must_use]
 pub fn prng_disk_uniform(seed: u32, radius: f32) -> (f32, f32, u32) {
     let (u1, s1) = prng_next(seed);
     let (u2, s2) = prng_next(s1);
@@ -291,6 +339,7 @@ pub fn prng_disk_uniform(seed: u32, radius: f32) -> (f32, f32, u32) {
 /// let d = (x * x + y * y).sqrt();
 /// assert!(d >= 3.0 - 1e-5 && d <= 6.0 + 1e-5);
 /// ```
+#[must_use]
 pub fn prng_annulus_uniform(seed: u32, r_inner: f32, r_outer: f32) -> (f32, f32, u32) {
     let (u1, s1) = prng_next(seed);
     let (u2, s2) = prng_next(s1);
@@ -312,15 +361,23 @@ pub fn prng_annulus_uniform(seed: u32, r_inner: f32, r_outer: f32) -> (f32, f32,
 /// let (i, _s1) = weighted_choice(0, &[1.0, 2.0, 1.0]);
 /// assert!(i < 3);
 /// ```
+#[must_use]
 pub fn weighted_choice(seed: u32, weights: &[f32]) -> (usize, u32) {
-    if weights.is_empty() { return (0, seed); }
+    if weights.is_empty() {
+        return (0, seed);
+    }
     let total: f32 = weights.iter().sum();
-    if total <= 0.0 { return (weights.len() - 1, seed); }
+    if total <= 0.0 {
+        return (weights.len() - 1, seed);
+    }
     let (u, s1) = prng_range_f32(seed, 0.0, total);
-    let result = weights.iter().enumerate().try_fold(u, |remaining, (i, &w)| {
-        let r = remaining - w;
-        if r <= 0.0 { Err(i) } else { Ok(r) }
-    });
+    let result = weights
+        .iter()
+        .enumerate()
+        .try_fold(u, |remaining, (i, &w)| {
+            let r = remaining - w;
+            if r <= 0.0 { Err(i) } else { Ok(r) }
+        });
     let idx = match result {
         Err(i) => i,
         Ok(_) => weights.len() - 1,
@@ -339,15 +396,20 @@ pub fn weighted_choice(seed: u32, weights: &[f32]) -> (usize, u32) {
 /// assert!((van_der_corput(1, 2) - 0.5).abs() < 1e-10);
 /// assert!((van_der_corput(2, 2) - 0.25).abs() < 1e-10);
 /// ```
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "rounds to the nearest `f32`"
+)]
+#[must_use]
 pub fn van_der_corput(n: u32, base: u32) -> f32 {
     let mut result = 0.0_f64;
     let mut denom = 1_u64;
     let mut num = n;
-    let b = base as u64;
+    let b = u64::from(base);
     // ADVANCE-EXCEPTION: digit extraction terminates when num reaches 0
     while num > 0 {
         denom *= b;
-        result += (num % base) as f64 / denom as f64;
+        result += f64::from(num % base) / denom as f64;
         num /= base;
     }
     result as f32
@@ -359,6 +421,7 @@ pub fn van_der_corput(n: u32, base: u32) -> f32 {
 /// let (x, y) = halton_2d(1);
 /// assert!((x - 0.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn halton_2d(n: u32) -> (f32, f32) {
     (van_der_corput(n, 2), van_der_corput(n, 3))
 }
@@ -370,8 +433,13 @@ pub fn halton_2d(n: u32) -> (f32, f32) {
 /// assert!((x - 0.5).abs() < 1e-5);
 /// assert!((z - 0.2).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn halton_3d(n: u32) -> (f32, f32, f32) {
-    (van_der_corput(n, 2), van_der_corput(n, 3), van_der_corput(n, 5))
+    (
+        van_der_corput(n, 2),
+        van_der_corput(n, 3),
+        van_der_corput(n, 5),
+    )
 }
 
 // ── Monte Carlo integration ─────────────────────────────────────────────────
@@ -384,6 +452,7 @@ pub fn halton_3d(n: u32) -> (f32, f32, f32) {
 /// let (est, _s) = monte_carlo_1d(42, |x| x.sin(), 0.0, std::f32::consts::PI, 10000);
 /// assert!((est - 2.0).abs() < 0.1);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d(seed: u32, f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> (f32, u32) {
     let width = b - a;
     let (sum, final_seed) = (0..n).fold((0.0_f32, seed), |(acc, s), _| {
@@ -401,11 +470,14 @@ pub fn monte_carlo_1d(seed: u32, f: fn(f32) -> f32, a: f32, b: f32, n: usize) ->
 /// let (est, _s) = monte_carlo_2d(42, |x, y| x * y, 0.0, 1.0, 0.0, 1.0, 10000);
 /// assert!((est - 0.25).abs() < 0.05);
 /// ```
+#[must_use]
 pub fn monte_carlo_2d(
     seed: u32,
     f: fn(f32, f32) -> f32,
-    x0: f32, x1: f32,
-    y0: f32, y1: f32,
+    x0: f32,
+    x1: f32,
+    y0: f32,
+    y1: f32,
     n: usize,
 ) -> (f32, u32) {
     let area = (x1 - x0) * (y1 - y0);
@@ -425,10 +497,12 @@ pub fn monte_carlo_2d(
 /// let (est, _s) = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, std::f32::consts::PI, 100);
 /// assert!((est - 2.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d_stratified(
     seed: u32,
     f: fn(f32) -> f32,
-    a: f32, b: f32,
+    a: f32,
+    b: f32,
     n: usize,
 ) -> (f32, u32) {
     let width = b - a;
@@ -450,10 +524,12 @@ pub fn monte_carlo_1d_stratified(
 /// assert!((est - 2.0).abs() < 0.1);
 /// assert!(var > 0.0);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d_with_variance(
     seed: u32,
     f: fn(f32) -> f32,
-    a: f32, b: f32,
+    a: f32,
+    b: f32,
     n: usize,
 ) -> (f32, f32, u32) {
     let width = b - a;
@@ -469,7 +545,11 @@ pub fn monte_carlo_1d_with_variance(
             (new_mean, prev_m2 + delta * delta2, new_count, next)
         },
     );
-    let variance = if n > 1 { m2 / (n - 1) as f32 * width * width } else { 0.0 };
+    let variance = if n > 1 {
+        m2 / (n - 1) as f32 * width * width
+    } else {
+        0.0
+    };
     (mean * width, variance, final_seed)
 }
 
@@ -484,21 +564,30 @@ pub fn monte_carlo_1d_with_variance(
 /// # Returns
 /// A closure that maps x -> f(x) approximately, with O(1) lookup cost.
 ///
+/// # Panics
+/// The closure panics if `n` is 0, because there is nothing to interpolate between.
+///
 /// # Example
 /// ```rust
 /// use prime_random::memoize_1d;
 /// let fast_sin = memoize_1d(|x: f32| x.sin(), 0.0, std::f32::consts::PI, 1000);
 /// assert!((fast_sin(1.0) - 1.0_f32.sin()).abs() < 0.01);
 /// ```
+#[expect(
+    clippy::indexing_slicing,
+    reason = "from `n = 1` up, `i` is at most `n - 1` and the table has `n + 1` entries"
+)]
 pub fn memoize_1d(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> impl Fn(f32) -> f32 {
-    let table: Vec<f32> = (0..=n).map(|i| {
-        let t = i as f32 / n as f32;
-        f(a + t * (b - a))
-    }).collect();
+    let table: Vec<f32> = (0..=n)
+        .map(|i| {
+            let t = i as f32 / n as f32;
+            f(a + t * (b - a))
+        })
+        .collect();
     let step = (b - a) / n as f32;
     move |x: f32| {
         let t = (x - a) / step;
-        let i = (t as usize).min(n - 1);
+        let i = whole(t).min(n - 1);
         let frac = t - i as f32;
         table[i] * (1.0 - frac) + table[i + 1] * frac
     }
@@ -525,35 +614,45 @@ struct BridsonState {
 }
 
 fn bridson_too_close(x: f32, y: f32, grid: &[Option<(f32, f32)>], p: &BridsonParams) -> bool {
-    let cx = (x / p.cell_size) as usize;
-    let cy = (y / p.cell_size) as usize;
+    let cx = whole(x / p.cell_size);
+    let cy = whole(y / p.cell_size);
     let r = 2usize;
     let x0 = cx.saturating_sub(r);
     let y0 = cy.saturating_sub(r);
     let x1 = (cx + r + 1).min(p.cols);
     let y1 = (cy + r + 1).min(p.rows);
-    (y0..y1).any(|gy|
-        (x0..x1).any(|gx|
-            grid[gy * p.cols + gx].is_some_and(|(px, py)| {
-                let dx = x - px;
-                let dy = y - py;
-                dx * dx + dy * dy < p.min_dist_sq
-            })
-        )
-    )
+    (y0..y1).any(|gy| {
+        (x0..x1).any(|gx| {
+            grid.get(gy * p.cols + gx)
+                .copied()
+                .flatten()
+                .is_some_and(|(px, py)| {
+                    let dx = x - px;
+                    let dy = y - py;
+                    dx * dx + dy * dy < p.min_dist_sq
+                })
+        })
+    })
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "a draw is below 1, and points are never removed"
+)]
 fn bridson_step(state: &BridsonState, p: &BridsonParams) -> BridsonState {
-    if state.active.is_empty() { return state.clone(); }
+    if state.active.is_empty() {
+        return state.clone();
+    }
 
     let (ai_f, s1) = prng_next(state.seed);
-    let ai = (ai_f * state.active.len() as f32) as usize;
+    let ai = whole(ai_f * state.active.len() as f32);
     let (ax, ay) = state.points[state.active[ai]];
 
-    let (candidate, final_seed) = (0..p.max_attempts).fold(
-        (None::<(f32, f32)>, s1),
-        |(found, s), _| {
-            if found.is_some() { return (found, s); }
+    let (candidate, final_seed) =
+        (0..p.max_attempts).fold((None::<(f32, f32)>, s1), |(found, s), _| {
+            if found.is_some() {
+                return (found, s);
+            }
             let (angle_f, s2) = prng_next(s);
             let (dist_f, s3) = prng_next(s2);
             let angle = angle_f * PI * 2.0;
@@ -567,28 +666,39 @@ fn bridson_step(state: &BridsonState, p: &BridsonParams) -> BridsonState {
                 return (None, s3);
             }
             (Some((cx, cy)), s3)
-        },
-    );
+        });
 
     if let Some((cx, cy)) = candidate {
-        let cell_idx = (cy / p.cell_size) as usize * p.cols + (cx / p.cell_size) as usize;
+        let cell_idx = whole(cy / p.cell_size) * p.cols + whole(cx / p.cell_size);
         let new_pt_idx = state.points.len();
         BridsonState {
-            grid: state.grid.iter().enumerate()
+            grid: state
+                .grid
+                .iter()
+                .enumerate()
                 .map(|(i, v)| if i == cell_idx { Some((cx, cy)) } else { *v })
                 .collect(),
-            active: state.active.iter().copied()
+            active: state
+                .active
+                .iter()
+                .copied()
                 .chain(std::iter::once(new_pt_idx))
                 .collect(),
-            points: state.points.iter().copied()
+            points: state
+                .points
+                .iter()
+                .copied()
                 .chain(std::iter::once((cx, cy)))
                 .collect(),
             seed: final_seed,
         }
     } else {
         BridsonState {
-            grid: state.grid.clone(),  // O(1) for persistent vector
-            active: state.active.iter().enumerate()
+            grid: state.grid.clone(), // O(1) for persistent vector
+            active: state
+                .active
+                .iter()
+                .enumerate()
                 .filter(|(i, _)| *i != ai)
                 .map(|(_, &v)| v)
                 .collect(),
@@ -610,6 +720,7 @@ fn bridson_step(state: &BridsonState, p: &BridsonParams) -> BridsonState {
 /// let (pts, _seed) = poisson_disk_2d(42, 100.0, 100.0, 10.0, 30);
 /// assert!(!pts.is_empty());
 /// ```
+#[must_use]
 pub fn poisson_disk_2d(
     seed: u32,
     width: f32,
@@ -618,16 +729,24 @@ pub fn poisson_disk_2d(
     max_attempts: usize,
 ) -> (Vec<(f32, f32)>, u32) {
     let cell_size = min_dist / 2.0_f32.sqrt();
-    let cols = (width / cell_size).ceil() as usize + 1;
-    let rows = (height / cell_size).ceil() as usize + 1;
+    let cols = whole((width / cell_size).ceil()) + 1;
+    let rows = whole((height / cell_size).ceil()) + 1;
     let min_dist_sq = min_dist * min_dist;
-    let p = BridsonParams { width, height, min_dist_sq, max_attempts, cols, rows, cell_size };
+    let p = BridsonParams {
+        width,
+        height,
+        min_dist_sq,
+        max_attempts,
+        cols,
+        rows,
+        cell_size,
+    };
 
     let (x0f, s1) = prng_next(seed);
     let (y0f, s2) = prng_next(s1);
     let x0 = x0f * width;
     let y0 = y0f * height;
-    let cell_idx0 = (y0 / cell_size) as usize * cols + (x0 / cell_size) as usize;
+    let cell_idx0 = whole(y0 / cell_size) * cols + whole(x0 / cell_size);
 
     let initial_grid: Vec<Option<(f32, f32)>> = (0..cols * rows)
         .map(|i| if i == cell_idx0 { Some((x0, y0)) } else { None })
@@ -641,7 +760,7 @@ pub fn poisson_disk_2d(
     };
 
     // ADVANCE: pure state transition via successors; terminates when active list empties
-    let final_state = std::iter::successors(Some(initial), |state| {
+    std::iter::successors(Some(initial), |state| {
         if state.active.is_empty() {
             None
         } else {
@@ -649,12 +768,11 @@ pub fn poisson_disk_2d(
         }
     })
     .last()
-    .unwrap();
-
-    (final_state.points, final_state.seed)
+    .map_or_else(|| (vec![], seed), |end| (end.points, end.seed))
 }
 
 #[cfg(test)]
+#[expect(clippy::cast_possible_truncation, reason = "small known numbers")]
 mod tests {
     use super::*;
 
@@ -664,7 +782,7 @@ mod tests {
     fn prng_next_in_range() {
         (0..1000u32).for_each(|i| {
             let (v, _) = prng_next(i);
-            assert!(v >= 0.0 && v < 1.0, "prng_next({i}) = {v} out of [0,1)");
+            assert!((0.0..1.0).contains(&v), "prng_next({i}) = {v} out of [0,1)");
         });
     }
 
@@ -677,16 +795,20 @@ mod tests {
 
     #[test]
     fn prng_next_threads_deterministically() {
-        let seq_a: Vec<f32> = (0..10).fold((vec![], 99u32), |(mut v, s), _| {
-            let (val, next) = prng_next(s);
-            v.push(val);
-            (v, next)
-        }).0;
-        let seq_b: Vec<f32> = (0..10).fold((vec![], 99u32), |(mut v, s), _| {
-            let (val, next) = prng_next(s);
-            v.push(val);
-            (v, next)
-        }).0;
+        let seq_a: Vec<f32> = (0..10)
+            .fold((vec![], 99u32), |(mut v, s), _| {
+                let (val, next) = prng_next(s);
+                v.push(val);
+                (v, next)
+            })
+            .0;
+        let seq_b: Vec<f32> = (0..10)
+            .fold((vec![], 99u32), |(mut v, s), _| {
+                let (val, next) = prng_next(s);
+                v.push(val);
+                (v, next)
+            })
+            .0;
         assert_eq!(seq_a, seq_b);
     }
 
@@ -717,15 +839,17 @@ mod tests {
     #[test]
     fn weighted_choice_distribution_matches_weights() {
         let n = 10000usize;
-        let counts = (0..n).fold(([0usize; 3], 777u32), |(mut acc, s), _| {
-            let (idx, next) = weighted_choice(s, &[1.0, 2.0, 1.0]);
-            acc[idx] += 1;
-            (acc, next)
-        }).0;
-        let tolerance = (n as f32 * 0.05) as usize;
-        assert!((counts[0] as isize - (n / 4) as isize).unsigned_abs() < tolerance);
-        assert!((counts[1] as isize - (n / 2) as isize).unsigned_abs() < tolerance);
-        assert!((counts[2] as isize - (n / 4) as isize).unsigned_abs() < tolerance);
+        let counts = (0..n)
+            .fold(([0usize; 3], 777u32), |(mut acc, s), _| {
+                let (idx, next) = weighted_choice(s, &[1.0, 2.0, 1.0]);
+                acc[idx] += 1;
+                (acc, next)
+            })
+            .0;
+        let tolerance = n / 20;
+        assert!(counts[0].abs_diff(n / 4) < tolerance);
+        assert!(counts[1].abs_diff(n / 2) < tolerance);
+        assert!(counts[2].abs_diff(n / 4) < tolerance);
     }
 
     // ── poisson_disk_2d ───────────────────────────────────────────────────────
@@ -734,7 +858,7 @@ mod tests {
     fn poisson_disk_min_distance_satisfied() {
         let min_dist = 10.0f32;
         let (pts, _) = poisson_disk_2d(42, 100.0, 100.0, min_dist, 30);
-        assert!(!pts.is_empty());
+        assert_ne!(pts.len(), 0);
         for i in 0..pts.len() {
             for j in (i + 1)..pts.len() {
                 let dx = pts[i].0 - pts[j].0;
@@ -747,10 +871,10 @@ mod tests {
     #[test]
     fn poisson_disk_points_within_bounds() {
         let (pts, _) = poisson_disk_2d(1, 50.0, 80.0, 8.0, 30);
-        pts.iter().for_each(|&(x, y)| {
-            assert!(x >= 0.0 && x < 50.0);
-            assert!(y >= 0.0 && y < 80.0);
-        });
+        for (x, y) in pts {
+            assert!((0.0..50.0).contains(&x));
+            assert!((0.0..80.0).contains(&y));
+        }
     }
 
     #[test]
@@ -792,8 +916,8 @@ mod tests {
         let (s, _) = prng_shuffled(42, &v);
         let mut sorted_orig = v.clone();
         let mut sorted_shuffled = s.clone();
-        sorted_orig.sort();
-        sorted_shuffled.sort();
+        sorted_orig.sort_unstable();
+        sorted_shuffled.sort_unstable();
         assert_eq!(sorted_orig, sorted_shuffled);
     }
 
@@ -809,7 +933,7 @@ mod tests {
     fn prng_shuffled_empty_returns_empty() {
         let v: Vec<i32> = vec![];
         let (s, _) = prng_shuffled(0, &v);
-        assert!(s.is_empty());
+        assert_eq!(s.len(), 0);
     }
 
     // ── prng_choose ───────────────────────────────────────────────────────────
@@ -856,7 +980,7 @@ mod tests {
 
     #[test]
     fn entropy_changes_next_seed() {
-        let (_, s1) = prng_next_with_entropy(42, 0xDEADBEEF);
+        let (_, s1) = prng_next_with_entropy(42, 0xDEAD_BEEF);
         let (_, s2) = prng_next_with_entropy(42, 0);
         assert_ne!(s1, s2);
     }
@@ -881,7 +1005,11 @@ mod tests {
         let mean = sum / n as f32;
         let variance = sum_sq / n as f32 - mean * mean;
         assert!(mean.abs() < 0.05, "mean={mean}");
-        assert!((variance.sqrt() - 1.0).abs() < 0.1, "stddev={}", variance.sqrt());
+        assert!(
+            (variance.sqrt() - 1.0).abs() < 0.1,
+            "stddev={}",
+            variance.sqrt()
+        );
     }
 
     #[test]
@@ -922,7 +1050,11 @@ mod tests {
             (acc + x, next)
         });
         let mean = sum / n as f32;
-        assert!((mean - 1.0 / lambda).abs() < 0.05, "mean={mean}, expected={}", 1.0 / lambda);
+        assert!(
+            (mean - 1.0 / lambda).abs() < 0.05,
+            "mean={mean}, expected={}",
+            1.0 / lambda
+        );
     }
 
     #[test]
@@ -963,8 +1095,14 @@ mod tests {
         (0..1000u32).for_each(|i| {
             let (x, y, _) = prng_annulus_uniform(i, r_inner, r_outer);
             let d = (x * x + y * y).sqrt();
-            assert!(d >= r_inner - 1e-5, "seed {i}: dist={d} < r_inner={r_inner}");
-            assert!(d <= r_outer + 1e-5, "seed {i}: dist={d} > r_outer={r_outer}");
+            assert!(
+                d >= r_inner - 1e-5,
+                "seed {i}: dist={d} < r_inner={r_inner}"
+            );
+            assert!(
+                d <= r_outer + 1e-5,
+                "seed {i}: dist={d} > r_outer={r_outer}"
+            );
         });
     }
 
@@ -1030,14 +1168,14 @@ mod tests {
 
     #[test]
     fn mc_1d_sin_integral() {
-        let (est, _) = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 50000);
+        let (est, _) = monte_carlo_1d(42, f32::sin, 0.0, PI, 50000);
         assert!((est - 2.0).abs() < 0.05, "est={est}");
     }
 
     #[test]
     fn mc_1d_deterministic() {
-        let a = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 100);
-        let b = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 100);
+        let a = monte_carlo_1d(42, f32::sin, 0.0, PI, 100);
+        let b = monte_carlo_1d(42, f32::sin, 0.0, PI, 100);
         assert_eq!(a.0.to_bits(), b.0.to_bits());
         assert_eq!(a.1, b.1);
     }
@@ -1047,24 +1185,27 @@ mod tests {
     #[test]
     fn mc_1d_stratified_sin_integral() {
         // Stratified should be much more accurate than plain MC at same n
-        let (est, _) = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, PI, 100);
+        let (est, _) = monte_carlo_1d_stratified(42, f32::sin, 0.0, PI, 100);
         assert!((est - 2.0).abs() < 0.01, "stratified est={est}");
     }
 
     #[test]
     fn mc_1d_stratified_beats_plain() {
         let n = 100;
-        let (plain, _) = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, n);
-        let (strat, _) = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, PI, n);
+        let (plain, _) = monte_carlo_1d(42, f32::sin, 0.0, PI, n);
+        let (strat, _) = monte_carlo_1d_stratified(42, f32::sin, 0.0, PI, n);
         let plain_err = (plain - 2.0).abs();
         let strat_err = (strat - 2.0).abs();
-        assert!(strat_err < plain_err, "stratified err={strat_err} should beat plain err={plain_err}");
+        assert!(
+            strat_err < plain_err,
+            "stratified err={strat_err} should beat plain err={plain_err}"
+        );
     }
 
     #[test]
     fn mc_1d_stratified_deterministic() {
-        let a = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, PI, 100);
-        let b = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, PI, 100);
+        let a = monte_carlo_1d_stratified(42, f32::sin, 0.0, PI, 100);
+        let b = monte_carlo_1d_stratified(42, f32::sin, 0.0, PI, 100);
         assert_eq!(a.0.to_bits(), b.0.to_bits());
         assert_eq!(a.1, b.1);
     }
@@ -1089,14 +1230,14 @@ mod tests {
 
     #[test]
     fn mc_1d_variance_positive() {
-        let (est, var, _) = monte_carlo_1d_with_variance(42, |x| x.sin(), 0.0, PI, 10000);
+        let (est, var, _) = monte_carlo_1d_with_variance(42, f32::sin, 0.0, PI, 10000);
         assert!((est - 2.0).abs() < 0.1, "est={est}");
         assert!(var > 0.0, "variance should be positive, got {var}");
     }
 
     #[test]
     fn mc_1d_variance_zero_for_n1() {
-        let (_, var, _) = monte_carlo_1d_with_variance(42, |x| x.sin(), 0.0, PI, 1);
+        let (_, var, _) = monte_carlo_1d_with_variance(42, f32::sin, 0.0, PI, 1);
         assert_eq!(var, 0.0);
     }
 
@@ -1131,15 +1272,14 @@ mod tests {
     #[test]
     fn causal_step_in_fold() {
         // Build a causal log via fold
-        let history: Vec<CausalStep<f32>> = (0..10).fold(
-            (vec![], 42u32),
-            |(mut log, seed), _| {
+        let history: Vec<CausalStep<f32>> = (0..10)
+            .fold((vec![], 42u32), |(mut log, seed), _| {
                 let step = prng_next_causal(seed);
                 let next = step.next_seed;
                 log.push(step);
                 (log, next)
-            },
-        ).0;
+            })
+            .0;
         // Every step's parent is the previous step's next_seed
         (1..history.len()).for_each(|i| {
             assert_eq!(history[i].parent_seed, history[i - 1].next_seed);
@@ -1153,38 +1293,51 @@ mod tests {
         // Divide [0,1) into 10 bins. 10K samples should distribute ~1000 per bin.
         let n = 10000usize;
         let bins = 10usize;
-        let counts = (0..n).fold(([0usize; 10], 1u32), |(mut acc, s), _| {
-            let (v, next) = prng_next(s);
-            let bin = (v * bins as f32).min((bins - 1) as f32) as usize;
-            acc[bin] += 1;
-            (acc, next)
-        }).0;
+        let counts = (0..n)
+            .fold(([0usize; 10], 1u32), |(mut acc, s), _| {
+                let (v, next) = prng_next(s);
+                let bin = whole(v * bins as f32).min(bins - 1);
+                acc[bin] += 1;
+                (acc, next)
+            })
+            .0;
         let expected = n as f32 / bins as f32;
-        let chi_sq: f32 = counts.iter()
+        let chi_sq: f32 = counts
+            .iter()
             .map(|&c| (c as f32 - expected).powi(2) / expected)
             .sum();
         // Chi-square with 9 dof: critical value at p=0.01 is 21.67
-        assert!(chi_sq < 21.67, "chi_sq={chi_sq} — PRNG fails uniformity test");
+        assert!(
+            chi_sq < 21.67,
+            "chi_sq={chi_sq} — PRNG fails uniformity test"
+        );
     }
 
     #[test]
     fn prng_next_ks_uniform() {
         // Max deviation from CDF of uniform should be small
         let n = 1000usize;
-        let mut samples: Vec<f32> = (0..n).fold((vec![], 42u32), |(mut v, s), _| {
-            let (val, next) = prng_next(s);
-            v.push(val);
-            (v, next)
-        }).0;
+        let mut samples: Vec<f32> = (0..n)
+            .fold((vec![], 42u32), |(mut v, s), _| {
+                let (val, next) = prng_next(s);
+                v.push(val);
+                (v, next)
+            })
+            .0;
         samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        let max_dev = samples.iter().enumerate()
+        let max_dev = samples
+            .iter()
+            .enumerate()
             .map(|(i, &v)| {
                 let empirical = (i + 1) as f32 / n as f32;
                 (v - empirical).abs()
             })
             .fold(0.0_f32, f32::max);
         // KS critical value at p=0.01 for n=1000: ~0.0408
-        assert!(max_dev < 0.05, "KS max deviation={max_dev} — PRNG fails uniformity");
+        assert!(
+            max_dev < 0.05,
+            "KS max deviation={max_dev} — PRNG fails uniformity"
+        );
     }
 
     #[test]
@@ -1194,19 +1347,24 @@ mod tests {
             (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 1u32),
             |(s1, s2, s3, s4, seed), _| {
                 let (g, next) = prng_gaussian(seed);
-                let g = g as f64;
+                let g = f64::from(g);
                 (s1 + g, s2 + g * g, s3 + g * g * g, s4 + g * g * g * g, next)
             },
         );
         let mean = sum / n as f64;
         let m2 = sum2 / n as f64 - mean * mean;
         let m3 = sum3 / n as f64 - 3.0 * mean * sum2 / n as f64 + 2.0 * mean.powi(3);
-        let m4 = sum4 / n as f64 - 4.0 * mean * sum3 / n as f64 + 6.0 * mean.powi(2) * sum2 / n as f64 - 3.0 * mean.powi(4);
+        let m4 = sum4 / n as f64 - 4.0 * mean * sum3 / n as f64
+            + 6.0 * mean.powi(2) * sum2 / n as f64
+            - 3.0 * mean.powi(4);
         let skewness = m3 / m2.powf(1.5);
         let kurtosis = m4 / (m2 * m2) - 3.0; // excess kurtosis
         let jb = (n as f64 / 6.0) * (skewness.powi(2) + kurtosis.powi(2) / 4.0);
         // JB critical value at p=0.01 with 2 dof: 9.21
-        assert!(jb < 9.21, "JB={jb}, skew={skewness}, kurt={kurtosis} — Gaussian fails normality");
+        assert!(
+            jb < 9.21,
+            "JB={jb}, skew={skewness}, kurt={kurtosis} — Gaussian fails normality"
+        );
     }
 
     #[test]
@@ -1219,17 +1377,23 @@ mod tests {
         let boundaries: Vec<f32> = (1..bins)
             .map(|i| -(1.0 - i as f32 / bins as f32).ln() / lambda)
             .collect();
-        let counts = (0..n).fold(([0usize; 10], 1u32), |(mut acc, s), _| {
-            let (x, next) = prng_exponential(s, lambda);
-            let bin = boundaries.iter().position(|&b| x < b).unwrap_or(bins - 1);
-            acc[bin] += 1;
-            (acc, next)
-        }).0;
+        let counts = (0..n)
+            .fold(([0usize; 10], 1u32), |(mut acc, s), _| {
+                let (x, next) = prng_exponential(s, lambda);
+                let bin = boundaries.iter().position(|&b| x < b).unwrap_or(bins - 1);
+                acc[bin] += 1;
+                (acc, next)
+            })
+            .0;
         let expected = n as f32 / bins as f32;
-        let chi_sq: f32 = counts.iter()
+        let chi_sq: f32 = counts
+            .iter()
             .map(|&c| (c as f32 - expected).powi(2) / expected)
             .sum();
-        assert!(chi_sq < 21.67, "chi_sq={chi_sq} — Exponential fails distribution test");
+        assert!(
+            chi_sq < 21.67,
+            "chi_sq={chi_sq} — Exponential fails distribution test"
+        );
     }
 
     #[test]
@@ -1237,14 +1401,19 @@ mod tests {
         // Points in inner half of disk (r < R/2) should be ~25% (area ratio)
         let n = 10000usize;
         let radius = 10.0_f32;
-        let inner_count = (0..n).fold((0usize, 1u32), |(count, s), _| {
-            let (x, y, next) = prng_disk_uniform(s, radius);
-            let r = (x * x + y * y).sqrt();
-            (count + if r < radius / 2.0 { 1 } else { 0 }, next)
-        }).0;
+        let inner_count = (0..n)
+            .fold((0usize, 1u32), |(count, s), _| {
+                let (x, y, next) = prng_disk_uniform(s, radius);
+                let r = (x * x + y * y).sqrt();
+                (count + usize::from(r < radius / 2.0), next)
+            })
+            .0;
         let ratio = inner_count as f32 / n as f32;
         // Expected: (R/2)^2 / R^2 = 0.25, tolerance 3%
-        assert!((ratio - 0.25).abs() < 0.03, "inner ratio={ratio}, expected ~0.25");
+        assert!(
+            (ratio - 0.25).abs() < 0.03,
+            "inner ratio={ratio}, expected ~0.25"
+        );
     }
 
     #[test]
@@ -1255,13 +1424,18 @@ mod tests {
         let r_outer = 7.0_f32;
         let r_mid_sq = (r_inner * r_inner + r_outer * r_outer) / 2.0;
         let r_mid = r_mid_sq.sqrt();
-        let inner_count = (0..n).fold((0usize, 1u32), |(count, s), _| {
-            let (x, y, next) = prng_annulus_uniform(s, r_inner, r_outer);
-            let r = (x * x + y * y).sqrt();
-            (count + if r < r_mid { 1 } else { 0 }, next)
-        }).0;
+        let inner_count = (0..n)
+            .fold((0usize, 1u32), |(count, s), _| {
+                let (x, y, next) = prng_annulus_uniform(s, r_inner, r_outer);
+                let r = (x * x + y * y).sqrt();
+                (count + usize::from(r < r_mid), next)
+            })
+            .0;
         let ratio = inner_count as f32 / n as f32;
-        assert!((ratio - 0.5).abs() < 0.03, "inner ratio={ratio}, expected ~0.5");
+        assert!(
+            (ratio - 0.5).abs() < 0.03,
+            "inner ratio={ratio}, expected ~0.5"
+        );
     }
 
     #[test]
@@ -1272,24 +1446,35 @@ mod tests {
         // Halton
         let halton_counts = (0..n).fold([0usize; 16], |mut acc, i| {
             let (x, y) = halton_2d(i as u32);
-            let bx = (x * bins as f32).min((bins - 1) as f32) as usize;
-            let by = (y * bins as f32).min((bins - 1) as f32) as usize;
+            let bx = whole(x * bins as f32).min(bins - 1);
+            let by = whole(y * bins as f32).min(bins - 1);
             acc[by * bins + bx] += 1;
             acc
         });
         // PRNG
-        let prng_counts = (0..n).fold(([0usize; 16], 42u32), |(mut acc, s), _| {
-            let (x, s1) = prng_next(s);
-            let (y, s2) = prng_next(s1);
-            let bx = (x * bins as f32).min((bins - 1) as f32) as usize;
-            let by = (y * bins as f32).min((bins - 1) as f32) as usize;
-            acc[by * bins + bx] += 1;
-            (acc, s2)
-        }).0;
+        let prng_counts = (0..n)
+            .fold(([0usize; 16], 42u32), |(mut acc, s), _| {
+                let (x, s1) = prng_next(s);
+                let (y, s2) = prng_next(s1);
+                let bx = whole(x * bins as f32).min(bins - 1);
+                let by = whole(y * bins as f32).min(bins - 1);
+                acc[by * bins + bx] += 1;
+                (acc, s2)
+            })
+            .0;
         let expected = n as f32 / 16.0;
-        let halton_chi: f32 = halton_counts.iter().map(|&c| (c as f32 - expected).powi(2) / expected).sum();
-        let prng_chi: f32 = prng_counts.iter().map(|&c| (c as f32 - expected).powi(2) / expected).sum();
-        assert!(halton_chi < prng_chi, "Halton chi={halton_chi} should be < PRNG chi={prng_chi}");
+        let halton_chi: f32 = halton_counts
+            .iter()
+            .map(|&c| (c as f32 - expected).powi(2) / expected)
+            .sum();
+        let prng_chi: f32 = prng_counts
+            .iter()
+            .map(|&c| (c as f32 - expected).powi(2) / expected)
+            .sum();
+        assert!(
+            halton_chi < prng_chi,
+            "Halton chi={halton_chi} should be < PRNG chi={prng_chi}"
+        );
     }
 
     #[test]
@@ -1302,7 +1487,11 @@ mod tests {
         let theoretical_max = (width * height) / (PI * (min_dist / 2.0).powi(2));
         let density = pts.len() as f32 / theoretical_max;
         // Bridson typically achieves 60-80% of theoretical max
-        assert!(density > 0.50, "density={density} ({} points), expected >50%", pts.len());
+        assert!(
+            density > 0.50,
+            "density={density} ({} points), expected >50%",
+            pts.len()
+        );
         assert!(density < 0.95, "density={density} — suspiciously high");
     }
 
@@ -1319,11 +1508,16 @@ mod tests {
         });
         let mean: f32 = values.iter().sum::<f32>() / n as f32;
         let var: f32 = values.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / n as f32;
-        let cov: f32 = values.windows(2)
+        let cov: f32 = values
+            .windows(2)
             .map(|w| (w[0] - mean) * (w[1] - mean))
-            .sum::<f32>() / (n - 1) as f32;
+            .sum::<f32>()
+            / (n - 1) as f32;
         let correlation = cov / var;
-        assert!(correlation.abs() < 0.03, "serial correlation={correlation}, expected near 0");
+        assert!(
+            correlation.abs() < 0.03,
+            "serial correlation={correlation}, expected near 0"
+        );
     }
 
     #[test]
@@ -1342,7 +1536,8 @@ mod tests {
         let n2 = above.iter().filter(|&&b| !b).count() as f32;
         let expected_runs = 1.0 + 2.0 * n1 * n2 / (n1 + n2);
         let std_runs = ((2.0 * n1 * n2 * (2.0 * n1 * n2 - n1 - n2))
-            / ((n1 + n2).powi(2) * (n1 + n2 - 1.0))).sqrt();
+            / ((n1 + n2).powi(2) * (n1 + n2 - 1.0)))
+            .sqrt();
         let z = (runs as f32 - expected_runs) / std_runs;
         // z should be in [-2.58, 2.58] at 99% confidence
         assert!(z.abs() < 2.58, "runs z-score={z}, expected |z|<2.58");
@@ -1355,15 +1550,19 @@ mod tests {
         let bins = 10usize;
         let counts = (0..n as u32).fold([0usize; 10], |mut acc, seed| {
             let (v, _) = prng_next(seed);
-            let bin = (v * bins as f32).min((bins - 1) as f32) as usize;
+            let bin = whole(v * bins as f32).min(bins - 1);
             acc[bin] += 1;
             acc
         });
         let expected = n as f32 / bins as f32;
-        let chi_sq: f32 = counts.iter()
+        let chi_sq: f32 = counts
+            .iter()
             .map(|&c| (c as f32 - expected).powi(2) / expected)
             .sum();
-        assert!(chi_sq < 21.67, "multi-seed chi_sq={chi_sq} — first values not uniform across seeds");
+        assert!(
+            chi_sq < 21.67,
+            "multi-seed chi_sq={chi_sq} — first values not uniform across seeds"
+        );
     }
 
     #[test]
@@ -1375,18 +1574,24 @@ mod tests {
             let (x, y, next) = prng_disk_uniform(s, radius);
             let r = (x * x + y * y).sqrt();
             (
-                c1 + if r < radius * 0.25 { 1 } else { 0 },
-                c2 + if r < radius * 0.5 { 1 } else { 0 },
-                c3 + if r < radius * 0.75 { 1 } else { 0 },
+                c1 + usize::from(r < radius * 0.25),
+                c2 + usize::from(r < radius * 0.5),
+                c3 + usize::from(r < radius * 0.75),
                 next,
             )
         });
         let r1 = q1 as f32 / n as f32;
         let r2 = q2 as f32 / n as f32;
         let r3 = q3 as f32 / n as f32;
-        assert!((r1 - 0.0625).abs() < 0.02, "r/4 ratio={r1}, expected ~0.0625");
+        assert!(
+            (r1 - 0.0625).abs() < 0.02,
+            "r/4 ratio={r1}, expected ~0.0625"
+        );
         assert!((r2 - 0.25).abs() < 0.02, "r/2 ratio={r2}, expected ~0.25");
-        assert!((r3 - 0.5625).abs() < 0.02, "3r/4 ratio={r3}, expected ~0.5625");
+        assert!(
+            (r3 - 0.5625).abs() < 0.02,
+            "3r/4 ratio={r3}, expected ~0.5625"
+        );
     }
 
     #[test]
@@ -1394,28 +1599,33 @@ mod tests {
         // Error should decrease as O(1/sqrt(n)). Compare error at n=100 vs n=10000.
         // Ratio of errors should be ~sqrt(100) = 10.
         let true_value = 2.0_f32; // integral of sin(x) over [0, pi]
-        let (est_100, _) = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 100);
-        let (est_10k, _) = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 10000);
+        let (est_100, _) = monte_carlo_1d(42, f32::sin, 0.0, PI, 100);
+        let (est_10k, _) = monte_carlo_1d(42, f32::sin, 0.0, PI, 10000);
         let err_100 = (est_100 - true_value).abs();
         let err_10k = (est_10k - true_value).abs();
         // 100x more samples should give ~10x less error
         // Allow wide tolerance since single-run MC is noisy
         assert!(err_10k < err_100, "10K should be more accurate than 100");
         let improvement = err_100 / err_10k;
-        assert!(improvement > 3.0, "improvement ratio={improvement}, expected >3 for O(1/sqrt(n))");
+        assert!(
+            improvement > 3.0,
+            "improvement ratio={improvement}, expected >3 for O(1/sqrt(n))"
+        );
     }
 
     #[test]
     fn mc_stratified_convergence_rate_superiority() {
         // Stratified at n=100 should be as accurate as plain MC at n=1000+
         let true_value = 2.0_f32;
-        let (strat_100, _) = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, PI, 100);
-        let (plain_1000, _) = monte_carlo_1d(42, |x| x.sin(), 0.0, PI, 1000);
+        let (strat_100, _) = monte_carlo_1d_stratified(42, f32::sin, 0.0, PI, 100);
+        let (plain_1000, _) = monte_carlo_1d(42, f32::sin, 0.0, PI, 1000);
         let strat_err = (strat_100 - true_value).abs();
         let plain_err = (plain_1000 - true_value).abs();
         // Stratified at n=100 should beat or match plain at n=1000
-        assert!(strat_err < plain_err * 2.0,
-            "strat_100 err={strat_err}, plain_1000 err={plain_err}");
+        assert!(
+            strat_err < plain_err * 2.0,
+            "strat_100 err={strat_err}, plain_1000 err={plain_err}"
+        );
     }
 
     // ── prng_next_64 ─────────────────────────────────────────────────────────
@@ -1424,7 +1634,7 @@ mod tests {
     fn prng_next_64_in_range() {
         (0..1000u64).for_each(|i| {
             let (v, _) = prng_next_64(i);
-            assert!(v >= 0.0 && v < 1.0, "prng_next_64({i}) = {v}");
+            assert!((0.0..1.0).contains(&v), "prng_next_64({i}) = {v}");
         });
     }
 
@@ -1441,7 +1651,7 @@ mod tests {
         let (v32, _) = prng_next(42);
         let (v64, _) = prng_next_64(42);
         // Different algorithms, different values (both valid)
-        assert_ne!(v32 as f64, v64);
+        assert_ne!(f64::from(v32), v64);
     }
 
     #[test]
@@ -1456,7 +1666,7 @@ mod tests {
 
     #[test]
     fn memoize_1d_approximates_sin() {
-        let fast_sin = memoize_1d(|x| x.sin(), 0.0, std::f32::consts::PI, 1000);
+        let fast_sin = memoize_1d(f32::sin, 0.0, std::f32::consts::PI, 1000);
         // Check at several points
         for i in 0..100 {
             let x = i as f32 * std::f32::consts::PI / 100.0;
@@ -1473,36 +1683,48 @@ mod tests {
     #[test]
     fn gaussian_anderson_darling() {
         let n = 1000usize;
-        let mut samples: Vec<f32> = (0..n).fold((vec![], 42u32), |(mut v, s), _| {
-            let (g, next) = prng_gaussian(s);
-            v.push(g);
-            (v, next)
-        }).0;
+        let mut samples: Vec<f32> = (0..n)
+            .fold((vec![], 42u32), |(mut v, s), _| {
+                let (g, next) = prng_gaussian(s);
+                v.push(g);
+                (v, next)
+            })
+            .0;
         samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
         // Phi (standard normal CDF) — Abramowitz & Stegun rational approximation
         let phi = |x: f32| -> f32 {
-            let x = x as f64;
-            let t = 1.0 / (1.0 + 0.2316419 * x.abs());
-            let d = 0.3989422804014327; // 1/sqrt(2*pi)
+            let x = f64::from(x);
+            let t = 1.0 / (1.0 + 0.231_641_9 * x.abs());
+            let d = 0.398_942_280_401_432_7; // 1/sqrt(2*pi)
             let p = d * (-x * x / 2.0).exp();
-            let poly = t * (0.319381530
-                + t * (-0.356563782
-                + t * (1.781477937
-                + t * (-1.821255978
-                + t * 1.330274429))));
+            let poly = t
+                * (0.319_381_530
+                    + t * (-0.356_563_782
+                        + t * (1.781_477_937 + t * (-1.821_255_978 + t * 1.330_274_429))));
             let result = if x >= 0.0 { 1.0 - p * poly } else { p * poly };
             result as f32
         };
-        let a2: f32 = -(1..=n).map(|i| {
-            let p = phi(samples[i - 1]);
-            let q = phi(samples[n - i]);
-            let p = p.clamp(1e-10, 1.0 - 1e-10);
-            let q = q.clamp(1e-10, 1.0 - 1e-10);
-            (2 * i - 1) as f32 * (p.ln() + (1.0 - q).ln())
-        }).sum::<f32>() / n as f32 - n as f32;
+        let a2: f32 = -(1..=n)
+            .map(|i| {
+                let p = phi(samples[i - 1]);
+                let q = phi(samples[n - i]);
+                let p = p.clamp(1e-10, 1.0 - 1e-10);
+                let q = q.clamp(1e-10, 1.0 - 1e-10);
+                (2 * i - 1) as f32 * (p.ln() + (1.0 - q).ln())
+            })
+            .sum::<f32>()
+            / n as f32
+            - n as f32;
         // Adjusted statistic
         let a2_star = a2 * (1.0 + 0.75 / n as f32 + 2.25 / (n * n) as f32);
         // Critical value at p=0.01: 1.035
-        assert!(a2_star < 1.035, "A2*={a2_star} — Gaussian fails Anderson-Darling at p=0.01");
+        assert!(
+            a2_star < 1.035,
+            "A2*={a2_star} — Gaussian fails Anderson-Darling at p=0.01"
+        );
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

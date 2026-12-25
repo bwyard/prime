@@ -11,3 +11,6 @@ keywords    = ["color", "graphics", "oklab", "srgb", "palette"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
+
+[lints]
+workspace = true

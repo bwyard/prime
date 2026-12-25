@@ -22,6 +22,8 @@
 //! The `step` function is always LOAD + COMPUTE only. It never calls `render`
 //! recursively, never mutates, never reads the clock. Same inputs → same output.
 
+#![forbid(unsafe_code)]
+
 /// Render a mono audio buffer by folding a pure step function over time.
 ///
 /// This is the core ADVANCE operation for Score's temporal assembly thesis.
@@ -61,13 +63,14 @@
 /// });
 /// assert_eq!(samples.len(), 4);
 /// ```
+#[must_use]
 pub fn render<S>(
     initial_state: S,
     sample_rate: u32,
     num_samples: usize,
     step: impl Fn(S, f64) -> (f32, S),
 ) -> Vec<f32> {
-    let dt = 1.0 / sample_rate as f64;
+    let dt = 1.0 / f64::from(sample_rate);
     let (_, samples) = (0..num_samples).fold(
         (initial_state, Vec::with_capacity(num_samples)),
         |(state, mut buf), n| {
@@ -89,11 +92,23 @@ pub struct Samples<S, F> {
     step: F,
 }
 
+impl<S: std::fmt::Debug, F> std::fmt::Debug for Samples<S, F> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Samples")
+            .field("state", &self.state)
+            .field("next_sample", &self.next_sample)
+            .field("dt", &self.dt)
+            .finish_non_exhaustive()
+    }
+}
+
 impl<S, F> Samples<S, F> {
     /// The state after the last sample taken. Pass it to [`samples`] to carry on from there.
     ///
     /// # Panics
     /// If an earlier call to `step` panicked, which loses the state.
+    #[expect(clippy::expect_used, reason = "there is no state left to give back")]
+    #[must_use]
     pub fn into_state(self) -> S {
         self.state.expect("step panicked and lost the state")
     }
@@ -135,13 +150,19 @@ impl<S, F: Fn(S, f64) -> (f32, S)> Iterator for Samples<S, F> {
 /// let mut second = samples(first.into_state(), 48_000, 3, count);
 /// assert_eq!(second.next(), Some(3.0));
 /// ```
+#[must_use]
 pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
     initial_state: S,
     sample_rate: u32,
     start_sample: u64,
     step: F,
 ) -> Samples<S, F> {
-    Samples { state: Some(initial_state), next_sample: start_sample, dt: 1.0 / f64::from(sample_rate), step }
+    Samples {
+        state: Some(initial_state),
+        next_sample: start_sample,
+        dt: 1.0 / f64::from(sample_rate),
+        step,
+    }
 }
 
 /// Render a stereo audio buffer by folding a pure step function over time.
@@ -166,13 +187,14 @@ pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
 /// let frames = render_stereo((), 44100, 3, |s, _t| ((0.5, -0.5), s));
 /// assert_eq!(frames, vec![(0.5, -0.5), (0.5, -0.5), (0.5, -0.5)]);
 /// ```
+#[must_use]
 pub fn render_stereo<S>(
     initial_state: S,
     sample_rate: u32,
     num_samples: usize,
     step: impl Fn(S, f64) -> ((f32, f32), S),
 ) -> Vec<(f32, f32)> {
-    let dt = 1.0 / sample_rate as f64;
+    let dt = 1.0 / f64::from(sample_rate);
     let (_, frames) = (0..num_samples).fold(
         (initial_state, Vec::with_capacity(num_samples)),
         |(state, mut buf), n| {
@@ -211,6 +233,7 @@ pub fn render_stereo<S>(
 /// let total = render_fold((), 0.0_f32, 44100, 100, |s, _t| (0.1_f32, s), |acc, x| acc + x);
 /// assert!((total - 10.0).abs() < 1e-4);
 /// ```
+#[must_use]
 pub fn render_fold<S, A>(
     initial_state: S,
     initial_acc: A,
@@ -219,21 +242,19 @@ pub fn render_fold<S, A>(
     step: impl Fn(S, f64) -> (f32, S),
     combine: impl Fn(A, f32) -> A,
 ) -> A {
-    let dt = 1.0 / sample_rate as f64;
-    let (_, acc) = (0..num_samples).fold(
-        (initial_state, initial_acc),
-        |(state, acc), n| {
-            let t = n as f64 * dt;
-            let (sample, next_state) = step(state, t);
-            (next_state, combine(acc, sample))
-        },
-    );
+    let dt = 1.0 / f64::from(sample_rate);
+    let (_, acc) = (0..num_samples).fold((initial_state, initial_acc), |(state, acc), n| {
+        let t = n as f64 * dt;
+        let (sample, next_state) = step(state, t);
+        (next_state, combine(acc, sample))
+    });
     acc
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
+#[expect(clippy::cast_possible_truncation, reason = "samples are `f32`")]
 mod tests {
     use super::*;
     use std::f64::consts::TAU;
@@ -245,7 +266,7 @@ mod tests {
     #[test]
     fn render_empty() {
         let out = render(0.0_f64, 44100, 0, |s, _t| (0.0, s));
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     #[test]
@@ -306,14 +327,14 @@ mod tests {
             let next = (phase + TAU * 440.0 / 44100.0) % TAU;
             (s, next)
         });
-        let peak = out.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-        assert!(peak > 0.99, "peak={}", peak);
+        let peak = out.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!(peak > 0.99, "peak={peak}");
     }
 
     #[test]
     fn render_no_mutation_of_input_state() {
         let initial = 42_u32;
-        render(initial, 44100, 10, |s, _t| (0.0, s + 1));
+        let _ = render(initial, 44100, 10, |s, _t| (0.0, s + 1));
         // initial is Copy — verify it was not mutated (it can't be in Rust, but
         // this confirms the API takes ownership and threads state correctly)
         assert_eq!(initial, 42);
@@ -324,14 +345,17 @@ mod tests {
     #[test]
     fn render_stereo_empty() {
         let out = render_stereo((), 44100, 0, |s, _t| ((0.0, 0.0), s));
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     #[test]
     fn render_stereo_constant() {
         let out = render_stereo((), 44100, 4, |s, _t| ((0.5_f32, -0.5_f32), s));
         assert_eq!(out.len(), 4);
-        assert!(out.iter().all(|&(l, r)| (l - 0.5).abs() < EPSILON && (r + 0.5).abs() < EPSILON));
+        assert!(
+            out.iter()
+                .all(|&(l, r)| (l - 0.5).abs() < EPSILON && (r + 0.5).abs() < EPSILON)
+        );
     }
 
     #[test]
@@ -358,11 +382,15 @@ mod tests {
     #[test]
     fn render_fold_sum() {
         // 100 samples of 0.1 → sum = 10.0
-        let total = render_fold((), 0.0_f32, 44100, 100,
+        let total = render_fold(
+            (),
+            0.0_f32,
+            44100,
+            100,
             |s, _t| (0.1_f32, s),
             |acc, x| acc + x,
         );
-        assert!((total - 10.0).abs() < 1e-3, "total={}", total);
+        assert!((total - 10.0).abs() < 1e-3, "total={total}");
     }
 
     #[test]
@@ -372,18 +400,13 @@ mod tests {
             let next = (phase + TAU * 440.0 / 44100.0) % TAU;
             (s, next)
         };
-        let peak = render_fold(0.0_f64, f32::NEG_INFINITY, 44100, 200, step,
-            f32::max,
-        );
-        assert!(peak > 0.99, "peak={}", peak);
+        let peak = render_fold(0.0_f64, f32::NEG_INFINITY, 44100, 200, step, f32::max);
+        assert!(peak > 0.99, "peak={peak}");
     }
 
     #[test]
     fn render_fold_count() {
-        let count = render_fold((), 0_usize, 44100, 77,
-            |s, _t| (0.0, s),
-            |acc, _x| acc + 1,
-        );
+        let count = render_fold((), 0_usize, 44100, 77, |s, _t| (0.0, s), |acc, _x| acc + 1);
         assert_eq!(count, 77);
     }
 
@@ -414,3 +437,7 @@ mod tests {
         assert!(out.iter().all(|x| x.abs() <= 1.0));
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

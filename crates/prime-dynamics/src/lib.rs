@@ -11,6 +11,8 @@
 //! - `rossler_step` — Rössler attractor via RK4
 //! - `duffing_step` — Duffing oscillator via RK4
 
+#![forbid(unsafe_code)]
+
 // ── RK4 integrator ────────────────────────────────────────────────────────────
 
 /// Advance a scalar state by one 4th-order Runge-Kutta step.
@@ -42,6 +44,7 @@
 /// let s1 = rk4_step(1.0_f32, 0.0, 0.01, |_t, s| -s);
 /// assert!((s1 - (-0.01_f32).exp()).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn rk4_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32 {
     let k1 = f(t, state);
     let k2 = f(t + dt * 0.5, state + dt * 0.5 * k1);
@@ -71,15 +74,15 @@ pub fn rk4_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32
 /// let (x1, y1, _) = rk4_step3((1.0, 0.0, 0.0), 0.0, 0.01, |_t, (x, y, _z)| (-y, x, 0.0));
 /// assert!((x1*x1 + y1*y1 - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn rk4_step3(
     state: (f32, f32, f32),
     t: f32,
     dt: f32,
     f: impl Fn(f32, (f32, f32, f32)) -> (f32, f32, f32),
 ) -> (f32, f32, f32) {
-    let add = |(ax, ay, az): (f32, f32, f32), (bx, by, bz): (f32, f32, f32)| {
-        (ax + bx, ay + by, az + bz)
-    };
+    let add =
+        |(ax, ay, az): (f32, f32, f32), (bx, by, bz): (f32, f32, f32)| (ax + bx, ay + by, az + bz);
     let scale = |(dx, dy, dz): (f32, f32, f32), s: f32| (dx * s, dy * s, dz * s);
 
     let k1 = f(t, state);
@@ -119,6 +122,7 @@ pub fn rk4_step3(
 /// let s1 = euler_step(1.0_f32, 0.0, 0.1, |_t, _s| -1.0);
 /// assert!((s1 - 0.9).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn euler_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32 {
     state + dt * f(t, state)
 }
@@ -167,6 +171,7 @@ pub const LORENZ_BETA: f32 = 8.0 / 3.0;
 /// let s1 = lorenz_step(s0, LORENZ_SIGMA, LORENZ_RHO, LORENZ_BETA, 0.01);
 /// assert!(s0 != s1);
 /// ```
+#[must_use]
 pub fn lorenz_step(
     state: (f32, f32, f32),
     sigma: f32,
@@ -210,13 +215,8 @@ pub fn lorenz_step(
 /// let s1 = rossler_step((1.0, 0.0, 0.0), 0.2, 0.2, 5.7, 0.01);
 /// assert!(s1 != (1.0_f32, 0.0_f32, 0.0_f32));
 /// ```
-pub fn rossler_step(
-    state: (f32, f32, f32),
-    a: f32,
-    b: f32,
-    c: f32,
-    dt: f32,
-) -> (f32, f32, f32) {
+#[must_use]
+pub fn rossler_step(state: (f32, f32, f32), a: f32, b: f32, c: f32, dt: f32) -> (f32, f32, f32) {
     rk4_step3(state, 0.0, dt, |_t, (x, y, z)| {
         (-(y + z), x + a * y, b + z * (x - c))
     })
@@ -271,22 +271,47 @@ pub struct DuffingParams {
     pub omega: f32,
 }
 
-pub fn duffing_step(
-    state: (f32, f32),
-    t: f32,
-    p: DuffingParams,
-    dt: f32,
-) -> (f32, f32) {
-    let DuffingParams { delta, alpha, beta, gamma, omega } = p;
+/// One RK4 step of the Duffing oscillator: a spring that gets stiffer or softer as it stretches, driven by a cosine.
+///
+/// # Math
+///   x″ = −δx′ − αx − βx³ + γ cos(ωt)
+///
+/// # Arguments
+/// * `state` - `(x, v)`: position and velocity.
+/// * `t` - Time at the start of the step.
+///
+/// # Returns
+/// `(x, v)` after `dt`.
+///
+/// # Example
+/// ```rust
+/// use prime_dynamics::{DuffingParams, duffing_step};
+/// // Without damping, drive or a cubic part it is a plain spring: x = cos(t).
+/// let spring = DuffingParams { delta: 0.0, alpha: 1.0, beta: 0.0, gamma: 0.0, omega: 1.0 };
+/// let (x, _) = (0..100).fold((1.0, 0.0), |s, n| duffing_step(s, n as f32 * 0.01, spring, 0.01));
+/// assert!((x - 1.0_f32.cos()).abs() < 1e-4);
+/// ```
+#[must_use]
+pub fn duffing_step(state: (f32, f32), t: f32, p: DuffingParams, dt: f32) -> (f32, f32) {
+    let DuffingParams {
+        delta,
+        alpha,
+        beta,
+        gamma,
+        omega,
+    } = p;
     let deriv = |t: f32, (x, v): (f32, f32)| {
-        (v, -delta * v - alpha * x - beta * x.powi(3) + gamma * (omega * t).cos())
+        (
+            v,
+            -delta * v - alpha * x - beta * x.powi(3) + gamma * (omega * t).cos(),
+        )
     };
 
     let (x0, v0) = state;
     let (k1x, k1v) = deriv(t, state);
     let (k2x, k2v) = deriv(t + dt * 0.5, (x0 + dt * 0.5 * k1x, v0 + dt * 0.5 * k1v));
     let (k3x, k3v) = deriv(t + dt * 0.5, (x0 + dt * 0.5 * k2x, v0 + dt * 0.5 * k2v));
-    let (k4x, k4v) = deriv(t + dt,       (x0 + dt * k3x,        v0 + dt * k3v));
+    let (k4x, k4v) = deriv(t + dt, (x0 + dt * k3x, v0 + dt * k3v));
 
     (
         x0 + dt / 6.0 * (k1x + 2.0 * k2x + 2.0 * k3x + k4x),
@@ -303,6 +328,7 @@ pub fn duffing_step(
 /// let x = logistic(0.5, 3.9);
 /// assert!(x > 0.0 && x < 1.0);
 /// ```
+#[must_use]
 pub fn logistic(x: f32, r: f32) -> f32 {
     r * x * (1.0 - x)
 }
@@ -319,6 +345,7 @@ pub fn logistic(x: f32, r: f32) -> f32 {
 /// let (x, y) = lotka_volterra_step(1.0, 0.5, 1.1, 0.4, 0.1, 0.4, 0.01);
 /// assert!(x > 0.0 && y > 0.0);
 /// ```
+#[must_use]
 pub fn lotka_volterra_step(
     x: f32,
     y: f32,
@@ -344,6 +371,7 @@ pub fn lotka_volterra_step(
 /// let (s, i, r) = sir_step(0.99, 0.01, 0.0, 0.3, 0.1, 0.1);
 /// assert!((s + i + r - 1.0).abs() < 1e-4); // population conserved
 /// ```
+#[must_use]
 pub fn sir_step(s: f32, i: f32, r: f32, beta: f32, gamma: f32, dt: f32) -> (f32, f32, f32) {
     let ds = -beta * s * i * dt;
     let di = (beta * s * i - gamma * i) * dt;
@@ -363,6 +391,7 @@ pub fn sir_step(s: f32, i: f32, r: f32, beta: f32, gamma: f32, dt: f32) -> (f32,
 /// let (u, v) = gray_scott_step(1.0, 0.0, 0.0, 0.0, 0.04, 0.06, 0.01);
 /// assert!(u >= 0.0);
 /// ```
+#[must_use]
 pub fn gray_scott_step(
     u: f32,
     v: f32,
@@ -409,6 +438,7 @@ pub struct LRule {
 /// let gen2 = lsystem_step(&gen1, &rules);
 /// assert_eq!(gen2, "ABA");
 /// ```
+#[must_use]
 pub fn lsystem_step(axiom: &str, rules: &[LRule]) -> String {
     // ADVANCE-EXCEPTION: fold builds the output string incrementally.
     // Pure from caller's perspective: &str + &[LRule] -> String
@@ -437,8 +467,11 @@ pub fn lsystem_step(axiom: &str, rules: &[LRule]) -> String {
 /// let gen5 = lsystem_generate("A", &rules, 5);
 /// assert_eq!(gen5, "ABAABABAABAAB");
 /// ```
+#[must_use]
 pub fn lsystem_generate(axiom: &str, rules: &[LRule], generations: usize) -> String {
-    (0..generations).fold(axiom.to_string(), |current, _| lsystem_step(&current, rules))
+    (0..generations).fold(axiom.to_string(), |current, _| {
+        lsystem_step(&current, rules)
+    })
 }
 
 // ── Numerical differentiation ────────────────────────────────────────────────
@@ -452,6 +485,7 @@ pub fn lsystem_generate(axiom: &str, rules: &[LRule], generations: usize) -> Str
 /// let d = derivative(|x| x * x, 3.0, 1e-3);
 /// assert!((d - 6.0).abs() < 1e-3); // d/dx(x²) = 2x = 6 at x=3
 /// ```
+#[must_use]
 pub fn derivative(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
     (f(x + h) - f(x - h)) / (2.0 * h)
 }
@@ -464,6 +498,7 @@ pub fn derivative(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
 /// let d2 = derivative2(|x| x * x * x, 2.0, 1e-2);
 /// assert!((d2 - 12.0).abs() < 0.1); // d²/dx²(x³) = 6x = 12 at x=2
 /// ```
+#[must_use]
 pub fn derivative2(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
     (f(x + h) - 2.0 * f(x) + f(x - h)) / (h * h)
 }
@@ -475,6 +510,7 @@ pub fn derivative2(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
 /// assert!((gx - 6.0).abs() < 1e-3); // df/dx = 2x = 6
 /// assert!((gy - 8.0).abs() < 1e-3); // df/dy = 2y = 8
 /// ```
+#[must_use]
 pub fn gradient_2d(f: fn(f32, f32) -> f32, x: f32, y: f32, h: f32) -> (f32, f32) {
     let dx = (f(x + h, y) - f(x - h, y)) / (2.0 * h);
     let dy = (f(x, y + h) - f(x, y - h)) / (2.0 * h);
@@ -491,6 +527,7 @@ pub fn gradient_2d(f: fn(f32, f32) -> f32, x: f32, y: f32, h: f32) -> (f32, f32)
 /// let area = integrate_trapezoidal(|x| x * x, 0.0, 1.0, 1000);
 /// assert!((area - 1.0/3.0).abs() < 1e-4);
 /// ```
+#[must_use]
 pub fn integrate_trapezoidal(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32 {
     let h = (b - a) / n as f32;
     let interior: f32 = (1..n).map(|i| f(a + i as f32 * h)).sum();
@@ -507,6 +544,7 @@ pub fn integrate_trapezoidal(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32
 /// let area = integrate_simpson(|x| x * x, 0.0, 1.0, 100);
 /// assert!((area - 1.0/3.0).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn integrate_simpson(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32 {
     let n = if n % 2 == 1 { n + 1 } else { n }; // ensure even
     let h = (b - a) / n as f32;
@@ -532,6 +570,7 @@ pub fn integrate_simpson(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32 {
 /// let (x, v) = van_der_pol_step(1.0, 0.0, 1.0, 0.01);
 /// assert!(x.is_finite() && v.is_finite());
 /// ```
+#[must_use]
 pub fn van_der_pol_step(x: f32, v: f32, mu: f32, dt: f32) -> (f32, f32) {
     // System: dx/dt = v, dv/dt = mu*(1-x²)*v - x
     let f = |_t: f32, state: (f32, f32)| -> (f32, f32) {
@@ -571,27 +610,15 @@ pub fn van_der_pol_step(x: f32, v: f32, mu: f32, dt: f32) -> (f32, f32) {
 /// let area = integrate_adaptive(|x| x.sin(), 0.0, std::f32::consts::PI, 1e-6, 20);
 /// assert!((area - 2.0).abs() < 1e-5);
 /// ```
-pub fn integrate_adaptive(
-    f: fn(f32) -> f32,
-    a: f32,
-    b: f32,
-    tol: f32,
-    max_depth: u32,
-) -> f32 {
+#[must_use]
+pub fn integrate_adaptive(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_depth: u32) -> f32 {
     fn simpson(f: fn(f32) -> f32, a: f32, b: f32) -> f32 {
         let m = (a + b) / 2.0;
         (b - a) / 6.0 * (f(a) + 4.0 * f(m) + f(b))
     }
 
     // ADVANCE-EXCEPTION: recursion depth is bounded by max_depth
-    fn recurse(
-        f: fn(f32) -> f32,
-        a: f32,
-        b: f32,
-        tol: f32,
-        whole: f32,
-        depth: u32,
-    ) -> f32 {
+    fn recurse(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, whole: f32, depth: u32) -> f32 {
         let m = (a + b) / 2.0;
         let left = simpson(f, a, m);
         let right = simpson(f, m, b);
@@ -634,6 +661,7 @@ pub fn integrate_adaptive(
 /// assert!((t - 1.0).abs() < 1e-6);
 /// assert!(steps > 0);
 /// ```
+#[must_use]
 pub fn rk45_adaptive(
     state: f32,
     t0: f32,
@@ -675,7 +703,7 @@ pub fn rk45_adaptive(
     let d1 = 5179.0 / 57600.0;
     let d3 = 7571.0 / 16695.0;
     let d4 = 393.0 / 640.0;
-    let d5 = -92097.0 / 339200.0;
+    let d5 = -92097.0 / 339_200.0;
     let d6 = 187.0 / 2100.0;
     let d7 = 1.0 / 40.0;
 
@@ -691,10 +719,7 @@ pub fn rk45_adaptive(
 
         let k1 = f(t, y);
         let k2 = f(t + a2 * dt_actual, y + dt_actual * b21 * k1);
-        let k3 = f(
-            t + a3 * dt_actual,
-            y + dt_actual * (b31 * k1 + b32 * k2),
-        );
+        let k3 = f(t + a3 * dt_actual, y + dt_actual * (b31 * k1 + b32 * k2));
         let k4 = f(
             t + a4 * dt_actual,
             y + dt_actual * (b41 * k1 + b42 * k2 + b43 * k3),
@@ -713,8 +738,7 @@ pub fn rk45_adaptive(
 
         // 4th order solution (for error estimate)
         let k7 = f(t + dt_actual, y5);
-        let y4 =
-            y + dt_actual * (d1 * k1 + d3 * k3 + d4 * k4 + d5 * k5 + d6 * k6 + d7 * k7);
+        let y4 = y + dt_actual * (d1 * k1 + d3 * k3 + d4 * k4 + d5 * k5 + d6 * k6 + d7 * k7);
 
         let error = (y5 - y4).abs();
 
@@ -754,6 +778,7 @@ pub fn rk45_adaptive(
 /// let (root, _iters) = newton_raphson(|x| x * x - 2.0, 1.0, 1e-6, 50);
 /// assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f32, u32) {
     let h = 1e-5_f32;
     // ADVANCE-EXCEPTION: convergence loop with bounded iteration
@@ -782,6 +807,7 @@ pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f
 /// let (root, _iters) = bisection(|x| x * x - 2.0, 1.0, 2.0, 1e-6, 100);
 /// assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bisection(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_iter: u32) -> (f32, u32) {
     // ADVANCE-EXCEPTION: convergence loop
     let mut lo = a;
@@ -815,14 +841,16 @@ mod tests {
 
     #[test]
     fn rk4_exponential_decay() {
-        let s = (0..100).fold(1.0_f32, |s, i| rk4_step(s, i as f32 * 0.01, 0.01, |_t, x| -x));
-        assert!((s - (-1.0_f32).exp()).abs() < EPSILON, "s={}", s);
+        let s = (0..100).fold(1.0_f32, |s, i| {
+            rk4_step(s, i as f32 * 0.01, 0.01, |_t, x| -x)
+        });
+        assert!((s - (-1.0_f32).exp()).abs() < EPSILON, "s={s}");
     }
 
     #[test]
     fn rk4_zero_dt_no_change() {
-        let s = rk4_step(3.14_f32, 0.0, 0.0, |_t, x| -x);
-        assert!((s - 3.14).abs() < EPSILON);
+        let s = rk4_step(3.15_f32, 0.0, 0.0, |_t, x| -x);
+        assert!((s - 3.15).abs() < EPSILON);
     }
 
     #[test]
@@ -846,7 +874,7 @@ mod tests {
             rk4_step3(s, i as f32 * 0.01, 0.01, |_t, (x, y, _z)| (-y, x, 0.0))
         });
         let r = (x * x + y * y).sqrt();
-        assert!((r - 1.0).abs() < 1e-3, "radius={}", r);
+        assert!((r - 1.0).abs() < 1e-3, "radius={r}");
     }
 
     #[test]
@@ -890,7 +918,7 @@ mod tests {
     fn lorenz_step_moves_state() {
         let s0 = (1.0_f32, 1.0_f32, 1.0_f32);
         let s1 = lorenz_step(s0, LORENZ_SIGMA, LORENZ_RHO, LORENZ_BETA, 0.01);
-        assert!(s0 != s1);
+        assert_ne!(s0, s1);
     }
 
     #[test]
@@ -905,8 +933,10 @@ mod tests {
         let (x, y, z) = (0..1000).fold((1.0_f32, 1.0_f32, 1.0_f32), |s, _| {
             lorenz_step(s, LORENZ_SIGMA, LORENZ_RHO, LORENZ_BETA, 0.01)
         });
-        assert!(x.abs() < 100.0 && y.abs() < 100.0 && z.abs() < 100.0,
-            "x={} y={} z={}", x, y, z);
+        assert!(
+            x.abs() < 100.0 && y.abs() < 100.0 && z.abs() < 100.0,
+            "x={x} y={y} z={z}"
+        );
     }
 
     #[test]
@@ -935,7 +965,7 @@ mod tests {
     fn rossler_step_moves_state() {
         let s0 = (1.0_f32, 0.0_f32, 0.0_f32);
         let s1 = rossler_step(s0, 0.2, 0.2, 5.7, 0.01);
-        assert!(s0 != s1);
+        assert_ne!(s0, s1);
     }
 
     #[test]
@@ -943,8 +973,10 @@ mod tests {
         let (x, y, z) = (0..1000).fold((1.0_f32, 0.0_f32, 0.0_f32), |s, _| {
             rossler_step(s, 0.2, 0.2, 5.7, 0.01)
         });
-        assert!(x.abs() < 50.0 && y.abs() < 50.0 && z.abs() < 50.0,
-            "x={} y={} z={}", x, y, z);
+        assert!(
+            x.abs() < 50.0 && y.abs() < 50.0 && z.abs() < 50.0,
+            "x={x} y={y} z={z}"
+        );
     }
 
     #[test]
@@ -958,13 +990,30 @@ mod tests {
 
     #[test]
     fn duffing_step_nonzero_drive() {
-        let (_, v1) = duffing_step((0.0, 0.0), 0.0, DuffingParams { delta: 0.3, alpha: -1.0, beta: 1.0, gamma: 0.37, omega: 1.2 }, 0.01);
-        assert!(v1.abs() > 0.0, "v1={}", v1);
+        let (_, v1) = duffing_step(
+            (0.0, 0.0),
+            0.0,
+            DuffingParams {
+                delta: 0.3,
+                alpha: -1.0,
+                beta: 1.0,
+                gamma: 0.37,
+                omega: 1.2,
+            },
+            0.01,
+        );
+        assert!(v1.abs() > 0.0, "v1={v1}");
     }
 
     #[test]
     fn duffing_step_zero_dt() {
-        let p = DuffingParams { delta: 0.3, alpha: -1.0, beta: 1.0, gamma: 0.37, omega: 1.2 };
+        let p = DuffingParams {
+            delta: 0.3,
+            alpha: -1.0,
+            beta: 1.0,
+            gamma: 0.37,
+            omega: 1.2,
+        };
         let s0 = (1.0_f32, 0.5_f32);
         let s1 = duffing_step(s0, 0.0, p, 0.0);
         assert!((s1.0 - s0.0).abs() < EPSILON && (s1.1 - s0.1).abs() < EPSILON);
@@ -972,7 +1021,13 @@ mod tests {
 
     #[test]
     fn duffing_step_deterministic() {
-        let p = DuffingParams { delta: 0.3, alpha: -1.0, beta: 1.0, gamma: 0.37, omega: 1.2 };
+        let p = DuffingParams {
+            delta: 0.3,
+            alpha: -1.0,
+            beta: 1.0,
+            gamma: 0.37,
+            omega: 1.2,
+        };
         let a = duffing_step((1.0, 0.0), 0.5, p, 0.01);
         let b = duffing_step((1.0, 0.0), 0.5, p, 0.01);
         assert_eq!(a, b);
@@ -984,14 +1039,14 @@ mod tests {
     fn logistic_fixed_point_r2() {
         // r=2, x=0.5 is a fixed point: 2 * 0.5 * (1 - 0.5) = 0.5
         let x = logistic(0.5, 2.0);
-        assert!((x - 0.5).abs() < EPSILON, "x={}", x);
+        assert!((x - 0.5).abs() < EPSILON, "x={x}");
     }
 
     #[test]
     fn logistic_r4_stays_in_unit() {
         // r=4 is fully chaotic but maps [0,1] → [0,1]
         let x = (0..1000).fold(0.1_f32, |x, _| logistic(x, 4.0));
-        assert!(x >= 0.0 && x <= 1.0, "x={}", x);
+        assert!((0.0..=1.0).contains(&x), "x={x}");
     }
 
     #[test]
@@ -1005,7 +1060,7 @@ mod tests {
     fn logistic_zero_input() {
         // x=0 is always a fixed point regardless of r
         let x = logistic(0.0, 3.9);
-        assert!((x).abs() < EPSILON, "x={}", x);
+        assert!((x).abs() < EPSILON, "x={x}");
     }
 
     // ── lotka_volterra_step ───────────────────────────────────────────────────
@@ -1015,7 +1070,7 @@ mod tests {
         let (x, y) = (0..1000).fold((1.0_f32, 0.5_f32), |(x, y), _| {
             lotka_volterra_step(x, y, 1.1, 0.4, 0.1, 0.4, 0.01)
         });
-        assert!(x > 0.0 && y > 0.0, "x={} y={}", x, y);
+        assert!(x > 0.0 && y > 0.0, "x={x} y={y}");
     }
 
     #[test]
@@ -1023,7 +1078,7 @@ mod tests {
         let (x, y) = (0..100).fold((2.0_f32, 1.0_f32), |(x, y), _| {
             lotka_volterra_step(x, y, 1.1, 0.4, 0.1, 0.4, 0.001)
         });
-        assert!(x < 100.0 && y < 100.0, "x={} y={}", x, y);
+        assert!(x < 100.0 && y < 100.0, "x={x} y={y}");
     }
 
     #[test]
@@ -1041,7 +1096,7 @@ mod tests {
             sir_step(s, i, r, 0.3, 0.1, 0.1)
         });
         let total = s + i + r;
-        assert!((total - 1.0).abs() < EPSILON, "total={}", total);
+        assert!((total - 1.0).abs() < EPSILON, "total={total}");
     }
 
     #[test]
@@ -1068,16 +1123,18 @@ mod tests {
     fn gray_scott_stable_without_v() {
         // u=1, v=0: no reaction occurs, u drifts toward 1 via feed term
         let (u, v) = gray_scott_step(1.0, 0.0, 0.0, 0.0, 0.04, 0.06, 0.01);
-        assert!((u - 1.0).abs() < EPSILON, "u={}", u);
-        assert!((v).abs() < EPSILON, "v={}", v);
+        assert!((u - 1.0).abs() < EPSILON, "u={u}");
+        assert!((v).abs() < EPSILON, "v={v}");
     }
 
     #[test]
     fn gray_scott_reaction_with_v() {
         // When both u and v are present, reaction should change concentrations
         let (u1, v1) = gray_scott_step(0.5, 0.25, 0.0, 0.0, 0.04, 0.06, 0.1);
-        assert!((u1 - 0.5).abs() > EPSILON || (v1 - 0.25).abs() > EPSILON,
-            "u1={} v1={}", u1, v1);
+        assert!(
+            (u1 - 0.5).abs() > EPSILON || (v1 - 0.25).abs() > EPSILON,
+            "u1={u1} v1={v1}"
+        );
     }
 
     #[test]
@@ -1099,8 +1156,14 @@ mod tests {
     fn lsystem_algae() {
         // Classic Lindenmayer algae: A->AB, B->A
         let rules = vec![
-            LRule { symbol: 'A', replacement: "AB" },
-            LRule { symbol: 'B', replacement: "A" },
+            LRule {
+                symbol: 'A',
+                replacement: "AB",
+            },
+            LRule {
+                symbol: 'B',
+                replacement: "A",
+            },
         ];
         assert_eq!(lsystem_step("A", &rules), "AB");
         assert_eq!(lsystem_step("AB", &rules), "ABA");
@@ -1111,14 +1174,22 @@ mod tests {
     fn lsystem_fibonacci_length() {
         // L-system produces Fibonacci sequence in string lengths
         let rules = vec![
-            LRule { symbol: 'A', replacement: "AB" },
-            LRule { symbol: 'B', replacement: "A" },
+            LRule {
+                symbol: 'A',
+                replacement: "AB",
+            },
+            LRule {
+                symbol: 'B',
+                replacement: "A",
+            },
         ];
-        let lengths: Vec<usize> = (0..8).fold((vec![1], "A".to_string()), |(mut lens, s), _| {
-            let next = lsystem_step(&s, &rules);
-            lens.push(next.len());
-            (lens, next)
-        }).0;
+        let lengths: Vec<usize> = (0..8)
+            .fold((vec![1], "A".to_string()), |(mut lens, s), _| {
+                let next = lsystem_step(&s, &rules);
+                lens.push(next.len());
+                (lens, next)
+            })
+            .0;
         // Fibonacci: 1, 2, 3, 5, 8, 13, 21, 34
         assert_eq!(&lengths[..8], &[1, 2, 3, 5, 8, 13, 21, 34]);
     }
@@ -1126,9 +1197,10 @@ mod tests {
     #[test]
     fn lsystem_koch_curve() {
         // Koch curve: F->F+F-F-F+F
-        let rules = vec![
-            LRule { symbol: 'F', replacement: "F+F-F-F+F" },
-        ];
+        let rules = vec![LRule {
+            symbol: 'F',
+            replacement: "F+F-F-F+F",
+        }];
         let gen1 = lsystem_step("F", &rules);
         assert_eq!(gen1, "F+F-F-F+F");
         // + and - are preserved (no rule)
@@ -1136,23 +1208,33 @@ mod tests {
 
     #[test]
     fn lsystem_identity_for_unmapped() {
-        let rules = vec![
-            LRule { symbol: 'A', replacement: "B" },
-        ];
+        let rules = vec![LRule {
+            symbol: 'A',
+            replacement: "B",
+        }];
         assert_eq!(lsystem_step("AXA", &rules), "BXB");
     }
 
     #[test]
     fn lsystem_empty_axiom() {
-        let rules = vec![LRule { symbol: 'A', replacement: "B" }];
+        let rules = vec![LRule {
+            symbol: 'A',
+            replacement: "B",
+        }];
         assert_eq!(lsystem_step("", &rules), "");
     }
 
     #[test]
     fn lsystem_generate_multi_step() {
         let rules = vec![
-            LRule { symbol: 'A', replacement: "AB" },
-            LRule { symbol: 'B', replacement: "A" },
+            LRule {
+                symbol: 'A',
+                replacement: "AB",
+            },
+            LRule {
+                symbol: 'B',
+                replacement: "A",
+            },
         ];
         assert_eq!(lsystem_generate("A", &rules, 0), "A");
         assert_eq!(lsystem_generate("A", &rules, 1), "AB");
@@ -1161,10 +1243,14 @@ mod tests {
 
     #[test]
     fn lsystem_deterministic() {
-        let rules = vec![
-            LRule { symbol: 'F', replacement: "FF" },
-        ];
-        assert_eq!(lsystem_generate("F", &rules, 3), lsystem_generate("F", &rules, 3));
+        let rules = vec![LRule {
+            symbol: 'F',
+            replacement: "FF",
+        }];
+        assert_eq!(
+            lsystem_generate("F", &rules, 3),
+            lsystem_generate("F", &rules, 3)
+        );
     }
 
     // ── derivative ───────────────────────────────────────────────────────────
@@ -1177,7 +1263,7 @@ mod tests {
 
     #[test]
     fn derivative_sin() {
-        let d = derivative(|x| x.sin(), 0.0, 1e-3);
+        let d = derivative(f32::sin, 0.0, 1e-3);
         assert!((d - 1.0).abs() < 1e-3, "d={d}"); // cos(0) = 1
     }
 
@@ -1204,7 +1290,7 @@ mod tests {
 
     #[test]
     fn trapezoidal_sin() {
-        let area = integrate_trapezoidal(|x| x.sin(), 0.0, std::f32::consts::PI, 1000);
+        let area = integrate_trapezoidal(f32::sin, 0.0, std::f32::consts::PI, 1000);
         assert!((area - 2.0).abs() < 1e-4, "area={area}");
     }
 
@@ -1240,7 +1326,10 @@ mod tests {
         let (x, v) = (0..50000).fold((0.1_f32, 0.0_f32), |(x, v), _| {
             van_der_pol_step(x, v, 1.0, 0.001)
         });
-        assert!(x.abs() < 3.0 && v.abs() < 5.0, "x={x}, v={v} — should be bounded");
+        assert!(
+            x.abs() < 3.0 && v.abs() < 5.0,
+            "x={x}, v={v} — should be bounded"
+        );
     }
 
     #[test]
@@ -1254,7 +1343,7 @@ mod tests {
 
     #[test]
     fn adaptive_sin_over_pi() {
-        let area = integrate_adaptive(|x| x.sin(), 0.0, std::f32::consts::PI, 1e-6, 20);
+        let area = integrate_adaptive(f32::sin, 0.0, std::f32::consts::PI, 1e-6, 20);
         assert!((area - 2.0).abs() < 1e-5, "area={area}");
     }
 
@@ -1285,8 +1374,8 @@ mod tests {
 
     #[test]
     fn adaptive_deterministic() {
-        let a = integrate_adaptive(|x| x.sin(), 0.0, 1.0, 1e-6, 20);
-        let b = integrate_adaptive(|x| x.sin(), 0.0, 1.0, 1e-6, 20);
+        let a = integrate_adaptive(f32::sin, 0.0, 1.0, 1e-6, 20);
+        let b = integrate_adaptive(f32::sin, 0.0, 1.0, 1e-6, 20);
         assert!((a - b).abs() < EPSILON);
     }
 
@@ -1328,7 +1417,10 @@ mod tests {
     #[test]
     fn newton_sqrt2() {
         let (root, iters) = newton_raphson(|x| x * x - 2.0, 1.0, 1e-6, 50);
-        assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5, "root={root}");
+        assert!(
+            (root - std::f32::consts::SQRT_2).abs() < 1e-5,
+            "root={root}"
+        );
         assert!(iters < 20, "iters={iters}");
     }
 
@@ -1358,21 +1450,27 @@ mod tests {
     #[test]
     fn bisection_sqrt2() {
         let (root, _) = bisection(|x| x * x - 2.0, 1.0, 2.0, 1e-6, 100);
-        assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5, "root={root}");
+        assert!(
+            (root - std::f32::consts::SQRT_2).abs() < 1e-5,
+            "root={root}"
+        );
     }
 
     #[test]
     fn bisection_guaranteed_convergence() {
         // Bisection always converges if bracket is valid
         let (root, iters) = bisection(|x| x * x - 2.0, 0.0, 10.0, 1e-6, 100);
-        assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5, "root={root}");
+        assert!(
+            (root - std::f32::consts::SQRT_2).abs() < 1e-5,
+            "root={root}"
+        );
         assert!(iters < 100, "iters={iters}");
     }
 
     #[test]
     fn bisection_cos_root() {
         // cos(x) = 0 in [1, 2] → x = π/2
-        let (root, _) = bisection(|x| x.cos(), 1.0, 2.0, 1e-6, 100);
+        let (root, _) = bisection(f32::cos, 1.0, 2.0, 1e-6, 100);
         assert!(
             (root - std::f32::consts::FRAC_PI_2).abs() < 1e-5,
             "root={root}"
@@ -1387,3 +1485,7 @@ mod tests {
         assert_eq!(a.1, b.1);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

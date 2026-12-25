@@ -16,7 +16,7 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy
+          components: clippy, rustfmt
 
       - name: Cache cargo
         uses: actions/cache@v4
@@ -27,6 +27,28 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
+      - name: Format
+        run: cargo fmt --check
+
+      # Cargo says nothing about a crate that leaves out the lints of the workspace.
+      - name: Every crate has the lints
+        run: |
+          for manifest in crates/*/Cargo.toml tests/*/Cargo.toml; do
+            awk '
+              /^\[/ { section = $1 }
+              section == "[lints]" && /^workspace *= *true/ { found = 1 }
+              section == "" && /^lints\.workspace *= *true/ { found = 1 }
+              END { exit !found }
+            ' "$manifest" || { echo "$manifest does not use the lints of the workspace"; exit 1; }
+          done
+
+      # A package only contains files from its own folder.
+      - name: Every crate has the license
+        run: |
+          for crate in crates/*/; do
+            cmp LICENSE "$crate/LICENSE"
+          done
+
       - name: Build
         run: cargo build --workspace
 
@@ -34,7 +56,7 @@ jobs:
         run: cargo test --workspace
 
       - name: Clippy
-        run: cargo clippy --workspace -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
   typescript:
     name: TypeScript — typecheck + test

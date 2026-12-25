@@ -12,3 +12,6 @@ categories  = ["graphics", "game-engines", "mathematics"]
 
 [dependencies]
 glam = { workspace = true }
+
+[lints]
+workspace = true

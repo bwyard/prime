@@ -18,6 +18,8 @@
 //! - `gbm_step` — Geometric Brownian motion step (caller-supplied noise)
 //! - `gbm_step_seeded` — GBM step with deterministic noise from threaded seed
 
+#![forbid(unsafe_code)]
+
 // ── Ornstein-Uhlenbeck ────────────────────────────────────────────────────────
 
 /// Ornstein-Uhlenbeck step with caller-supplied noise.
@@ -58,6 +60,7 @@
 /// let x1 = ou_step(1.0, 0.0, 0.5, 0.0, 0.1, 0.0);
 /// assert!((x1 - 0.95).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     x + theta * (mu - x) * dt + sigma * dt.sqrt() * w
 }
@@ -82,6 +85,7 @@ pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 
 /// let (x2, _)  = ou_step_seeded(x1,  0.0, 0.5, 0.1, 0.01, s1);
 /// assert!(x1 != 1.0);
 /// ```
+#[must_use]
 pub fn ou_step_seeded(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, seed: u32) -> (f32, u32) {
     let (w, next_seed) = prime_random::prng_gaussian(seed);
     (ou_step(x, mu, theta, sigma, dt, w), next_seed)
@@ -123,6 +127,7 @@ pub fn ou_step_seeded(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, seed: u3
 /// let x1 = gbm_step(1.0, 0.0, 0.0, 0.1, 0.0);
 /// assert!((x1 - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     x * ((mu - 0.5 * sigma * sigma) * dt + sigma * dt.sqrt() * w).exp()
 }
@@ -141,6 +146,7 @@ pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
 /// let (x1, s1) = gbm_step_seeded(1.0, 0.05, 0.2, 0.01, 42_u32);
 /// assert!(x1 > 0.0);
 /// ```
+#[must_use]
 pub fn gbm_step_seeded(x: f32, mu: f32, sigma: f32, dt: f32, seed: u32) -> (f32, u32) {
     let (w, next_seed) = prime_random::prng_gaussian(seed);
     (gbm_step(x, mu, sigma, dt, w), next_seed)
@@ -199,7 +205,10 @@ mod tests {
     #[test]
     fn ou_step_seeded_advances_value() {
         let (x1, _) = ou_step_seeded(1.0, 0.0, 0.3, 0.1, 0.01, SEED);
-        assert!((x1 - 1.0).abs() > f32::EPSILON, "seeded step should produce movement");
+        assert!(
+            (x1 - 1.0).abs() > f32::EPSILON,
+            "seeded step should produce movement"
+        );
     }
 
     #[test]
@@ -243,7 +252,9 @@ mod tests {
     #[test]
     fn gbm_step_always_positive() {
         // GBM with positive x should never produce x ≤ 0
-        let x = (0..100).fold(1.0_f32, |x, i| gbm_step(x, 0.0, 0.3, 0.01, (i as f32 * 0.1).sin()));
+        let x = (0..100).fold(1.0_f32, |x, i| {
+            gbm_step(x, 0.0, 0.3, 0.01, (i as f32 * 0.1).sin())
+        });
         assert!(x > 0.0, "GBM must stay positive; x={x}");
     }
 
@@ -297,6 +308,13 @@ mod tests {
     fn gbm_step_zero_mu_sigma_unchanged() {
         // mu=0, sigma=0, w=anything → GBM exponent = 0 → x unchanged.
         let x = gbm_step(2.5, 0.0, 0.0, 0.01, 1.0);
-        assert!((x - 2.5).abs() < EPSILON, "gbm_step with sigma=mu=0 should return x; got {x}");
+        assert!(
+            (x - 2.5).abs() < EPSILON,
+            "gbm_step with sigma=mu=0 should return x; got {x}"
+        );
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

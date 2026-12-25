@@ -12,14 +12,18 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_diffusion::{ou_step_seeded, gbm_step_seeded};
+use prime_diffusion::{gbm_step_seeded, ou_step_seeded};
+
+let dt = 0.01;
 
 // Ornstein-Uhlenbeck — mean-reverting random walk (useful for AI behavior, price simulation)
-// Returns (next_value, next_seed)
-let (x_next, seed_next) = ou_step_seeded(x, mu, theta, sigma, dt, seed);
+let (mean, pull, noise) = (0.0, 0.5, 0.1);
+let (position, seed) = ou_step_seeded(1.0, mean, pull, noise, dt, 42);
 
 // Geometric Brownian Motion — multiplicative random walk (asset prices, population growth)
-let (x_next, seed_next) = gbm_step_seeded(x, mu, sigma, dt, seed);
+let (drift, volatility) = (0.05, 0.2);
+let (price, seed) = gbm_step_seeded(100.0, drift, volatility, dt, seed);
+assert!(price > 0.0);
 ```
 
 ## Design

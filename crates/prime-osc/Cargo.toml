@@ -11,3 +11,6 @@ keywords    = ["lfo", "adsr", "audio", "oscillator", "envelope"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
+
+[lints]
+workspace = true

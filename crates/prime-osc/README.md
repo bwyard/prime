@@ -17,14 +17,19 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_osc::{osc_step, lfo_sine, adsr_step, AdsrParams, AdsrState};
+use prime_osc::{AdsrParams, AdsrState, adsr_step, lfo_sine, osc_step};
 
-// LFO — advance phase and sample
-let (sample, next_phase) = osc_step(phase, freq, sample_rate, lfo_sine);
+// LFO — sample at the current phase, and the phase for the next sample
+let (sample, next_phase) = osc_step(0.25, 2.0, 48_000.0, lfo_sine);
+assert!((sample - 1.0).abs() < 1e-6);
+assert!(next_phase > 0.25);
 
 // ADSR envelope — thread state forward per sample
 let params = AdsrParams { attack: 0.01, decay: 0.1, sustain: 0.7, release: 0.3 };
-let (level, next_state) = adsr_step(state, &params, gate, dt);
+let gate = true;
+let (level, state) = adsr_step(AdsrState::IDLE, &params, gate, 1.0 / 48_000.0);
+let (next_level, state) = adsr_step(state, &params, gate, 1.0 / 48_000.0);
+assert!(next_level > level);
 ```
 
 ## Design

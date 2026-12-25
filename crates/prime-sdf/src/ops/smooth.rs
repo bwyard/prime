@@ -11,6 +11,7 @@
 /// # Arguments
 /// * `d1`, `d2` - SDF values to blend
 /// * `k` - blend radius (> 0)
+#[must_use]
 pub fn smooth_union(d1: f32, d2: f32, k: f32) -> f32 {
     let h = ((k - (d1 - d2).abs()) / k).max(0.0);
     d1.min(d2) - h * h * k * 0.25
@@ -21,6 +22,7 @@ pub fn smooth_union(d1: f32, d2: f32, k: f32) -> f32 {
 /// # Math
 ///   h = max(k - |d1 - d2|, 0) / k
 ///   smooth_intersection = max(d1, d2) + h*h*k*0.25
+#[must_use]
 pub fn smooth_intersection(d1: f32, d2: f32, k: f32) -> f32 {
     let h = ((k - (d1 - d2).abs()) / k).max(0.0);
     d1.max(d2) + h * h * k * 0.25
@@ -30,6 +32,7 @@ pub fn smooth_intersection(d1: f32, d2: f32, k: f32) -> f32 {
 ///
 /// # Math
 ///   smooth_subtract(d1, d2, k) = smooth_intersection(d1, -d2, k)
+#[must_use]
 pub fn smooth_subtract(d1: f32, d2: f32, k: f32) -> f32 {
     smooth_intersection(d1, -d2, k)
 }

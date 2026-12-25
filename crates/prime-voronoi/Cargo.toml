@@ -11,7 +11,6 @@ keywords    = ["voronoi", "delaunay", "procedural", "spatial", "noise"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-glam = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }
@@ -19,3 +18,6 @@ criterion = { workspace = true }
 [[bench]]
 name = "voronoi_bench"
 harness = false
+
+[lints]
+workspace = true

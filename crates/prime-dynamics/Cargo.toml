@@ -18,3 +18,6 @@ criterion = { workspace = true }
 [[bench]]
 name = "dynamics_bench"
 harness = false
+
+[lints]
+workspace = true

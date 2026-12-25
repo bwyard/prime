@@ -6,12 +6,16 @@ use glam::Vec2;
 ///   translate(p, offset) = p - offset
 ///
 /// Subtract offset to move the query point into the shape's local space.
-pub fn translate(p: Vec2, offset: Vec2) -> Vec2 { p - offset }
+#[must_use]
+pub fn translate(p: Vec2, offset: Vec2) -> Vec2 {
+    p - offset
+}
 
 /// Rotate a 2D query point by angle (counter-clockwise).
 ///
 /// # Math
 ///   rotate(p, θ) = [cos θ  sin θ; -sin θ  cos θ] * p
+#[must_use]
 pub fn rotate_2d(p: Vec2, angle_rad: f32) -> Vec2 {
     let (s, c) = angle_rad.sin_cos();
     Vec2::new(c * p.x + s * p.y, -s * p.x + c * p.y)
@@ -27,22 +31,32 @@ pub fn rotate_2d(p: Vec2, angle_rad: f32) -> Vec2 {
 /// # Arguments
 /// * `p` - query point
 /// * `factor` - scale factor (> 0)
-pub fn scale(p: Vec2, factor: f32) -> Vec2 { p / factor }
+#[must_use]
+pub fn scale(p: Vec2, factor: f32) -> Vec2 {
+    p / factor
+}
 
 /// Infinite tiling repeat of 2D space.
 ///
 /// # Math
 ///   repeat(p, period) = mod(p + period/2, period) - period/2
+#[must_use]
 pub fn repeat(p: Vec2, period: Vec2) -> Vec2 {
     let half = period * 0.5;
     (p + half).rem_euclid(period) - half
 }
 
 /// Mirror a 2D point across the Y axis (fold in X).
-pub fn mirror_x(p: Vec2) -> Vec2 { Vec2::new(p.x.abs(), p.y) }
+#[must_use]
+pub fn mirror_x(p: Vec2) -> Vec2 {
+    Vec2::new(p.x.abs(), p.y)
+}
 
 /// Mirror a 2D point across the X axis (fold in Y).
-pub fn mirror_y(p: Vec2) -> Vec2 { Vec2::new(p.x, p.y.abs()) }
+#[must_use]
+pub fn mirror_y(p: Vec2) -> Vec2 {
+    Vec2::new(p.x, p.y.abs())
+}
 
 /// Elongate a 2D shape by stretching space along each axis.
 ///
@@ -50,7 +64,10 @@ pub fn mirror_y(p: Vec2) -> Vec2 { Vec2::new(p.x, p.y.abs()) }
 ///   elongate(p, h) = p - clamp(p, -h, h)
 ///
 /// Stretches the SDF uniformly in the given direction.
-pub fn elongate(p: Vec2, h: Vec2) -> Vec2 { p - p.clamp(-h, h) }
+#[must_use]
+pub fn elongate(p: Vec2, h: Vec2) -> Vec2 {
+    p - p.clamp(-h, h)
+}
 
 #[cfg(test)]
 mod tests {
