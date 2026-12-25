@@ -28,7 +28,7 @@ feature/phase-N-<crate>  ← one branch per phase
 | `prime-interp` | Easing functions, lerp, smoothstep, remap, pingpong | ✅ Done — 48 tests |
 | `prime-signal` | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | ✅ Done — 36 tests |
 | `prime-osc` | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | ✅ Done — 34 tests |
-| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo | ✅ Done — 25 tests |
+| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo | ✅ Done — 26 tests |
 | `prime-noise` | Perlin, Simplex, FBM, Worley, curl noise (2D/3D) | ✅ Done — 74 tests |
 | `prime-color` | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | ✅ Done — 70 tests |
 | `prime-splines` | Bézier, Catmull-Rom, B-spline, slerp, arc-length | ✅ Done — 56 tests |

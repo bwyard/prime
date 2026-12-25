@@ -67,11 +67,11 @@ let distance = smooth_union(ball, block, 0.1);
 | **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 24 |
 | **prime-dynamics** | Euler/RK4/RK45, Lorenz, Lotka-Volterra, SIR, Gray-Scott, L-systems, integration, root finding | 22 | 94 |
 | **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 44 |
-| **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 25 |
+| **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 26 |
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
 | **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 127 | 0 |
 
-**769 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
+**770 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
