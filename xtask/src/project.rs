@@ -14,6 +14,7 @@ pub const MUTATION_PACKAGES: &[&str] = &[
     "prime-signal",
     "prime-spatial",
     "prime-splines",
+    "prime-tempo",
     "prime-voronoi",
 ];
 
@@ -30,6 +31,7 @@ pub const SEMVER_PACKAGES: &[&str] = &[
     "prime-signal",
     "prime-spatial",
     "prime-splines",
+    "prime-tempo",
     "prime-voronoi",
     "prime-wasm",
 ];

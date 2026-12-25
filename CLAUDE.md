@@ -40,6 +40,7 @@ prime/
 │   ├── prime-signal/       # smoothdamp, spring, low_pass, deadzone    ← stub
 │   ├── prime-random/       # Mulberry32 RNG, distributions, Bridson, MC, Halton  ← ACTIVE
 │   ├── prime-interp/       # easing, lerp, smoothstep                  ← stub
+│   ├── prime-tempo/        # beats, seconds, samples, ticks, bars       ← ACTIVE
 │   ├── prime-osc/          # LFO shapes, ADSR envelope                 ← stub
 │   ├── prime-spatial/      # ray tests, AABB, frustum cull             ← stub
 │   └── prime-voronoi/      # Voronoi, Delaunay, Lloyd relaxation       ← stub
@@ -175,7 +176,7 @@ Values from Rust implementation are the reference. If Rust changes, update TS te
 
 ## Consumer dependency strategy
 
-**Rust crates** — all 14 are on crates.io since 2026-04-05 (1.1.1). A consumer that needs what is on `dev` and not
+**Rust crates** — all but `prime-tempo` are on crates.io since 2026-04-05 (1.1.1). A consumer that needs what is on `dev` and not
 published yet uses a git dependency:
 ```toml
 prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }

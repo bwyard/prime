@@ -18,7 +18,7 @@ Every change starts with a test that fails. A bug fix keeps the test that showed
 
 ## What no test covers yet
 
-- **Rules that hold for every input.** The tests use chosen values, not random ones.
+- **Rules that hold for every input.** Only `prime-tempo` is tested with random values; the other crates use chosen ones.
 - **The browser package beyond building it.** Nothing calls it from JavaScript.
 - **Speed.** The benchmarks are run by hand, and nothing compares them.
 

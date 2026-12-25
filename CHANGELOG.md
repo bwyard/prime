@@ -6,6 +6,7 @@
 
 - **prime-osc:** band-limited saw, pulse and triangle (`saw_step`, `pulse_step`, `triangle_step`), curved envelopes (`exp_curve`, `adsr_curve_step`) and pitch glides (`glide`)
 - **prime-signal:** resonant state-variable filter (`svf_step`)
+- **prime-tempo:** a new crate for musical time: beats, seconds, samples, ticks and bars
 - **prime-render:** `samples`, a render without an end that does not allocate, for audio that arrives in blocks
 
 ### Bug Fixes
