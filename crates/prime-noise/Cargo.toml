@@ -3,7 +3,6 @@ name        = "prime-noise"
 description = "Noise functions — Perlin, Simplex, FBM, Worley, curl"
 version.workspace    = true
 edition.workspace    = true
-rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"
