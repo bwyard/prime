@@ -3,7 +3,6 @@ name        = "prime-dynamics"
 description = "Dynamical systems — RK4/RK45, Lorenz, Duffing, L-systems, Newton-Raphson"
 version.workspace    = true
 edition.workspace    = true
-rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"

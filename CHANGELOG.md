@@ -21,7 +21,7 @@
 
 - All crates are on the 2024 edition and share one set of strict lints
 - Pure functions are marked `#[must_use]`, so the compiler warns about a result that is thrown away
-- The minimum Rust version is now 1.88
+- The crates are built and tested with the newest stable Rust. Older versions may work, but nothing checks them
 - The examples in every README are correct, and run as tests
 - Every crate contains the MIT license
 

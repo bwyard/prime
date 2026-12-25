@@ -3,7 +3,6 @@ name        = "prime-color"
 description = "Color math — Oklab, sRGB, HSL/HSV, palette generation"
 version.workspace    = true
 edition.workspace    = true
-rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"

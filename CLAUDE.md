@@ -196,11 +196,8 @@ When all packages are stable and API-frozen, publish the whole batch to npm/crat
 ```bash
 export PATH="$PATH:/c/Users/bwyar/.cargo/bin"
 
-# Build all
-cargo build --workspace
-
-# Test all
-cargo test --workspace
+# Everything CI wants before a merge: format, lints, tests, dependencies
+cargo xtask check
 
 # Test one crate
 cargo test -p prime-sdf
@@ -208,8 +205,8 @@ cargo test -p prime-sdf
 # Benchmark one crate
 cargo bench -p prime-random
 
-# Clippy
-cargo clippy --workspace --all-targets -- -D warnings
+# All tasks
+cargo xtask
 
 # Docs
 cargo doc -p prime-sdf --open
