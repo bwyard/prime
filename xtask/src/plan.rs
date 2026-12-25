@@ -215,6 +215,16 @@ fn protect() -> Vec<Step> {
             ],
         )
         .step(),
+        Cmd::new(
+            "gh",
+            &[
+                "api",
+                "--method",
+                "PUT",
+                "repos/bwyard/prime/private-vulnerability-reporting",
+            ],
+        )
+        .step(),
     ]
 }
 
@@ -620,6 +630,15 @@ mod tests {
             .map(|&name| name.to_owned())
             .collect();
         assert_eq!(crates, checked);
+    }
+
+    #[test]
+    fn given_the_crates_when_mutations_are_planned_then_only_the_bindings_are_left_out() {
+        let left_out = SEMVER_PACKAGES
+            .iter()
+            .filter(|name| !MUTATION_PACKAGES.contains(name))
+            .collect::<Vec<_>>();
+        assert_eq!(left_out, [&"prime-wasm"]);
     }
 
     #[test]

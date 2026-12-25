@@ -43,7 +43,7 @@ pub const USAGE: &str = "usage: cargo xtask <task>
   deps                  advisories + outdated dependencies
   tools                 install the pinned tool versions from xtask/tools.toml
   hooks                 use the committed .githooks (pre-commit runs `cargo xtask check`)
-  protect               give `dev` on GitHub the rules in .github/protection/dev.json (needs an admin)
+  protect               the rules for `dev` and private reports of security problems, set on GitHub (needs an admin)
   hw-test               ignored tests that need real hardware, one at a time (see TESTING.md)";
 
 const SMOKE_SECONDS: u32 = 30;
