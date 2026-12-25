@@ -187,6 +187,8 @@ prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
 This tells pnpm/npm to pull directly from the prime repo's `dev` branch.
 No npm account or publish step — just point at the repo.
 
+When all packages are stable and API-frozen, publish the whole batch to npm/crates.io at once.
+
 ---
 
 ## Commands
