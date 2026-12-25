@@ -178,21 +178,14 @@ docs/
 ## Building
 
 ```bash
-# Build all crates
-cargo build --workspace
-
-# Test all
-cargo test --workspace
-
-# Benchmark prime-random
+cargo xtask tools        # the tools the checks need, once per computer
+cargo xtask hooks        # run the checks before every commit
+cargo xtask check        # format, lints, tests, dependencies
 cargo bench -p prime-random
-
-# Clippy (CI-level strictness)
-cargo clippy --workspace --all-targets -- -D warnings
-
-# TypeScript tests
-npx vitest run
+pnpm lint && pnpm typecheck && pnpm test
 ```
+
+`cargo xtask` alone lists every task. What the tests cover, and how, is in [TESTING.md](TESTING.md).
 
 ## License
 

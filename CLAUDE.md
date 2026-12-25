@@ -169,6 +169,7 @@ Values from Rust implementation are the reference. If Rust changes, update TS te
 - No serde on any crate until API is stable
 - No async/tokio — all math is synchronous pure functions
 - No publishing to crates.io or npm without Bree — **all packages publish together as a batch, never individually**
+- Tags and published versions come from `main`, never from `dev`. When `dev` is ready, `main` is brought up to date first, with a merge commit
 - No stage-nav before prime-sdf and prime-spatial are complete
 - No web server, HTTP, or networking in any crate
 
@@ -196,11 +197,8 @@ When all packages are stable and API-frozen, publish the whole batch to npm/crat
 ```bash
 export PATH="$PATH:/c/Users/bwyar/.cargo/bin"
 
-# Build all
-cargo build --workspace
-
-# Test all
-cargo test --workspace
+# Everything CI wants before a merge: format, lints, tests, dependencies
+cargo xtask check
 
 # Test one crate
 cargo test -p prime-sdf
@@ -208,8 +206,8 @@ cargo test -p prime-sdf
 # Benchmark one crate
 cargo bench -p prime-random
 
-# Clippy
-cargo clippy --workspace --all-targets -- -D warnings
+# All tasks
+cargo xtask
 
 # Docs
 cargo doc -p prime-sdf --open
