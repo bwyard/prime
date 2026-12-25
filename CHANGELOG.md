@@ -21,6 +21,14 @@
 
 - All crates are on the 2024 edition and share one set of strict lints
 - Pure functions are marked `#[must_use]`, so the compiler warns about a result that is thrown away
+- The minimum Rust version is now 1.88
+- The examples in every README are correct, and run as tests
+- Every crate contains the MIT license
+
+### TypeScript
+
+- The packages build themselves when installed from GitHub
+- `@prime/prime-random` also has its built files in the repository, for tools that skip that build
 
 ## 2026-03-29 (all commits)
 

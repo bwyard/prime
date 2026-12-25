@@ -17,11 +17,16 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ```rust
 use prime_signal::{smoothdamp, spring};
 
-// Smooth-follow a target value — returns (new_pos, new_velocity)
-let (pos, vel) = smoothdamp(current_pos, target, velocity, smooth_time, dt);
+let (target, dt) = (10.0, 1.0 / 60.0);
 
-// Spring physics — returns (new_pos, new_velocity)
-let (pos, vel) = spring(pos, vel, target, stiffness, damping, dt);
+// Smooth-follow a target value — returns (position, velocity)
+let (position, velocity) = smoothdamp(0.0, target, 0.0, 0.3, dt);
+assert!(position > 0.0 && position < target);
+
+// Spring physics — returns (position, velocity)
+let (stiffness, damping) = (120.0, 14.0);
+let (position, velocity) = spring(0.0, 0.0, target, stiffness, damping, dt);
+assert!(velocity > 0.0);
 ```
 
 ## Design

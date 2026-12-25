@@ -16,14 +16,17 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ```rust
 use prime_render::render;
 
-// Step function: (state, sample_index) -> (sample, next_state)
-let step = |state: MyState, i: usize| -> (f32, MyState) {
-    let phase = state.phase + state.freq / sample_rate;
+const SAMPLE_RATE: u32 = 48_000;
+
+// Step function: (state, seconds) -> (sample, next state). The state here is the phase of a sine.
+let step = |phase: f32, _seconds: f64| {
     let sample = (phase * std::f32::consts::TAU).sin();
-    (sample, MyState { phase, ..state })
+    (sample, (phase + 440.0 / SAMPLE_RATE as f32).fract())
 };
 
-let buffer = render(initial_state, num_samples, step);
+let buffer = render(0.0, SAMPLE_RATE, 480, step);
+assert_eq!(buffer.len(), 480);
+assert!(buffer[0] == 0.0 && buffer[1] > 0.0);
 ```
 
 ## Design

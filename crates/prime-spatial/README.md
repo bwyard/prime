@@ -13,17 +13,30 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_spatial::{ray_sphere, aabb_overlaps, frustum_cull_sphere};
-use glam::Vec3;
+use prime_spatial::{aabb_overlaps, frustum_cull_sphere, ray_sphere};
 
-// Ray-sphere intersection — returns hit distance if any
-let hit = ray_sphere(ray_origin, ray_dir, sphere_center, sphere_radius);
+// Ray-sphere intersection — returns the distance to the hit, if any
+let hit = ray_sphere((0.0, 0.0, -5.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), 1.0);
+assert_eq!(hit, Some(4.0));
 
-// AABB overlap test
-let overlapping = aabb_overlaps(min_a, max_a, min_b, max_b);
+// AABB overlap test: smallest and largest corner of each box
+assert!(aabb_overlaps(
+    (0.0, 0.0, 0.0), (2.0, 2.0, 2.0),
+    (1.0, 1.0, 1.0), (3.0, 3.0, 3.0),
+));
 
-// Frustum culling
-let visible = frustum_cull_sphere(&frustum_planes, sphere_center, sphere_radius);
+// Frustum culling: true means the sphere is outside and can be skipped.
+// Each plane is (normal, distance) with the normal pointing inward. These six make a cube.
+let planes = [
+    (1.0, 0.0, 0.0, 1.0),
+    (-1.0, 0.0, 0.0, 1.0),
+    (0.0, 1.0, 0.0, 1.0),
+    (0.0, -1.0, 0.0, 1.0),
+    (0.0, 0.0, 1.0, 1.0),
+    (0.0, 0.0, -1.0, 1.0),
+];
+assert!(frustum_cull_sphere(&planes, (5.0, 0.0, 0.0), 0.5));
+assert!(!frustum_cull_sphere(&planes, (0.0, 0.0, 0.0), 0.5));
 ```
 
 ## License

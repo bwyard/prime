@@ -19,19 +19,22 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_sdf::{sphere, box_3d, smooth_union, translate};
 use glam::{Vec2, Vec3};
+use prime_sdf::{box_3d, repeat, smooth_union, sphere};
 
-// Distance from point to sphere
-let d = sphere(Vec3::new(1.0, 0.0, 0.0), Vec3::ZERO, 0.5);
+// Distance from a point to a sphere
+let p = Vec3::new(1.0, 0.0, 0.0);
+assert_eq!(sphere(p, Vec3::ZERO, 0.5), 0.5);
 
 // CSG: smoothly blend two shapes
-let d_sphere = sphere(p, center_a, 0.5);
-let d_box = box_3d(p, center_b, Vec3::splat(0.3));
+let d_sphere = sphere(p, Vec3::ZERO, 0.5);
+let d_box = box_3d(p, Vec3::new(1.0, 1.0, 0.0), Vec3::splat(0.3));
 let blended = smooth_union(d_sphere, d_box, 0.1);
+assert!(blended <= d_sphere.min(d_box));
 
-// Repeated tiling
-let p_tiled = repeat(p.truncate(), Vec2::splat(2.0));
+// Repeated tiling: every 2 units is the same place
+let tiled = repeat(Vec2::new(4.5, 0.0), Vec2::splat(2.0));
+assert_eq!(tiled, Vec2::new(0.5, 0.0));
 ```
 
 ## License

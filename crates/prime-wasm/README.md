@@ -1,16 +1,18 @@
 # prime-wasm
 
-WebAssembly bindings for the prime math ecosystem. Exposes color, SDF, noise, and signal functions to JavaScript/TypeScript via wasm-bindgen.
+WebAssembly bindings for the prime math ecosystem. Exposes many of the functions of the other crates to JavaScript/TypeScript via wasm-bindgen.
 
 Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 
 ## What's inside
 
-Flat WASM-friendly API (arrays returned as `Box<[f32]>`) covering:
+Flat WASM-friendly API: points and colors go in as separate numbers, and arrays come back as `Float32Array` or `Float64Array`. Among others:
 
 - **Color:** `srgb_to_oklab`, `oklab_to_srgb`, `srgb_to_linear`, `linear_to_srgb`, `hsl_to_srgb`, `srgb_to_hsl`, `srgb_to_hsv`, `hsv_to_srgb`, `oklab_mix`, `luminance`, `contrast_ratio`, `palette_complementary`, `palette_triadic`, `palette_analogous`
 - **SDF:** `sdf_sphere`, `sdf_box`, `sdf_torus`, `sdf_capsule`
-- **Noise:** `curl_2d`, `curl_3d`
+- **Noise:** `value_noise_2d`, `perlin_2d`, `simplex_2d`, `fbm_2d`, `curl_2d` and their 3D versions, `worley_2d`
+
+Functions that take other functions, such as `rk4_step` and `render`, are not wrapped, and neither are some others. `src/lib.rs` has the full list.
 
 ## Usage
 
