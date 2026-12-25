@@ -1,3 +1,5 @@
+//! The envelope across its stages, and when its gate changes early.
+
 use prime_osc::{AdsrParams, AdsrStage, AdsrState, adsr_step};
 
 const DT: f32 = 0.001;

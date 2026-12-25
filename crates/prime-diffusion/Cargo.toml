@@ -3,6 +3,7 @@ name        = "prime-diffusion"
 description = "Diffusion systems — Gray-Scott reaction-diffusion, cellular automata"
 version.workspace    = true
 edition.workspace    = true
+rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"
@@ -11,4 +12,7 @@ keywords    = ["diffusion", "reaction-diffusion", "cellular-automata", "simulati
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-prime-random = { path = "../prime-random", version = "1.1.0" }
+prime-random = { path = "../prime-random", version = "1.2.0" }
+
+[lints]
+workspace = true

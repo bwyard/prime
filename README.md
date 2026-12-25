@@ -57,15 +57,14 @@ let d = smooth_union(sphere(p, center, r), box_3d(p, c, half), k);
 | **prime-dynamics** | Euler/RK4, Lorenz, Lotka-Volterra, SIR, Gray-Scott | 10 | 45 |
 | **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 43 |
 
-**608 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
+**729 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
 ```toml
-# Cargo.toml (pre-publish, use git dependency)
 [dependencies]
-prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
-prime-interp = { git = "https://github.com/bwyard/prime", branch = "dev" }
+prime-random = "1"
+prime-interp = "1"
 ```
 
 ```rust
@@ -89,6 +88,8 @@ let blended = lerp(0.0, 100.0, smoothstep(0.0, 1.0, t));
 ```
 
 ## TypeScript
+
+The TypeScript packages are not on npm yet, so point at this repository:
 
 ```json
 {
@@ -167,14 +168,14 @@ docs/
 # Build all crates
 cargo build --workspace
 
-# Test all (608 tests)
+# Test all
 cargo test --workspace
 
 # Benchmark prime-random
 cargo bench -p prime-random
 
 # Clippy (CI-level strictness)
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 
 # TypeScript tests
 npx vitest run

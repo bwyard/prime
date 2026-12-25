@@ -19,6 +19,8 @@
 //! - `bezier_cubic_arc_length` / `bezier_cubic_arc_length_3d` — approximate arc length
 //! - `bezier_cubic_t_at_length` / `bezier_cubic_t_at_length_3d` — inverse arc-length parameterisation
 
+#![forbid(unsafe_code)]
+
 // ── Quadratic Bezier ──────────────────────────────────────────────────────────
 
 /// Quadratic Bezier interpolation (3 control points).
@@ -49,6 +51,7 @@
 /// let mid = bezier_quadratic(0.5, 0.0, 1.0, 0.0);
 /// assert!((mid - 0.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bezier_quadratic(t: f32, p0: f32, p1: f32, p2: f32) -> f32 {
     let u = 1.0 - t;
     u * u * p0 + 2.0 * u * t * p1 + t * t * p2
@@ -64,6 +67,7 @@ pub fn bezier_quadratic(t: f32, p0: f32, p1: f32, p2: f32) -> f32 {
 /// let (x, _, _) = bezier_quadratic_3d(0.5, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (2.0, 0.0, 0.0));
 /// assert!((x - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bezier_quadratic_3d(
     t: f32,
     p0: (f32, f32, f32),
@@ -108,6 +112,7 @@ pub fn bezier_quadratic_3d(
 /// assert!((bezier_cubic(0.0, 1.0, 2.0, 3.0, 4.0) - 1.0).abs() < 1e-5);
 /// assert!((bezier_cubic(1.0, 1.0, 2.0, 3.0, 4.0) - 4.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bezier_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     let u = 1.0 - t;
     u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3
@@ -123,6 +128,7 @@ pub fn bezier_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
 /// let (x, _, _) = bezier_cubic_3d(0.0, (1.0, 0.0, 0.0), (2.0, 1.0, 0.0), (3.0, 1.0, 0.0), (4.0, 0.0, 0.0));
 /// assert!((x - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bezier_cubic_3d(
     t: f32,
     p0: (f32, f32, f32),
@@ -173,6 +179,7 @@ pub fn bezier_cubic_3d(
 /// let v = hermite(0.5, 0.0, 1.0, 1.0, 1.0);
 /// assert!((v - 0.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn hermite(t: f32, p0: f32, m0: f32, p1: f32, m1: f32) -> f32 {
     let t2 = t * t;
     let t3 = t2 * t;
@@ -191,6 +198,7 @@ pub fn hermite(t: f32, p0: f32, m0: f32, p1: f32, m1: f32) -> f32 {
 /// let (x, _, _) = hermite_3d(0.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 0.0));
 /// assert!(x.abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn hermite_3d(
     t: f32,
     p0: (f32, f32, f32),
@@ -244,6 +252,7 @@ pub fn hermite_3d(
 /// let v = catmull_rom(0.5, 0.0, 1.0, 2.0, 3.0);
 /// assert!((v - 1.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn catmull_rom(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     let t2 = t * t;
     let t3 = t2 * t;
@@ -261,6 +270,7 @@ pub fn catmull_rom(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
 /// let p = catmull_rom_3d(0.0, (0.0,0.0,0.0), (1.0,0.0,0.0), (2.0,0.0,0.0), (3.0,0.0,0.0));
 /// assert!((p.0 - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn catmull_rom_3d(
     t: f32,
     p0: (f32, f32, f32),
@@ -317,6 +327,7 @@ pub fn catmull_rom_3d(
 /// let v = b_spline_cubic(0.5, 0.0, 1.0, 2.0, 3.0);
 /// assert!((v - 1.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn b_spline_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     let t2 = t * t;
     let t3 = t2 * t;
@@ -335,6 +346,7 @@ pub fn b_spline_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
 /// let p = b_spline_cubic_3d(0.5, (0.0,0.0,0.0), (1.0,0.0,0.0), (2.0,0.0,0.0), (3.0,0.0,0.0));
 /// assert!((p.0 - 1.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn b_spline_cubic_3d(
     t: f32,
     p0: (f32, f32, f32),
@@ -388,6 +400,7 @@ pub fn b_spline_cubic_3d(
 /// let (x, y, z, w) = q;
 /// assert!((x*x + y*y + z*z + w*w - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn slerp(t: f32, q0: (f32, f32, f32, f32), q1: (f32, f32, f32, f32)) -> (f32, f32, f32, f32) {
     let dot_raw = q0.0 * q1.0 + q0.1 * q1.1 + q0.2 * q1.2 + q0.3 * q1.3;
 
@@ -437,6 +450,7 @@ pub fn slerp(t: f32, q0: (f32, f32, f32, f32), q1: (f32, f32, f32, f32)) -> (f32
 /// let len = bezier_cubic_arc_length(0.0, 1.0, 2.0, 3.0, 100);
 /// assert!((len - 3.0).abs() < 0.01); // straight line p0=0, p1=1, p2=2, p3=3
 /// ```
+#[must_use]
 pub fn bezier_cubic_arc_length(p0: f32, p1: f32, p2: f32, p3: f32, steps: usize) -> f32 {
     (1..=steps)
         .fold((0.0_f32, p0), |(acc, prev), i| {
@@ -465,6 +479,7 @@ pub fn bezier_cubic_arc_length(p0: f32, p1: f32, p2: f32, p3: f32, steps: usize)
 /// );
 /// assert!((len - 3.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn bezier_cubic_arc_length_3d(
     p0: (f32, f32, f32),
     p1: (f32, f32, f32),
@@ -503,6 +518,7 @@ pub fn bezier_cubic_arc_length_3d(
 /// let t = bezier_cubic_t_at_length(0.0, 1.0, 2.0, 3.0, 1.5, 100, 20);
 /// assert!((t - 0.5).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn bezier_cubic_t_at_length(
     p0: f32,
     p1: f32,
@@ -552,6 +568,7 @@ pub fn bezier_cubic_t_at_length(
 /// );
 /// assert!((t - 0.5).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn bezier_cubic_t_at_length_3d(
     p0: (f32, f32, f32),
     p1: (f32, f32, f32),

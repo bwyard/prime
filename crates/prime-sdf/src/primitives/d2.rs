@@ -23,6 +23,7 @@ use glam::Vec2;
 /// let d = circle(Vec2::new(1.0, 0.0), Vec2::ZERO, 2.0);
 /// assert!((d - (-1.0)).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn circle(p: Vec2, center: Vec2, radius: f32) -> f32 {
     (p - center).length() - radius
 }
@@ -46,6 +47,7 @@ pub fn circle(p: Vec2, center: Vec2, radius: f32) -> f32 {
 /// let d = box_2d(Vec2::new(3.0, 0.0), Vec2::ZERO, Vec2::new(1.0, 1.0));
 /// assert!((d - 2.0).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn box_2d(p: Vec2, center: Vec2, half_extents: Vec2) -> f32 {
     let q = (p - center).abs() - half_extents;
     q.max(Vec2::ZERO).length() + q.x.max(q.y).min(0.0)
@@ -61,6 +63,7 @@ pub fn box_2d(p: Vec2, center: Vec2, half_extents: Vec2) -> f32 {
 /// * `center` - box center
 /// * `half_extents` - half-widths (before rounding)
 /// * `radius` - corner rounding radius
+#[must_use]
 pub fn rounded_box(p: Vec2, center: Vec2, half_extents: Vec2, radius: f32) -> f32 {
     box_2d(p, center, half_extents) - radius
 }
@@ -76,6 +79,7 @@ pub fn rounded_box(p: Vec2, center: Vec2, half_extents: Vec2, radius: f32) -> f3
 /// * `a` - capsule start
 /// * `b` - capsule end
 /// * `radius` - capsule radius
+#[must_use]
 pub fn capsule_2d(p: Vec2, a: Vec2, b: Vec2, radius: f32) -> f32 {
     let pa = p - a;
     let ba = b - a;
@@ -87,6 +91,7 @@ pub fn capsule_2d(p: Vec2, a: Vec2, b: Vec2, radius: f32) -> f32 {
 ///
 /// # Math
 /// Same as capsule_2d — a thickened line segment is a capsule.
+#[must_use]
 pub fn line_segment(p: Vec2, a: Vec2, b: Vec2, thickness: f32) -> f32 {
     capsule_2d(p, a, b, thickness)
 }
@@ -100,6 +105,7 @@ pub fn line_segment(p: Vec2, a: Vec2, b: Vec2, thickness: f32) -> f32 {
 /// # Arguments
 /// * `p` - query point
 /// * `a`, `b`, `c` - triangle vertices (counter-clockwise order)
+#[must_use]
 pub fn triangle(p: Vec2, a: Vec2, b: Vec2, c: Vec2) -> f32 {
     let e0 = b - a;
     let e1 = c - b;
@@ -128,6 +134,7 @@ pub fn triangle(p: Vec2, a: Vec2, b: Vec2, c: Vec2) -> f32 {
 /// * `center` - ring center
 /// * `outer_r` - outer radius
 /// * `inner_r` - inner radius (must be < outer_r)
+#[must_use]
 pub fn ring(p: Vec2, center: Vec2, outer_r: f32, inner_r: f32) -> f32 {
     let mid = (outer_r + inner_r) * 0.5;
     let half_width = (outer_r - inner_r) * 0.5;

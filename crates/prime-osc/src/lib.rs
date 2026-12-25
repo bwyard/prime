@@ -3,6 +3,8 @@
 //! All public functions are LOAD + COMPUTE. No STORE. No JUMP.
 //! State threads forward as an explicit parameter. Same inputs → same output.
 
+#![forbid(unsafe_code)]
+
 use std::f32::consts::TAU;
 
 // ── LFO shape functions ──────────────────────────────────────────────────────
@@ -23,6 +25,7 @@ use std::f32::consts::TAU;
 /// let y = prime_osc::lfo_sine(0.25); // ≈ 1.0 — quarter cycle
 /// assert!((y - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn lfo_sine(phase: f32) -> f32 {
     (phase * TAU).sin()
 }
@@ -44,6 +47,7 @@ pub fn lfo_sine(phase: f32) -> f32 {
 /// let y = prime_osc::lfo_triangle(0.25); // 1.0 — peak
 /// assert!((y - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn lfo_triangle(phase: f32) -> f32 {
     let p = (phase + 0.75) - (phase + 0.75).floor();
     2.0 * (2.0 * p - 1.0).abs() - 1.0
@@ -65,6 +69,7 @@ pub fn lfo_triangle(phase: f32) -> f32 {
 /// let y = prime_osc::lfo_sawtooth(0.0); // -1.0 — start of cycle
 /// assert!((y + 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn lfo_sawtooth(phase: f32) -> f32 {
     let p = phase - phase.floor();
     2.0 * p - 1.0
@@ -81,6 +86,7 @@ pub fn lfo_sawtooth(phase: f32) -> f32 {
 /// assert!((lfo_cosine(0.0) - 1.0).abs() < 1e-5);
 /// assert!((lfo_cosine(0.5) - (-1.0)).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn lfo_cosine(phase: f32) -> f32 {
     (phase * TAU).cos()
 }
@@ -105,6 +111,7 @@ pub fn lfo_cosine(phase: f32) -> f32 {
 /// let y = prime_osc::lfo_square(0.1, 0.5); // 1.0 — first half of cycle
 /// assert!((y - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn lfo_square(phase: f32, width: f32) -> f32 {
     let p = phase - phase.floor();
     let w = width.clamp(0.001, 0.999);
@@ -212,6 +219,7 @@ fn phase_step(freq: f32, sample_rate: f32) -> f32 {
 /// assert!((next - 0.26).abs() < 1e-6);
 /// assert!((y + 0.48).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
     let new_phase = turn(phase + step);
@@ -240,6 +248,7 @@ pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
 /// let (y, _) = prime_osc::pulse_step(0.25, 480.0, 48_000.0, 0.5);
 /// assert_eq!(y, 1.0);
 /// ```
+#[must_use]
 pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
     let new_phase = turn(phase + step);
@@ -291,6 +300,7 @@ fn poly_blamp(phase: f32, step: f32) -> f32 {
 /// assert!((next - 0.125).abs() < 1e-6);
 /// assert!((y - 0.5).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn triangle_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
     let new_phase = turn(phase + step);
@@ -317,6 +327,7 @@ pub fn triangle_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
 /// assert_eq!(prime_osc::exp_curve(0.5, 0.0), 0.5);
 /// assert!((prime_osc::exp_curve(0.1, 7.0) - 0.504).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn exp_curve(t: f32, bend: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     if bend > 0.0 {
@@ -341,6 +352,7 @@ pub fn exp_curve(t: f32, bend: f32) -> f32 {
 /// ```rust
 /// assert!((prime_osc::glide(110.0, 440.0, 0.5) - 220.0).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn glide(from: f32, to: f32, t: f32) -> f32 {
     let (from, to) = (from.max(1e-3), to.max(1e-3));
     from * (to / from).powf(t.clamp(0.0, 1.0))
@@ -364,10 +376,15 @@ pub struct AdsrParams {
 /// ADSR envelope stage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AdsrStage {
+    /// On its way up to the peak.
     Attack,
+    /// On its way from the peak down to the sustain level.
     Decay,
+    /// Held at the sustain level until the gate goes off.
     Sustain,
+    /// Fading out after the gate went off.
     Release,
+    /// Silent, until the gate goes on.
     Done,
 }
 
@@ -421,6 +438,7 @@ impl AdsrState {
 /// let (v, s1) = adsr_step(AdsrState::IDLE, &params, true, 0.016);
 /// assert!(v > 0.0);
 /// ```
+#[must_use]
 pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> (f32, AdsrState) {
     adsr_curve_step(state, params, 0.0, gate, dt)
 }
@@ -446,6 +464,7 @@ pub fn adsr_step(state: AdsrState, params: &AdsrParams, gate: bool, dt: f32) -> 
 /// let halfway = (0..51).fold((0.0, AdsrState::IDLE), |(_, s), _| adsr_curve_step(s, &params, 5.0, true, 0.001));
 /// assert!((halfway.0 - 0.076).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn adsr_curve_step(
     state: AdsrState,
     params: &AdsrParams,
@@ -457,6 +476,15 @@ pub fn adsr_curve_step(
     let decay = params.decay.max(1e-4);
     let release = params.release.max(1e-4);
     let sustain = params.sustain.clamp(0.0, 1.0);
+
+    let at = |stage, value, elapsed| {
+        let state = AdsrState {
+            stage,
+            value,
+            elapsed,
+        };
+        (value, state)
+    };
 
     match (state.stage, gate) {
         // Gate off → begin or continue release from current level
@@ -491,28 +519,14 @@ pub fn adsr_curve_step(
         }
 
         // Gate on
-        (AdsrStage::Done, true) | (AdsrStage::Release, true) => {
+        (AdsrStage::Done | AdsrStage::Release, true) => {
             // (Re-)trigger: restart from attack. `state.elapsed` still holds the release time.
             let new_elapsed = dt;
             let new_val = (new_elapsed / attack).min(1.0);
             if new_elapsed >= attack {
-                (
-                    1.0,
-                    AdsrState {
-                        stage: AdsrStage::Decay,
-                        value: 1.0,
-                        elapsed: 0.0,
-                    },
-                )
+                at(AdsrStage::Decay, 1.0, 0.0)
             } else {
-                (
-                    new_val,
-                    AdsrState {
-                        stage: AdsrStage::Attack,
-                        value: new_val,
-                        elapsed: new_elapsed,
-                    },
-                )
+                at(AdsrStage::Attack, new_val, new_elapsed)
             }
         }
 
@@ -520,23 +534,9 @@ pub fn adsr_curve_step(
             let new_elapsed = state.elapsed + dt;
             let new_val = (new_elapsed / attack).min(1.0);
             if new_elapsed >= attack {
-                (
-                    1.0,
-                    AdsrState {
-                        stage: AdsrStage::Decay,
-                        value: 1.0,
-                        elapsed: 0.0,
-                    },
-                )
+                at(AdsrStage::Decay, 1.0, 0.0)
             } else {
-                (
-                    new_val,
-                    AdsrState {
-                        stage: AdsrStage::Attack,
-                        value: new_val,
-                        elapsed: new_elapsed,
-                    },
-                )
+                at(AdsrStage::Attack, new_val, new_elapsed)
             }
         }
 
@@ -545,23 +545,9 @@ pub fn adsr_curve_step(
             let t = (new_elapsed / decay).min(1.0);
             let new_val = 1.0 + (sustain - 1.0) * exp_curve(t, bend);
             if new_elapsed >= decay {
-                (
-                    sustain,
-                    AdsrState {
-                        stage: AdsrStage::Sustain,
-                        value: sustain,
-                        elapsed: 0.0,
-                    },
-                )
+                at(AdsrStage::Sustain, sustain, 0.0)
             } else {
-                (
-                    new_val,
-                    AdsrState {
-                        stage: AdsrStage::Decay,
-                        value: new_val,
-                        elapsed: new_elapsed,
-                    },
-                )
+                at(AdsrStage::Decay, new_val, new_elapsed)
             }
         }
 

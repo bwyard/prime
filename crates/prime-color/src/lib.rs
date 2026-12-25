@@ -2,10 +2,6 @@
 //!
 //! All functions are pure (LOAD + COMPUTE only). No mutation, no side effects,
 //! no hidden state. Same inputs always produce the same output.
-
-// Oklab matrix constants are from Björn Ottosson's original paper and are intentionally
-// specified at full f64 precision for documentation accuracy, even though f32 truncates them.
-#![allow(clippy::excessive_precision)]
 //!
 //! Colors are represented as bare `(f32, f32, f32)` tuples for simplicity and
 //! FFI/WASM interop. No structs.
@@ -17,6 +13,11 @@
 //!   - `L` ∈ `[0, 1]` (lightness), `a` ∈ `[-0.5, 0.5]` (green↔red), `b` ∈ `[-0.5, 0.5]` (blue↔yellow)
 //! - **HSL** — hue/saturation/lightness cylinder on sRGB
 //!   - `h` ∈ `[0, 360)`, `s` ∈ `[0, 1]`, `l` ∈ `[0, 1]`
+
+#![forbid(unsafe_code)]
+// Oklab matrix constants are from Björn Ottosson's original paper and are intentionally
+// specified at full f64 precision for documentation accuracy, even though f32 truncates them.
+#![allow(clippy::excessive_precision)]
 
 // ---------------------------------------------------------------------------
 // sRGB ↔ Linear RGB
@@ -39,11 +40,11 @@ fn srgb_channel_to_linear(c: f32) -> f32 {
 /// Converts a single linear light component to sRGB (gamma encode).
 ///
 /// # Math
-///   if c <= 0.0031308: 12.92 * c
+///   if c <= 0.003_130_8: 12.92 * c
 ///   else:              1.055 * c^(1/2.4) - 0.055
 #[inline]
 fn linear_channel_to_srgb(c: f32) -> f32 {
-    if c <= 0.0031308 {
+    if c <= 0.003_130_8 {
         12.92 * c
     } else {
         1.055 * c.powf(1.0 / 2.4) - 0.055
@@ -76,6 +77,7 @@ fn linear_channel_to_srgb(c: f32) -> f32 {
 /// // approximately (0.2140, 0.2140, 0.2140)
 /// assert!((r - 0.2140).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     (
         srgb_channel_to_linear(r),
@@ -88,7 +90,7 @@ pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 ///
 /// # Math
 ///   Per-channel:
-///   if c <= 0.0031308: 12.92 * c
+///   if c <= 0.003_130_8: 12.92 * c
 ///   else:              1.055 * c^(1/2.4) - 0.055
 ///
 /// # Arguments
@@ -109,6 +111,7 @@ pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 /// let (r, g, b) = prime_color::linear_to_srgb(0.2140, 0.2140, 0.2140);
 /// assert!((r - 0.5).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn linear_to_srgb(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     (
         linear_channel_to_srgb(r),
@@ -127,30 +130,30 @@ pub fn linear_to_srgb(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 ///
 /// Rows are [l_coef, m_coef, s_coef] per output channel.
 const M1: [[f32; 3]; 3] = [
-    [0.4122214708, 0.5363325363, 0.0514459929],
-    [0.2119034982, 0.6806995451, 0.1073969566],
-    [0.0883024619, 0.2817188376, 0.6299787005],
+    [0.412_221_470_8, 0.536_332_536_3, 0.051_445_992_9],
+    [0.211_903_498_2, 0.680_699_545_1, 0.107_396_956_6],
+    [0.088_302_461_9, 0.281_718_837_6, 0.629_978_700_5],
 ];
 
 /// LMS^(1/3) → Lab matrix (M2).
 const M2: [[f32; 3]; 3] = [
-    [0.2104542553, 0.7936177850, -0.0040720468],
-    [1.9779984951, -2.4285922050, 0.4505937099],
-    [0.0259040371, 0.7827717662, -0.8086757660],
+    [0.210_454_255_3, 0.793_617_785_0, -0.004_072_046_8],
+    [1.977_998_495_1, -2.428_592_205_0, 0.450_593_709_9],
+    [0.025_904_037_1, 0.782_771_766_2, -0.808_675_766_0],
 ];
 
 /// Lab → LMS^(1/3) matrix (M2 inverse).
 const M2_INV: [[f32; 3]; 3] = [
-    [1.0, 0.3963377774, 0.2158037573],
-    [1.0, -0.1055613458, -0.0638541728],
-    [1.0, -0.0894841775, -1.2914855480],
+    [1.0, 0.396_337_777_4, 0.215_803_757_3],
+    [1.0, -0.105_561_345_8, -0.063_854_172_8],
+    [1.0, -0.089_484_177_5, -1.291_485_548_0],
 ];
 
 /// LMS → sRGB (linear) matrix (M1 inverse).
 const M1_INV: [[f32; 3]; 3] = [
-    [4.0767416621, -3.3077115913, 0.2309699292],
-    [-1.2684380046, 2.6097574011, -0.3413193965],
-    [-0.0041960863, -0.7034186147, 1.7076147010],
+    [4.076_741_662_1, -3.307_711_591_3, 0.230_969_929_2],
+    [-1.268_438_004_6, 2.609_757_401_1, -0.341_319_396_5],
+    [-0.004_196_086_3, -0.703_418_614_7, 1.707_614_701_0],
 ];
 
 /// Applies a 3×3 matrix to a column vector [x, y, z].
@@ -199,6 +202,7 @@ fn cbrt(x: f32) -> f32 {
 /// // Red in Oklab: L ≈ 0.6280, a ≈ 0.2247, b ≈ 0.1260
 /// assert!((l - 0.6280).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn srgb_to_oklab(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     // Step 1: gamma decode
     let (lr, lg, lb) = srgb_to_linear(r, g, b);
@@ -242,6 +246,7 @@ pub fn srgb_to_oklab(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 /// assert!(g < 0.1);
 /// assert!(b < 0.1);
 /// ```
+#[must_use]
 pub fn oklab_to_srgb(l: f32, a: f32, b: f32) -> (f32, f32, f32) {
     // Step 1: Lab → LMS^(1/3)
     let (l_, m_, s_) = mat3_mul(&M2_INV, l, a, b);
@@ -301,6 +306,8 @@ pub fn oklab_to_srgb(l: f32, a: f32, b: f32) -> (f32, f32, f32) {
 /// assert!((s - 1.0).abs() < 1e-4);
 /// assert!((l - 0.5).abs() < 1e-4);
 /// ```
+#[expect(clippy::float_cmp, reason = "`max` is one of the three")]
+#[must_use]
 pub fn srgb_to_hsl(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     let max = r.max(g).max(b);
     let min = r.min(g).min(b);
@@ -392,6 +399,7 @@ fn hsl_component(p: f32, q: f32, t: f32) -> f32 {
 /// assert!((g - 1.0).abs() < 1e-4);
 /// assert!(b < 1e-4);
 /// ```
+#[must_use]
 pub fn hsl_to_srgb(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
     if s < f32::EPSILON {
         return (l, l, l);
@@ -451,6 +459,7 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
 /// // Should be a perceptually even purple, not the flat sRGB average
 /// assert!(r > 0.0 && b > 0.0);
 /// ```
+#[must_use]
 pub fn oklab_mix(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32, t: f32) -> (f32, f32, f32) {
     let (l0, a0, bv0) = srgb_to_oklab(r0, g0, b0);
     let (l1, a1, bv1) = srgb_to_oklab(r1, g1, b1);
@@ -488,6 +497,8 @@ pub fn oklab_mix(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32, t: f32) -
 /// assert!((s - 1.0).abs() < 1e-4);
 /// assert!((v - 1.0).abs() < 1e-4);
 /// ```
+#[expect(clippy::float_cmp, reason = "`max` is one of the three")]
+#[must_use]
 pub fn srgb_to_hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     let max = r.max(g).max(b);
     let min = r.min(g).min(b);
@@ -527,6 +538,7 @@ pub fn srgb_to_hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 /// assert!((g - 1.0).abs() < 1e-4);
 /// assert!(b < 1e-4);
 /// ```
+#[must_use]
 pub fn hsv_to_srgb(h: f32, s: f32, v: f32) -> (f32, f32, f32) {
     let c = v * s;
     let h2 = h / 60.0;
@@ -562,6 +574,7 @@ pub fn hsv_to_srgb(h: f32, s: f32, v: f32) -> (f32, f32, f32) {
 /// let y = prime_color::luminance(1.0, 1.0, 1.0);
 /// assert!((y - 1.0).abs() < 1e-4);
 /// ```
+#[must_use]
 pub fn luminance(r: f32, g: f32, b: f32) -> f32 {
     0.2126 * r + 0.7152 * g + 0.0722 * b
 }
@@ -578,6 +591,7 @@ pub fn luminance(r: f32, g: f32, b: f32) -> f32 {
 /// let ratio = prime_color::contrast_ratio(1.0, 1.0, 1.0, 0.0, 0.0, 0.0);
 /// assert!(ratio >= 20.9);
 /// ```
+#[must_use]
 pub fn contrast_ratio(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32) -> f32 {
     let (lr0, lg0, lb0) = srgb_to_linear(r0, g0, b0);
     let (lr1, lg1, lb1) = srgb_to_linear(r1, g1, b1);
@@ -601,6 +615,7 @@ pub fn contrast_ratio(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32) -> f
 /// assert!((g - 1.0).abs() < 1e-3);
 /// assert!((b - 1.0).abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn palette_complementary(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     let (h, s, l) = srgb_to_hsl(r, g, b);
     hsl_to_srgb((h + 180.0) % 360.0, s, l)
@@ -615,6 +630,7 @@ pub fn palette_complementary(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 /// assert!(g1 > 0.9);
 /// assert!(b2 > 0.9);
 /// ```
+#[must_use]
 pub fn palette_triadic(r: f32, g: f32, b: f32) -> ((f32, f32, f32), (f32, f32, f32)) {
     let (h, s, l) = srgb_to_hsl(r, g, b);
     (
@@ -632,6 +648,7 @@ pub fn palette_triadic(r: f32, g: f32, b: f32) -> ((f32, f32, f32), (f32, f32, f
 /// assert!(r1 > 0.5);
 /// assert!(r2 > 0.5);
 /// ```
+#[must_use]
 pub fn palette_analogous(r: f32, g: f32, b: f32) -> ((f32, f32, f32), (f32, f32, f32)) {
     let (h, s, l) = srgb_to_hsl(r, g, b);
     (
@@ -669,8 +686,7 @@ mod tests {
         let back = linear_to_srgb(linear.0, linear.1, linear.2);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip mid-gray failed: {:?}",
-            back
+            "round-trip mid-gray failed: {back:?}"
         );
     }
 
@@ -692,13 +708,13 @@ mod tests {
     fn srgb_to_linear_known_value() {
         // 0.5 sRGB → ~0.2140 linear (standard reference)
         let (r, _, _) = srgb_to_linear(0.5, 0.5, 0.5);
-        assert!((r - 0.2140).abs() < 1e-3, "expected ~0.2140, got {}", r);
+        assert!((r - 0.2140).abs() < 1e-3, "expected ~0.2140, got {r}");
     }
 
     #[test]
     fn linear_to_srgb_known_value() {
         let (r, _, _) = linear_to_srgb(0.2140, 0.2140, 0.2140);
-        assert!((r - 0.5).abs() < 1e-3, "expected ~0.5, got {}", r);
+        assert!((r - 0.5).abs() < 1e-3, "expected ~0.5, got {r}");
     }
 
     // --- Oklab round-trips ---
@@ -710,8 +726,7 @@ mod tests {
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip red failed: {:?}",
-            back
+            "round-trip red failed: {back:?}"
         );
     }
 
@@ -722,8 +737,7 @@ mod tests {
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip green failed: {:?}",
-            back
+            "round-trip green failed: {back:?}"
         );
     }
 
@@ -734,8 +748,7 @@ mod tests {
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip blue failed: {:?}",
-            back
+            "round-trip blue failed: {back:?}"
         );
     }
 
@@ -743,14 +756,14 @@ mod tests {
     fn oklab_roundtrip_black() {
         let lab = srgb_to_oklab(0.0, 0.0, 0.0);
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
-        assert!(tuple_approx_eq(back, (0.0, 0.0, 0.0)), "{:?}", back);
+        assert!(tuple_approx_eq(back, (0.0, 0.0, 0.0)), "{back:?}");
     }
 
     #[test]
     fn oklab_roundtrip_white() {
         let lab = srgb_to_oklab(1.0, 1.0, 1.0);
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
-        assert!(tuple_approx_eq(back, (1.0, 1.0, 1.0)), "{:?}", back);
+        assert!(tuple_approx_eq(back, (1.0, 1.0, 1.0)), "{back:?}");
     }
 
     #[test]
@@ -760,8 +773,7 @@ mod tests {
         let back = oklab_to_srgb(lab.0, lab.1, lab.2);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip arbitrary failed: {:?}",
-            back
+            "round-trip arbitrary failed: {back:?}"
         );
     }
 
@@ -771,25 +783,25 @@ mod tests {
     fn oklab_known_red() {
         // sRGB red → Oklab reference values from bottosson.github.io
         let (l, a, b) = srgb_to_oklab(1.0, 0.0, 0.0);
-        assert!((l - 0.6280).abs() < 1e-3, "L={}", l);
-        assert!((a - 0.2247).abs() < 1e-3, "a={}", a);
-        assert!((b - 0.1260).abs() < 1e-3, "b={}", b);
+        assert!((l - 0.6280).abs() < 1e-3, "L={l}");
+        assert!((a - 0.2247).abs() < 1e-3, "a={a}");
+        assert!((b - 0.1260).abs() < 1e-3, "b={b}");
     }
 
     #[test]
     fn oklab_known_white() {
         let (l, a, b) = srgb_to_oklab(1.0, 1.0, 1.0);
-        assert!((l - 1.0).abs() < 1e-3, "L={}", l);
-        assert!(a.abs() < 1e-3, "a={}", a);
-        assert!(b.abs() < 1e-3, "b={}", b);
+        assert!((l - 1.0).abs() < 1e-3, "L={l}");
+        assert!(a.abs() < 1e-3, "a={a}");
+        assert!(b.abs() < 1e-3, "b={b}");
     }
 
     #[test]
     fn oklab_known_black() {
         let (l, a, b) = srgb_to_oklab(0.0, 0.0, 0.0);
-        assert!(l.abs() < EPS, "L={}", l);
-        assert!(a.abs() < EPS, "a={}", a);
-        assert!(b.abs() < EPS, "b={}", b);
+        assert!(l.abs() < EPS, "L={l}");
+        assert!(a.abs() < EPS, "a={a}");
+        assert!(b.abs() < EPS, "b={b}");
     }
 
     // --- Oklab output range ---
@@ -810,12 +822,8 @@ mod tests {
         for (r, g, b) in corners {
             let (l, _, _) = srgb_to_oklab(r, g, b);
             assert!(
-                l >= -EPS && l <= 1.0 + EPS,
-                "L out of range for ({},{},{}): L={}",
-                r,
-                g,
-                b,
-                l
+                (-EPS..=1.0 + EPS).contains(&l),
+                "L out of range for ({r},{g},{b}): L={l}"
             );
         }
     }
@@ -827,11 +835,7 @@ mod tests {
         let original = (1.0_f32, 0.0_f32, 0.0_f32);
         let (h, s, l) = srgb_to_hsl(original.0, original.1, original.2);
         let back = hsl_to_srgb(h, s, l);
-        assert!(
-            tuple_approx_eq(back, original),
-            "round-trip red: {:?}",
-            back
-        );
+        assert!(tuple_approx_eq(back, original), "round-trip red: {back:?}");
     }
 
     #[test]
@@ -841,8 +845,7 @@ mod tests {
         let back = hsl_to_srgb(h, s, l);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip green: {:?}",
-            back
+            "round-trip green: {back:?}"
         );
     }
 
@@ -851,11 +854,7 @@ mod tests {
         let original = (0.0_f32, 0.0_f32, 1.0_f32);
         let (h, s, l) = srgb_to_hsl(original.0, original.1, original.2);
         let back = hsl_to_srgb(h, s, l);
-        assert!(
-            tuple_approx_eq(back, original),
-            "round-trip blue: {:?}",
-            back
-        );
+        assert!(tuple_approx_eq(back, original), "round-trip blue: {back:?}");
     }
 
     #[test]
@@ -865,8 +864,7 @@ mod tests {
         let back = hsl_to_srgb(h, s, l);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip arbitrary: {:?}",
-            back
+            "round-trip arbitrary: {back:?}"
         );
     }
 
@@ -889,40 +887,40 @@ mod tests {
     #[test]
     fn hsl_known_red() {
         let (h, s, l) = srgb_to_hsl(1.0, 0.0, 0.0);
-        assert!(approx_eq(h, 0.0) || approx_eq(h, 360.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(l, 0.5), "l={}", l);
+        assert!(approx_eq(h, 0.0) || approx_eq(h, 360.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(l, 0.5), "l={l}");
     }
 
     #[test]
     fn hsl_known_green() {
         let (h, s, l) = srgb_to_hsl(0.0, 1.0, 0.0);
-        assert!(approx_eq(h, 120.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(l, 0.5), "l={}", l);
+        assert!(approx_eq(h, 120.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(l, 0.5), "l={l}");
     }
 
     #[test]
     fn hsl_known_blue() {
         let (h, s, l) = srgb_to_hsl(0.0, 0.0, 1.0);
-        assert!(approx_eq(h, 240.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(l, 0.5), "l={}", l);
+        assert!(approx_eq(h, 240.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(l, 0.5), "l={l}");
     }
 
     #[test]
     fn hsl_known_cyan() {
         let (h, s, l) = srgb_to_hsl(0.0, 1.0, 1.0);
-        assert!(approx_eq(h, 180.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(l, 0.5), "l={}", l);
+        assert!(approx_eq(h, 180.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(l, 0.5), "l={l}");
     }
 
     #[test]
     fn hsl_known_mid_gray() {
         let (_, s, l) = srgb_to_hsl(0.5, 0.5, 0.5);
-        assert!(approx_eq(s, 0.0), "s={}", s);
-        assert!(approx_eq(l, 0.5), "l={}", l);
+        assert!(approx_eq(s, 0.0), "s={s}");
+        assert!(approx_eq(l, 0.5), "l={l}");
     }
 
     // --- HSL hue range ---
@@ -942,12 +940,8 @@ mod tests {
         for (r, g, b) in samples {
             let (h, _, _) = srgb_to_hsl(r, g, b);
             assert!(
-                h >= 0.0 && h < 360.0 + EPS,
-                "hue out of range for ({},{},{}): h={}",
-                r,
-                g,
-                b,
-                h
+                (0.0..360.0 + EPS).contains(&h),
+                "hue out of range for ({r},{g},{b}): h={h}"
             );
         }
     }
@@ -957,25 +951,25 @@ mod tests {
     #[test]
     fn oklab_mix_at_zero_returns_first_color() {
         let (r, g, b) = oklab_mix(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
-        assert!(approx_eq(r, 1.0), "r={}", r);
-        assert!(approx_eq(g, 0.0), "g={}", g);
-        assert!(approx_eq(b, 0.0), "b={}", b);
+        assert!(approx_eq(r, 1.0), "r={r}");
+        assert!(approx_eq(g, 0.0), "g={g}");
+        assert!(approx_eq(b, 0.0), "b={b}");
     }
 
     #[test]
     fn oklab_mix_at_one_returns_second_color() {
         let (r, g, b) = oklab_mix(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0);
-        assert!(approx_eq(r, 0.0), "r={}", r);
-        assert!(approx_eq(g, 0.0), "g={}", g);
-        assert!(approx_eq(b, 1.0), "b={}", b);
+        assert!(approx_eq(r, 0.0), "r={r}");
+        assert!(approx_eq(g, 0.0), "g={g}");
+        assert!(approx_eq(b, 1.0), "b={b}");
     }
 
     #[test]
     fn oklab_mix_midpoint_is_in_gamut() {
         let (r, g, b) = oklab_mix(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.5);
-        assert!(r >= 0.0 && r <= 1.0, "r out of gamut: {}", r);
-        assert!(g >= 0.0 && g <= 1.0, "g out of gamut: {}", g);
-        assert!(b >= 0.0 && b <= 1.0, "b out of gamut: {}", b);
+        assert!((0.0..=1.0).contains(&r), "r out of gamut: {r}");
+        assert!((0.0..=1.0).contains(&g), "g out of gamut: {g}");
+        assert!((0.0..=1.0).contains(&b), "b out of gamut: {b}");
     }
 
     #[test]
@@ -983,12 +977,7 @@ mod tests {
         // mix(a, b, 0.5) should equal mix(b, a, 0.5)
         let m1 = oklab_mix(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5);
         let m2 = oklab_mix(0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.5);
-        assert!(
-            tuple_approx_eq(m1, m2),
-            "not symmetric: {:?} vs {:?}",
-            m1,
-            m2
-        );
+        assert!(tuple_approx_eq(m1, m2), "not symmetric: {m1:?} vs {m2:?}");
     }
 
     #[test]
@@ -1002,11 +991,7 @@ mod tests {
             (r, g, b)
         );
         // Should be roughly mid-gray in sRGB (not necessarily 0.5 exactly due to Oklab L)
-        assert!(
-            r > 0.1 && r < 0.9,
-            "gray value out of expected range: {}",
-            r
-        );
+        assert!(r > 0.1 && r < 0.9, "gray value out of expected range: {r}");
     }
 
     // ── out-of-range [0,1] inputs ─────────────────────────────────────────────
@@ -1049,9 +1034,7 @@ mod tests {
         // Both endpoints should be red-family (high red channel)
         assert!(
             at_0.0 > 0.9 && at_1.0 > 0.9,
-            "h=0 and h=1 should both be red-family; got {:?} and {:?}",
-            at_0,
-            at_1
+            "h=0 and h=1 should both be red-family; got {at_0:?} and {at_1:?}"
         );
     }
 
@@ -1062,11 +1045,7 @@ mod tests {
         let original = (1.0_f32, 0.0_f32, 0.0_f32);
         let (h, s, v) = srgb_to_hsv(original.0, original.1, original.2);
         let back = hsv_to_srgb(h, s, v);
-        assert!(
-            tuple_approx_eq(back, original),
-            "round-trip red: {:?}",
-            back
-        );
+        assert!(tuple_approx_eq(back, original), "round-trip red: {back:?}");
     }
 
     #[test]
@@ -1076,8 +1055,7 @@ mod tests {
         let back = hsv_to_srgb(h, s, v);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip green: {:?}",
-            back
+            "round-trip green: {back:?}"
         );
     }
 
@@ -1086,11 +1064,7 @@ mod tests {
         let original = (0.0_f32, 0.0_f32, 1.0_f32);
         let (h, s, v) = srgb_to_hsv(original.0, original.1, original.2);
         let back = hsv_to_srgb(h, s, v);
-        assert!(
-            tuple_approx_eq(back, original),
-            "round-trip blue: {:?}",
-            back
-        );
+        assert!(tuple_approx_eq(back, original), "round-trip blue: {back:?}");
     }
 
     #[test]
@@ -1100,8 +1074,7 @@ mod tests {
         let back = hsv_to_srgb(h, s, v);
         assert!(
             tuple_approx_eq(back, original),
-            "round-trip arbitrary: {:?}",
-            back
+            "round-trip arbitrary: {back:?}"
         );
     }
 
@@ -1122,17 +1095,17 @@ mod tests {
     #[test]
     fn hsv_known_red() {
         let (h, s, v) = srgb_to_hsv(1.0, 0.0, 0.0);
-        assert!(approx_eq(h, 0.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(v, 1.0), "v={}", v);
+        assert!(approx_eq(h, 0.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(v, 1.0), "v={v}");
     }
 
     #[test]
     fn hsv_known_green() {
         let (h, s, v) = srgb_to_hsv(0.0, 1.0, 0.0);
-        assert!(approx_eq(h, 120.0), "h={}", h);
-        assert!(approx_eq(s, 1.0), "s={}", s);
-        assert!(approx_eq(v, 1.0), "v={}", v);
+        assert!(approx_eq(h, 120.0), "h={h}");
+        assert!(approx_eq(s, 1.0), "s={s}");
+        assert!(approx_eq(v, 1.0), "v={v}");
     }
 
     // --- Luminance ---
@@ -1140,13 +1113,13 @@ mod tests {
     #[test]
     fn luminance_white() {
         let y = luminance(1.0, 1.0, 1.0);
-        assert!(approx_eq(y, 1.0), "luminance(white)={}", y);
+        assert!(approx_eq(y, 1.0), "luminance(white)={y}");
     }
 
     #[test]
     fn luminance_black() {
         let y = luminance(0.0, 0.0, 0.0);
-        assert!(approx_eq(y, 0.0), "luminance(black)={}", y);
+        assert!(approx_eq(y, 0.0), "luminance(black)={y}");
     }
 
     #[test]
@@ -1157,10 +1130,7 @@ mod tests {
         let yb = luminance(0.0, 0.0, 1.0);
         assert!(
             yg > yr && yg > yb,
-            "green should dominate: r={} g={} b={}",
-            yr,
-            yg,
-            yb
+            "green should dominate: r={yr} g={yg} b={yb}"
         );
     }
 
@@ -1169,20 +1139,20 @@ mod tests {
     #[test]
     fn contrast_ratio_white_black() {
         let ratio = contrast_ratio(1.0, 1.0, 1.0, 0.0, 0.0, 0.0);
-        assert!(ratio >= 21.0 - 0.1, "white/black contrast={}", ratio);
+        assert!(ratio >= 21.0 - 0.1, "white/black contrast={ratio}");
     }
 
     #[test]
     fn contrast_ratio_same_color() {
         let ratio = contrast_ratio(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
-        assert!(approx_eq(ratio, 1.0), "same color contrast={}", ratio);
+        assert!(approx_eq(ratio, 1.0), "same color contrast={ratio}");
     }
 
     #[test]
     fn contrast_ratio_symmetric() {
         let r1 = contrast_ratio(1.0, 0.0, 0.0, 0.0, 0.0, 1.0);
         let r2 = contrast_ratio(0.0, 0.0, 1.0, 1.0, 0.0, 0.0);
-        assert!(approx_eq(r1, r2), "not symmetric: {} vs {}", r1, r2);
+        assert!(approx_eq(r1, r2), "not symmetric: {r1} vs {r2}");
     }
 
     // --- Palette ---
@@ -1191,9 +1161,9 @@ mod tests {
     fn palette_complementary_red_to_cyan() {
         let (r, g, b) = palette_complementary(1.0, 0.0, 0.0);
         // Red's complement in HSL is cyan (0, 1, 1)
-        assert!(r < 0.1, "r={}", r);
-        assert!((g - 1.0).abs() < 1e-3, "g={}", g);
-        assert!((b - 1.0).abs() < 1e-3, "b={}", b);
+        assert!(r < 0.1, "r={r}");
+        assert!((g - 1.0).abs() < 1e-3, "g={g}");
+        assert!((b - 1.0).abs() < 1e-3, "b={b}");
     }
 
     #[test]
@@ -1204,9 +1174,7 @@ mod tests {
         let back = palette_complementary(comp.0, comp.1, comp.2);
         assert!(
             tuple_approx_eq(back, original),
-            "double complement failed: {:?} vs {:?}",
-            back,
-            original
+            "double complement failed: {back:?} vs {original:?}"
         );
     }
 
@@ -1216,17 +1184,11 @@ mod tests {
         // Red + 120° = green, Red + 240° = blue
         assert!(
             g1 > 0.9,
-            "first triadic should be green-ish: ({},{},{})",
-            r1,
-            g1,
-            b1
+            "first triadic should be green-ish: ({r1},{g1},{b1})"
         );
         assert!(
             b2 > 0.9,
-            "second triadic should be blue-ish: ({},{},{})",
-            r2,
-            g2,
-            b2
+            "second triadic should be blue-ish: ({r2},{g2},{b2})"
         );
     }
 
@@ -1234,7 +1196,7 @@ mod tests {
     fn palette_analogous_red() {
         let ((r1, _g1, _b1), (r2, _g2, _b2)) = palette_analogous(1.0, 0.0, 0.0);
         // Both analogous colors of red should still have significant red
-        assert!(r1 > 0.5, "first analogous should be reddish: r={}", r1);
-        assert!(r2 > 0.5, "second analogous should be reddish: r={}", r2);
+        assert!(r1 > 0.5, "first analogous should be reddish: r={r1}");
+        assert!(r2 > 0.5, "second analogous should be reddish: r={r2}");
     }
 }

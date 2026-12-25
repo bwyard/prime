@@ -1,5 +1,7 @@
+//! Speed of the triangulation and the relaxation.
+
 use criterion::{Criterion, criterion_group, criterion_main};
-use prime_voronoi::*;
+use prime_voronoi::{delaunay_2d, lloyd_relax_step_2d};
 use std::hint::black_box;
 
 fn bench_delaunay_scaling(c: &mut Criterion) {
@@ -12,7 +14,7 @@ fn bench_delaunay_scaling(c: &mut Criterion) {
             })
             .collect();
         group.bench_function(format!("n={n}"), |b| {
-            b.iter(|| delaunay_2d(black_box(&points)))
+            b.iter(|| delaunay_2d(black_box(&points)));
         });
     }
     group.finish();
@@ -24,7 +26,7 @@ fn bench_lloyd_relaxation(c: &mut Criterion) {
         .map(|i| ((i % 10) as f32 / 10.0, (i / 10) as f32 / 10.0))
         .collect();
     c.bench_function("lloyd_relax_step_4seeds", |b| {
-        b.iter(|| lloyd_relax_step_2d(black_box(&seeds), &samples))
+        b.iter(|| lloyd_relax_step_2d(black_box(&seeds), &samples));
     });
 }
 

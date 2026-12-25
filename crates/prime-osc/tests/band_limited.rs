@@ -1,3 +1,5 @@
+//! The oscillators that keep false tones out.
+
 use prime_osc::{lfo_sawtooth, lfo_square, osc_step, pulse_step, saw_step};
 use std::f64::consts::TAU;
 

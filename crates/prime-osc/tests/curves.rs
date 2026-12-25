@@ -1,3 +1,5 @@
+//! Curved envelopes, glides and the triangle.
+
 use prime_osc::{
     AdsrParams, AdsrStage, AdsrState, adsr_curve_step, adsr_step, exp_curve, glide, lfo_triangle,
     osc_step, triangle_step,

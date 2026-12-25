@@ -4,6 +4,7 @@
 ///   union(d1, d2) = min(d1, d2)
 ///
 /// Returns the point inside either shape.
+#[must_use]
 pub fn union(d1: f32, d2: f32) -> f32 {
     d1.min(d2)
 }
@@ -14,6 +15,7 @@ pub fn union(d1: f32, d2: f32) -> f32 {
 ///   intersection(d1, d2) = max(d1, d2)
 ///
 /// Returns the point inside both shapes.
+#[must_use]
 pub fn intersection(d1: f32, d2: f32) -> f32 {
     d1.max(d2)
 }
@@ -24,6 +26,7 @@ pub fn intersection(d1: f32, d2: f32) -> f32 {
 ///   subtract(d1, d2) = max(d1, -d2)
 ///
 /// Returns the region inside d1 but outside d2.
+#[must_use]
 pub fn subtract(d1: f32, d2: f32) -> f32 {
     d1.max(-d2)
 }
@@ -32,6 +35,7 @@ pub fn subtract(d1: f32, d2: f32) -> f32 {
 ///
 /// # Math
 ///   xor(d1, d2) = max(min(d1, d2), -max(d1, d2))
+#[must_use]
 pub fn xor(d1: f32, d2: f32) -> f32 {
     d1.min(d2).max(-d1.max(d2))
 }

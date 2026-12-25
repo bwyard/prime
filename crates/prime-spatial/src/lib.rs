@@ -10,23 +10,25 @@
 //! - AABB — overlap, containment, union, closest point
 //! - Frustum — sphere and AABB culling against six half-spaces
 
+#![forbid(unsafe_code)]
+
 /// Floating-point epsilon used in parallelism and near-zero tests.
 const EPS: f32 = 1e-5;
 
 // ── Private helpers ────────────────────────────────────────────────────────────
 
-#[inline(always)]
+#[inline]
 fn dot3(a: (f32, f32, f32), b: (f32, f32, f32)) -> f32 {
     a.0 * b.0 + a.1 * b.1 + a.2 * b.2
 }
 
-#[inline(always)]
+#[inline]
 fn sub3(a: (f32, f32, f32), b: (f32, f32, f32)) -> (f32, f32, f32) {
     (a.0 - b.0, a.1 - b.1, a.2 - b.2)
 }
 
 /// Clamp a scalar to [lo, hi].
-#[inline(always)]
+#[inline]
 fn clamp(v: f32, lo: f32, hi: f32) -> f32 {
     v.max(lo).min(hi)
 }
@@ -66,6 +68,7 @@ fn clamp(v: f32, lo: f32, hi: f32) -> f32 {
 /// let t_val = t.unwrap();
 /// assert!((t_val - 4.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn ray_aabb(
     ray_origin: (f32, f32, f32),
     ray_dir: (f32, f32, f32),
@@ -138,6 +141,7 @@ pub fn ray_aabb(
 /// assert!(t.is_some());
 /// assert!((t.unwrap() - 4.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn ray_sphere(
     ray_origin: (f32, f32, f32),
     ray_dir: (f32, f32, f32),
@@ -201,6 +205,7 @@ pub fn ray_sphere(
 /// assert!(t.is_some());
 /// assert!((t.unwrap() - 3.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn ray_plane(
     ray_origin: (f32, f32, f32),
     ray_dir: (f32, f32, f32),
@@ -247,6 +252,7 @@ pub fn ray_plane(
 ///     (2.0, 0.0, 0.0), (3.0, 1.0, 1.0),
 /// ));
 /// ```
+#[must_use]
 pub fn aabb_overlaps(
     min_a: (f32, f32, f32),
     max_a: (f32, f32, f32),
@@ -283,6 +289,7 @@ pub fn aabb_overlaps(
 /// assert!(aabb_contains((0.0,0.0,0.0), (1.0,1.0,1.0), (0.0,0.0,0.0))); // on surface
 /// assert!(!aabb_contains((0.0,0.0,0.0), (1.0,1.0,1.0), (2.0,0.0,0.0)));
 /// ```
+#[must_use]
 pub fn aabb_contains(min: (f32, f32, f32), max: (f32, f32, f32), p: (f32, f32, f32)) -> bool {
     p.0 >= min.0 && p.0 <= max.0 && p.1 >= min.1 && p.1 <= max.1 && p.2 >= min.2 && p.2 <= max.2
 }
@@ -312,6 +319,7 @@ pub fn aabb_contains(min: (f32, f32, f32), max: (f32, f32, f32), p: (f32, f32, f
 /// assert_eq!(mn, (-1.0, 0.0, 0.0));
 /// assert_eq!(mx, (2.0, 2.0, 2.0));
 /// ```
+#[must_use]
 pub fn aabb_union(
     min_a: (f32, f32, f32),
     max_a: (f32, f32, f32),
@@ -363,6 +371,7 @@ pub fn aabb_union(
 /// let inside = aabb_closest_point((0.0,0.0,0.0), (1.0,1.0,1.0), (0.5, 0.5, 0.5));
 /// assert_eq!(inside, (0.5, 0.5, 0.5));
 /// ```
+#[must_use]
 pub fn aabb_closest_point(
     min: (f32, f32, f32),
     max: (f32, f32, f32),
@@ -419,12 +428,13 @@ pub fn aabb_closest_point(
 /// // Sphere inside.
 /// assert!(!frustum_cull_sphere(&planes, (0.0, 0.0, 0.0), 0.5));
 /// ```
+#[must_use]
 pub fn frustum_cull_sphere(
     planes: &[(f32, f32, f32, f32); 6],
     center: (f32, f32, f32),
     radius: f32,
 ) -> bool {
-    for &(nx, ny, nz, d) in planes.iter() {
+    for &(nx, ny, nz, d) in planes {
         let dist = nx * center.0 + ny * center.1 + nz * center.2 + d;
         if dist < -radius {
             return true; // Entirely outside this half-space → cull
@@ -480,6 +490,7 @@ pub fn frustum_cull_sphere(
 /// // AABB fully outside
 /// assert!(!frustum_cull_aabb((5.0, 5.0, 5.0), (6.0, 6.0, 6.0), &planes));
 /// ```
+#[must_use]
 pub fn frustum_cull_aabb(
     aabb_min: (f32, f32, f32),
     aabb_max: (f32, f32, f32),

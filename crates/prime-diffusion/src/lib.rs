@@ -18,6 +18,8 @@
 //! - `gbm_step` — Geometric Brownian motion step (caller-supplied noise)
 //! - `gbm_step_seeded` — GBM step with deterministic noise from threaded seed
 
+#![forbid(unsafe_code)]
+
 // ── Ornstein-Uhlenbeck ────────────────────────────────────────────────────────
 
 /// Ornstein-Uhlenbeck step with caller-supplied noise.
@@ -58,6 +60,7 @@
 /// let x1 = ou_step(1.0, 0.0, 0.5, 0.0, 0.1, 0.0);
 /// assert!((x1 - 0.95).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     x + theta * (mu - x) * dt + sigma * dt.sqrt() * w
 }
@@ -82,6 +85,7 @@ pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 
 /// let (x2, _)  = ou_step_seeded(x1,  0.0, 0.5, 0.1, 0.01, s1);
 /// assert!(x1 != 1.0);
 /// ```
+#[must_use]
 pub fn ou_step_seeded(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, seed: u32) -> (f32, u32) {
     let (w, next_seed) = prime_random::prng_gaussian(seed);
     (ou_step(x, mu, theta, sigma, dt, w), next_seed)
@@ -123,6 +127,7 @@ pub fn ou_step_seeded(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, seed: u3
 /// let x1 = gbm_step(1.0, 0.0, 0.0, 0.1, 0.0);
 /// assert!((x1 - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     x * ((mu - 0.5 * sigma * sigma) * dt + sigma * dt.sqrt() * w).exp()
 }
@@ -141,6 +146,7 @@ pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
 /// let (x1, s1) = gbm_step_seeded(1.0, 0.05, 0.2, 0.01, 42_u32);
 /// assert!(x1 > 0.0);
 /// ```
+#[must_use]
 pub fn gbm_step_seeded(x: f32, mu: f32, sigma: f32, dt: f32, seed: u32) -> (f32, u32) {
     let (w, next_seed) = prime_random::prng_gaussian(seed);
     (gbm_step(x, mu, sigma, dt, w), next_seed)

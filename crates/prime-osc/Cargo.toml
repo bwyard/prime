@@ -3,6 +3,7 @@ name        = "prime-osc"
 description = "Oscillators — LFO shapes, ADSR envelope"
 version.workspace    = true
 edition.workspace    = true
+rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"
@@ -11,3 +12,6 @@ keywords    = ["lfo", "adsr", "audio", "oscillator", "envelope"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
+
+[lints]
+workspace = true

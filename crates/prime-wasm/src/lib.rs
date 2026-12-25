@@ -20,47 +20,86 @@
 
 use wasm_bindgen::prelude::*;
 
+/// A whole number from JavaScript, where every number is a float.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "saturates, and callers pass whole numbers that fit"
+)]
+fn whole(number: f64) -> u32 {
+    number as u32
+}
+
 // ---------------------------------------------------------------------------
 // prime-noise
 // ---------------------------------------------------------------------------
 
+/// Smooth value noise at a 2-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn value_noise_2d(x: f32, y: f32) -> f32 {
     prime_noise::value_noise_2d(x, y)
 }
+
+/// Classic Perlin gradient noise at a 2-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn perlin_2d(x: f32, y: f32) -> f32 {
     prime_noise::perlin_2d(x, y)
 }
+
+/// Fractional Brownian Motion: layered octaves of Perlin noise.
 #[wasm_bindgen]
+#[must_use]
 pub fn fbm_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
     prime_noise::fbm_2d(x, y, octaves, lacunarity, gain)
 }
+
+/// Worley (cellular) noise at a 2-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
     prime_noise::worley_2d(x, y, seed)
 }
+
+/// Smooth value noise at a 3-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 {
     prime_noise::value_noise_3d(x, y, z)
 }
+
+/// Classic Perlin gradient noise at a 3-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
     prime_noise::perlin_3d(x, y, z)
 }
+
+/// Fractional Brownian Motion over 3-D Perlin noise.
 #[wasm_bindgen]
+#[must_use]
 pub fn fbm_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
     prime_noise::fbm_3d(x, y, z, octaves, lacunarity, gain)
 }
+
+/// Simplex noise at a 2-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn simplex_2d(x: f32, y: f32) -> f32 {
     prime_noise::simplex_2d(x, y)
 }
+
+/// Simplex noise at a 3-D point.
 #[wasm_bindgen]
+#[must_use]
 pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
     prime_noise::simplex_3d(x, y, z)
 }
+
+/// Domain-warped FBM in 2-D.
 #[wasm_bindgen]
+#[must_use]
 pub fn domain_warp_2d(
     x: f32,
     y: f32,
@@ -71,7 +110,10 @@ pub fn domain_warp_2d(
 ) -> f32 {
     prime_noise::domain_warp_2d(x, y, octaves, lacunarity, gain, warp_scale)
 }
+
+/// Domain-warped FBM in 3-D.
 #[wasm_bindgen]
+#[must_use]
 pub fn domain_warp_3d(
     x: f32,
     y: f32,
@@ -86,6 +128,7 @@ pub fn domain_warp_3d(
 
 /// 2D curl noise. Returns `[cx, cy]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn curl_2d(x: f32, y: f32, eps: f32) -> Box<[f32]> {
     let (cx, cy) = prime_noise::curl_2d(x, y, eps);
     vec![cx, cy].into_boxed_slice()
@@ -93,6 +136,7 @@ pub fn curl_2d(x: f32, y: f32, eps: f32) -> Box<[f32]> {
 
 /// 3D curl noise. Returns `[cx, cy, cz]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn curl_3d(x: f32, y: f32, z: f32, eps: f32) -> Box<[f32]> {
     let (cx, cy, cz) = prime_noise::curl_3d(x, y, z, eps);
     vec![cx, cy, cz].into_boxed_slice()
@@ -102,167 +146,278 @@ pub fn curl_3d(x: f32, y: f32, z: f32, eps: f32) -> Box<[f32]> {
 // prime-interp
 // ---------------------------------------------------------------------------
 
+/// Linear interpolation between `a` and `b`.
 #[wasm_bindgen]
+#[must_use]
 pub fn lerp(a: f32, b: f32, t: f32) -> f32 {
     prime_interp::lerp(a, b, t)
 }
+
+/// Inverse lerp — the t that produces `v` between `a` and `b`.
 #[wasm_bindgen]
+#[must_use]
 pub fn inv_lerp(a: f32, b: f32, v: f32) -> f32 {
     prime_interp::inv_lerp(a, b, v)
 }
+
+/// Remap a value from one range to another.
 #[wasm_bindgen]
+#[must_use]
 pub fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 {
     prime_interp::remap(value, in_min, in_max, out_min, out_max)
 }
 /// Smoothstep over [0, 1]. Convenience alias for smoothstep(0, 1, t).
 #[wasm_bindgen]
+#[must_use]
 pub fn smoothstep(t: f32) -> f32 {
     prime_interp::smoothstep(0.0, 1.0, t)
 }
 /// Smootherstep over [0, 1]. Convenience alias for smootherstep(0, 1, t).
 #[wasm_bindgen]
+#[must_use]
 pub fn smootherstep(t: f32) -> f32 {
     prime_interp::smootherstep(0.0, 1.0, t)
 }
 /// Smoothstep with explicit edge range.
 #[wasm_bindgen]
+#[must_use]
 pub fn smoothstep_range(edge0: f32, edge1: f32, x: f32) -> f32 {
     prime_interp::smoothstep(edge0, edge1, x)
 }
 /// Smootherstep with explicit edge range.
 #[wasm_bindgen]
+#[must_use]
 pub fn smootherstep_range(edge0: f32, edge1: f32, x: f32) -> f32 {
     prime_interp::smootherstep(edge0, edge1, x)
 }
+
+/// Keep a value between `min` and `max`.
 #[wasm_bindgen]
+#[must_use]
 pub fn clamp(value: f32, min: f32, max: f32) -> f32 {
     value.clamp(min, max)
 }
+
+/// Quadratic ease-in. t² — accelerates from zero.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_quad(t: f32) -> f32 {
     prime_interp::ease_in_quad(t)
 }
+
+/// Quadratic ease-out. 1−(1−t)² — decelerates to zero.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_quad(t: f32) -> f32 {
     prime_interp::ease_out_quad(t)
 }
+
+/// Quadratic ease-in-out. S-curve with quadratic segments.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_quad(t: f32) -> f32 {
     prime_interp::ease_in_out_quad(t)
 }
+
+/// Cubic ease-in. t³
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_cubic(t: f32) -> f32 {
     prime_interp::ease_in_cubic(t)
 }
+
+/// Cubic ease-out. 1−(1−t)³
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_cubic(t: f32) -> f32 {
     prime_interp::ease_out_cubic(t)
 }
+
+/// Cubic ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_cubic(t: f32) -> f32 {
     prime_interp::ease_in_out_cubic(t)
 }
+
+/// Quartic ease-in. t⁴
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_quart(t: f32) -> f32 {
     prime_interp::ease_in_quart(t)
 }
+
+/// Quartic ease-out. 1−(1−t)⁴
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_quart(t: f32) -> f32 {
     prime_interp::ease_out_quart(t)
 }
+
+/// Quartic ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_quart(t: f32) -> f32 {
     prime_interp::ease_in_out_quart(t)
 }
+
+/// Quintic ease-in. t⁵
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_quint(t: f32) -> f32 {
     prime_interp::ease_in_quint(t)
 }
+
+/// Quintic ease-out. 1−(1−t)⁵
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_quint(t: f32) -> f32 {
     prime_interp::ease_out_quint(t)
 }
+
+/// Quintic ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_quint(t: f32) -> f32 {
     prime_interp::ease_in_out_quint(t)
 }
+
+/// Sine ease-in.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_sine(t: f32) -> f32 {
     prime_interp::ease_in_sine(t)
 }
+
+/// Sine ease-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_sine(t: f32) -> f32 {
     prime_interp::ease_out_sine(t)
 }
+
+/// Sine ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_sine(t: f32) -> f32 {
     prime_interp::ease_in_out_sine(t)
 }
+
+/// Exponential ease-in.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_expo(t: f32) -> f32 {
     prime_interp::ease_in_expo(t)
 }
+
+/// Exponential ease-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_expo(t: f32) -> f32 {
     prime_interp::ease_out_expo(t)
 }
+
+/// Exponential ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_expo(t: f32) -> f32 {
     prime_interp::ease_in_out_expo(t)
 }
+
+/// Circular ease-in. Based on quarter circle arc.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_circ(t: f32) -> f32 {
     prime_interp::ease_in_circ(t)
 }
+
+/// Circular ease-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_circ(t: f32) -> f32 {
     prime_interp::ease_out_circ(t)
 }
+
+/// Circular ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_circ(t: f32) -> f32 {
     prime_interp::ease_in_out_circ(t)
 }
+
+/// Elastic ease-in — spring past zero then snap to target.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_elastic(t: f32) -> f32 {
     prime_interp::ease_in_elastic(t)
 }
+
+/// Elastic ease-out — overshoot then settle.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_elastic(t: f32) -> f32 {
     prime_interp::ease_out_elastic(t)
 }
+
+/// Elastic ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_elastic(t: f32) -> f32 {
     prime_interp::ease_in_out_elastic(t)
 }
+
+/// Bounce ease-in — bounces at the start.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_bounce(t: f32) -> f32 {
     prime_interp::ease_in_bounce(t)
 }
+
+/// Bounce ease-out — bounces at the end, settling to target.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_bounce(t: f32) -> f32 {
     prime_interp::ease_out_bounce(t)
 }
+
+/// Bounce ease-in-out.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_out_bounce(t: f32) -> f32 {
     prime_interp::ease_in_out_bounce(t)
 }
+
+/// Ease in with overshoot (back). `s = 1.70158`.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_in_back(t: f32) -> f32 {
     prime_interp::ease_in_back(t)
 }
+
+/// Ease out with overshoot (back). `s = 1.70158`.
 #[wasm_bindgen]
+#[must_use]
 pub fn ease_out_back(t: f32) -> f32 {
     prime_interp::ease_out_back(t)
 }
+
+/// Lerp with t clamped to [0, 1].
 #[wasm_bindgen]
+#[must_use]
 pub fn lerp_clamped(a: f32, b: f32, t: f32) -> f32 {
     prime_interp::lerp_clamped(a, b, t)
 }
+
+/// Repeat: wraps t into [0, length).
 #[wasm_bindgen]
+#[must_use]
 pub fn repeat(t: f32, length: f32) -> f32 {
     prime_interp::repeat(t, length)
 }
+
+/// Ping-pong: t bounces between 0 and length.
 #[wasm_bindgen]
+#[must_use]
 pub fn pingpong(t: f32, length: f32) -> f32 {
     prime_interp::pingpong(t, length)
 }
@@ -273,6 +428,7 @@ pub fn pingpong(t: f32, length: f32) -> f32 {
 
 /// Convert sRGB `[r, g, b]` (0-1 each) to Oklab `[L, a, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn srgb_to_oklab(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (l, a, b_) = prime_color::srgb_to_oklab(r, g, b);
     vec![l, a, b_].into_boxed_slice()
@@ -280,6 +436,7 @@ pub fn srgb_to_oklab(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Convert Oklab `[L, a, b]` to sRGB `[r, g, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn oklab_to_srgb(l: f32, a: f32, b: f32) -> Box<[f32]> {
     let (r, g, b_) = prime_color::oklab_to_srgb(l, a, b);
     vec![r, g, b_].into_boxed_slice()
@@ -287,6 +444,7 @@ pub fn oklab_to_srgb(l: f32, a: f32, b: f32) -> Box<[f32]> {
 
 /// Convert sRGB to linear RGB (gamma decode).
 #[wasm_bindgen]
+#[must_use]
 pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (lr, lg, lb) = prime_color::srgb_to_linear(r, g, b);
     vec![lr, lg, lb].into_boxed_slice()
@@ -294,6 +452,7 @@ pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Convert linear RGB to sRGB (gamma encode).
 #[wasm_bindgen]
+#[must_use]
 pub fn linear_to_srgb(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (sr, sg, sb) = prime_color::linear_to_srgb(r, g, b);
     vec![sr, sg, sb].into_boxed_slice()
@@ -301,6 +460,7 @@ pub fn linear_to_srgb(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Convert HSL `[h, s, l]` to sRGB `[r, g, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn hsl_to_srgb(h: f32, s: f32, l: f32) -> Box<[f32]> {
     let (r, g, b) = prime_color::hsl_to_srgb(h, s, l);
     vec![r, g, b].into_boxed_slice()
@@ -308,6 +468,7 @@ pub fn hsl_to_srgb(h: f32, s: f32, l: f32) -> Box<[f32]> {
 
 /// Convert sRGB to HSL.
 #[wasm_bindgen]
+#[must_use]
 pub fn srgb_to_hsl(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (h, s, l) = prime_color::srgb_to_hsl(r, g, b);
     vec![h, s, l].into_boxed_slice()
@@ -315,6 +476,7 @@ pub fn srgb_to_hsl(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Oklab perceptual interpolation between two sRGB colors. Returns interpolated sRGB `[r, g, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn oklab_mix(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32, t: f32) -> Box<[f32]> {
     let (r, g, b) = prime_color::oklab_mix(r0, g0, b0, r1, g1, b1, t);
     vec![r, g, b].into_boxed_slice()
@@ -322,6 +484,7 @@ pub fn oklab_mix(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32, t: f32) -
 
 /// Convert sRGB to HSV. Returns `[h, s, v]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn srgb_to_hsv(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (h, s, v) = prime_color::srgb_to_hsv(r, g, b);
     vec![h, s, v].into_boxed_slice()
@@ -329,6 +492,7 @@ pub fn srgb_to_hsv(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Convert HSV to sRGB. Returns `[r, g, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn hsv_to_srgb(h: f32, s: f32, v: f32) -> Box<[f32]> {
     let (r, g, b) = prime_color::hsv_to_srgb(h, s, v);
     vec![r, g, b].into_boxed_slice()
@@ -336,18 +500,21 @@ pub fn hsv_to_srgb(h: f32, s: f32, v: f32) -> Box<[f32]> {
 
 /// Relative luminance of an sRGB color (BT.709 coefficients).
 #[wasm_bindgen]
+#[must_use]
 pub fn luminance(r: f32, g: f32, b: f32) -> f32 {
     prime_color::luminance(r, g, b)
 }
 
 /// WCAG contrast ratio between two sRGB colors.
 #[wasm_bindgen]
+#[must_use]
 pub fn contrast_ratio(r0: f32, g0: f32, b0: f32, r1: f32, g1: f32, b1: f32) -> f32 {
     prime_color::contrast_ratio(r0, g0, b0, r1, g1, b1)
 }
 
 /// Complementary color in HSL space. Returns `[r, g, b]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn palette_complementary(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let (cr, cg, cb) = prime_color::palette_complementary(r, g, b);
     vec![cr, cg, cb].into_boxed_slice()
@@ -355,6 +522,7 @@ pub fn palette_complementary(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Triadic palette. Returns `[r1, g1, b1, r2, g2, b2]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn palette_triadic(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let ((r1, g1, b1), (r2, g2, b2)) = prime_color::palette_triadic(r, g, b);
     vec![r1, g1, b1, r2, g2, b2].into_boxed_slice()
@@ -362,6 +530,7 @@ pub fn palette_triadic(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Analogous palette. Returns `[r1, g1, b1, r2, g2, b2]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn palette_analogous(r: f32, g: f32, b: f32) -> Box<[f32]> {
     let ((r1, g1, b1), (r2, g2, b2)) = prime_color::palette_analogous(r, g, b);
     vec![r1, g1, b1, r2, g2, b2].into_boxed_slice()
@@ -373,6 +542,7 @@ pub fn palette_analogous(r: f32, g: f32, b: f32) -> Box<[f32]> {
 
 /// Sphere SDF. `p` and `center` are world-space coords.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_sphere(px: f32, py: f32, pz: f32, cx: f32, cy: f32, cz: f32, radius: f32) -> f32 {
     prime_sdf::sphere(
         glam::Vec3::new(px, py, pz),
@@ -383,6 +553,7 @@ pub fn sdf_sphere(px: f32, py: f32, pz: f32, cx: f32, cy: f32, cz: f32, radius: 
 
 /// Axis-aligned box SDF. `half_extents` is half-size on each axis.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_box(
     px: f32,
     py: f32,
@@ -403,6 +574,7 @@ pub fn sdf_box(
 
 /// Torus SDF. `major` = ring radius, `minor` = tube radius.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_torus(
     px: f32,
     py: f32,
@@ -423,6 +595,7 @@ pub fn sdf_torus(
 
 /// Capsule SDF. `a` and `b` are endpoint centers.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_capsule(
     px: f32,
     py: f32,
@@ -445,6 +618,7 @@ pub fn sdf_capsule(
 
 /// Plane SDF. `normal` must be unit length.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_plane(px: f32, py: f32, pz: f32, nx: f32, ny: f32, nz: f32, offset: f32) -> f32 {
     prime_sdf::plane(
         glam::Vec3::new(px, py, pz),
@@ -453,27 +627,44 @@ pub fn sdf_plane(px: f32, py: f32, pz: f32, nx: f32, ny: f32, nz: f32, offset: f
     )
 }
 
+/// Boolean union of two SDF values.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_union(a: f32, b: f32) -> f32 {
     prime_sdf::union(a, b)
 }
+
+/// Subtract shape 2 from shape 1.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_subtract(a: f32, b: f32) -> f32 {
     prime_sdf::subtract(a, b)
 }
+
+/// Boolean intersection of two SDF values.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_intersection(a: f32, b: f32) -> f32 {
     prime_sdf::intersection(a, b)
 }
+
+/// Smooth union of two SDF values (polynomial smooth min).
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_smooth_union(a: f32, b: f32, k: f32) -> f32 {
     prime_sdf::smooth_union(a, b, k)
 }
+
+/// Smooth subtraction of d2 from d1.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_smooth_subtract(a: f32, b: f32, k: f32) -> f32 {
     prime_sdf::smooth_subtract(a, b, k)
 }
+
+/// Smooth intersection of two SDF values.
 #[wasm_bindgen]
+#[must_use]
 pub fn sdf_smooth_intersection(a: f32, b: f32, k: f32) -> f32 {
     prime_sdf::smooth_intersection(a, b, k)
 }
@@ -484,6 +675,7 @@ pub fn sdf_smooth_intersection(a: f32, b: f32, k: f32) -> f32 {
 
 /// Smoothdamp step. Returns `[new_value, new_velocity]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn smoothdamp(
     current: f32,
     target: f32,
@@ -497,6 +689,7 @@ pub fn smoothdamp(
 
 /// Spring step. Returns `[new_value, new_velocity]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn spring(
     value: f32,
     velocity: f32,
@@ -511,6 +704,7 @@ pub fn spring(
 
 /// Smoothdamp Vec2 step. Returns `[new_x, new_y, new_vel_x, new_vel_y]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn smoothdamp_vec2(
     cx: f32,
     cy: f32,
@@ -533,6 +727,7 @@ pub fn smoothdamp_vec2(
 
 /// Smoothdamp Vec3 step. Returns `[new_x, new_y, new_z, new_vel_x, new_vel_y, new_vel_z]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn smoothdamp_vec3(
     cx: f32,
     cy: f32,
@@ -558,6 +753,7 @@ pub fn smoothdamp_vec3(
 
 /// Spring Vec2 step. Returns `[new_x, new_y, new_vel_x, new_vel_y]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn spring_vec2(
     px: f32,
     py: f32,
@@ -582,6 +778,7 @@ pub fn spring_vec2(
 
 /// Spring Vec3 step. Returns `[new_x, new_y, new_z, new_vel_x, new_vel_y, new_vel_z]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn spring_vec3(
     px: f32,
     py: f32,
@@ -610,12 +807,14 @@ pub fn spring_vec3(
 /// One-pole low-pass filter. Returns new filtered value.
 /// `time_constant` controls response speed in seconds.
 #[wasm_bindgen]
+#[must_use]
 pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
     prime_signal::low_pass(previous, input, time_constant, dt)
 }
 
 /// Deadzone + curve. `curve` = 1.0 for linear remapping past the deadzone.
 #[wasm_bindgen]
+#[must_use]
 pub fn deadzone(value: f32, deadzone_size: f32, curve: f32) -> f32 {
     prime_signal::deadzone(value, deadzone_size, curve)
 }
@@ -627,82 +826,94 @@ pub fn deadzone(value: f32, deadzone_size: f32, curve: f32) -> f32 {
 /// Advance PCG seed and return `[sample_0_to_1, next_seed]` as f64 (JS number).
 /// Seed must stay below 2^32.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_next(seed: f64) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_next(seed as u32);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_next(whole(seed));
+    vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
 /// Sample uniform f32 in `[min, max]`. Returns `[value, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_range_f32(seed: f64, min: f32, max: f32) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_range_f32(seed as u32, min, max);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_range_f32(whole(seed), min, max);
+    vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
 /// Sample uniform integer in `[0, n)`. Returns `[index, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_range_usize(seed: f64, n: f64) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_range_usize(seed as u32, n as usize);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_range_usize(whole(seed), whole(n) as usize);
+    vec![v as f64, f64::from(next)].into_boxed_slice()
 }
 
 /// Bernoulli trial with probability `p`. Returns `[0 or 1, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_bool(seed: f64, p: f32) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_bool(seed as u32, p);
-    vec![if v { 1.0 } else { 0.0 }, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_bool(whole(seed), p);
+    vec![if v { 1.0 } else { 0.0 }, f64::from(next)].into_boxed_slice()
 }
 
 /// Advance PRNG with external entropy mixed in. Returns `[value, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_next_with_entropy(seed: f64, entropy: f64) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_next_with_entropy(seed as u32, entropy as u32);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_next_with_entropy(whole(seed), whole(entropy));
+    vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
 /// Box-Muller Gaussian sample N(0,1). Returns `[value, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_gaussian(seed: f64) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_gaussian(seed as u32);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_gaussian(whole(seed));
+    vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
 /// Box-Muller Gaussian pair. Returns `[z0, z1, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_gaussian_pair(seed: f64) -> Box<[f64]> {
-    let (z0, z1, next) = prime_random::prng_gaussian_pair(seed as u32);
-    vec![z0 as f64, z1 as f64, next as f64].into_boxed_slice()
+    let (z0, z1, next) = prime_random::prng_gaussian_pair(whole(seed));
+    vec![f64::from(z0), f64::from(z1), f64::from(next)].into_boxed_slice()
 }
 
 /// Exponential distribution sample. Returns `[value, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_exponential(seed: f64, lambda: f32) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_exponential(seed as u32, lambda);
-    vec![v as f64, next as f64].into_boxed_slice()
+    let (v, next) = prime_random::prng_exponential(whole(seed), lambda);
+    vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
 /// Uniform random point in disk. Returns `[x, y, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_disk_uniform(seed: f64, radius: f32) -> Box<[f64]> {
-    let (x, y, next) = prime_random::prng_disk_uniform(seed as u32, radius);
-    vec![x as f64, y as f64, next as f64].into_boxed_slice()
+    let (x, y, next) = prime_random::prng_disk_uniform(whole(seed), radius);
+    vec![f64::from(x), f64::from(y), f64::from(next)].into_boxed_slice()
 }
 
 /// Uniform random point in annulus. Returns `[x, y, next_seed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn prng_annulus_uniform(seed: f64, r_inner: f32, r_outer: f32) -> Box<[f64]> {
-    let (x, y, next) = prime_random::prng_annulus_uniform(seed as u32, r_inner, r_outer);
-    vec![x as f64, y as f64, next as f64].into_boxed_slice()
+    let (x, y, next) = prime_random::prng_annulus_uniform(whole(seed), r_inner, r_outer);
+    vec![f64::from(x), f64::from(y), f64::from(next)].into_boxed_slice()
 }
 
 /// Van der Corput sequence value at index n in given base.
 #[wasm_bindgen]
+#[must_use]
 pub fn van_der_corput(n: u32, base: u32) -> f32 {
     prime_random::van_der_corput(n, base)
 }
 
 /// 2D Halton sequence (bases 2, 3). Returns `[x, y]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn halton_2d(n: u32) -> Box<[f32]> {
     let (x, y) = prime_random::halton_2d(n);
     vec![x, y].into_boxed_slice()
@@ -710,6 +921,7 @@ pub fn halton_2d(n: u32) -> Box<[f32]> {
 
 /// 3D Halton sequence (bases 2, 3, 5). Returns `[x, y, z]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn halton_3d(n: u32) -> Box<[f32]> {
     let (x, y, z) = prime_random::halton_3d(n);
     vec![x, y, z].into_boxed_slice()
@@ -717,6 +929,7 @@ pub fn halton_3d(n: u32) -> Box<[f32]> {
 
 /// Poisson-disk 2D sampling. Returns flat `[x0, y0, x1, y1, ...]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn poisson_disk_2d(
     seed: f64,
     width: f32,
@@ -724,8 +937,13 @@ pub fn poisson_disk_2d(
     min_dist: f32,
     max_attempts: f64,
 ) -> Box<[f32]> {
-    let (pts, _) =
-        prime_random::poisson_disk_2d(seed as u32, width, height, min_dist, max_attempts as usize);
+    let (pts, _) = prime_random::poisson_disk_2d(
+        whole(seed),
+        width,
+        height,
+        min_dist,
+        whole(max_attempts) as usize,
+    );
     pts.into_iter()
         .flat_map(|(x, y)| [x, y])
         .collect::<Vec<f32>>()
@@ -736,24 +954,36 @@ pub fn poisson_disk_2d(
 // prime-osc
 // ---------------------------------------------------------------------------
 
+/// Sine wave at normalised phase.
 #[wasm_bindgen]
+#[must_use]
 pub fn lfo_sine(phase: f32) -> f32 {
     prime_osc::lfo_sine(phase)
 }
+
+/// Triangle wave at normalised phase. Phase-aligned with lfo_sine (peak at 0.25).
 #[wasm_bindgen]
+#[must_use]
 pub fn lfo_triangle(phase: f32) -> f32 {
     prime_osc::lfo_triangle(phase)
 }
+
+/// Sawtooth wave at normalised phase (rising).
 #[wasm_bindgen]
+#[must_use]
 pub fn lfo_sawtooth(phase: f32) -> f32 {
     prime_osc::lfo_sawtooth(phase)
 }
+
+/// Cosine LFO. `phase` in [0, 1] maps to one full cycle.
 #[wasm_bindgen]
+#[must_use]
 pub fn lfo_cosine(phase: f32) -> f32 {
     prime_osc::lfo_cosine(phase)
 }
 /// Square LFO with pulse width [0, 1]. Use 0.5 for 50% duty cycle.
 #[wasm_bindgen]
+#[must_use]
 pub fn lfo_square(phase: f32, width: f32) -> f32 {
     prime_osc::lfo_square(phase, width)
 }
@@ -765,6 +995,7 @@ pub fn lfo_square(phase: f32, width: f32) -> f32 {
 ///
 /// Returns `[level, new_stage, new_value, new_elapsed]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn adsr_step(
     stage: u32,
     state_value: f32,
@@ -810,35 +1041,51 @@ pub fn adsr_step(
 // prime-splines
 // ---------------------------------------------------------------------------
 
+/// Quadratic Bezier interpolation (3 control points).
 #[wasm_bindgen]
+#[must_use]
 pub fn bezier_quadratic(t: f32, p0: f32, p1: f32, p2: f32) -> f32 {
     prime_splines::bezier_quadratic(t, p0, p1, p2)
 }
+
+/// Cubic Bezier interpolation (4 control points).
 #[wasm_bindgen]
+#[must_use]
 pub fn bezier_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     prime_splines::bezier_cubic(t, p0, p1, p2, p3)
 }
+
+/// Cubic Hermite interpolation: endpoints and tangents.
 #[wasm_bindgen]
+#[must_use]
 pub fn hermite(t: f32, p0: f32, m0: f32, p1: f32, m1: f32) -> f32 {
     prime_splines::hermite(t, p0, m0, p1, m1)
 }
+
+/// Uniform Catmull-Rom spline segment.
 #[wasm_bindgen]
+#[must_use]
 pub fn catmull_rom(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     prime_splines::catmull_rom(t, p0, p1, p2, p3)
 }
+
+/// Uniform cubic B-spline segment.
 #[wasm_bindgen]
+#[must_use]
 pub fn b_spline_cubic(t: f32, p0: f32, p1: f32, p2: f32, p3: f32) -> f32 {
     prime_splines::b_spline_cubic(t, p0, p1, p2, p3)
 }
 
 /// Approximate arc length of a cubic Bezier curve (scalar). Uses Gauss-Legendre quadrature.
 #[wasm_bindgen]
+#[must_use]
 pub fn bezier_cubic_arc_length(p0: f32, p1: f32, p2: f32, p3: f32, steps: u32) -> f32 {
     prime_splines::bezier_cubic_arc_length(p0, p1, p2, p3, steps as usize)
 }
 
 /// Slerp for unit quaternions `(x, y, z, w)`. Returns `[x, y, z, w]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn slerp(
     t: f32,
     q0x: f32,
@@ -860,6 +1107,7 @@ pub fn slerp(
 
 /// Lorenz step. Returns `[x, y, z]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn lorenz_step(x: f32, y: f32, z: f32, sigma: f32, rho: f32, beta: f32, dt: f32) -> Box<[f32]> {
     let (x1, y1, z1) = prime_dynamics::lorenz_step((x, y, z), sigma, rho, beta, dt);
     vec![x1, y1, z1].into_boxed_slice()
@@ -867,6 +1115,7 @@ pub fn lorenz_step(x: f32, y: f32, z: f32, sigma: f32, rho: f32, beta: f32, dt: 
 
 /// Rössler step. Returns `[x, y, z]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn rossler_step(x: f32, y: f32, z: f32, a: f32, b: f32, c: f32, dt: f32) -> Box<[f32]> {
     let (x1, y1, z1) = prime_dynamics::rossler_step((x, y, z), a, b, c, dt);
     vec![x1, y1, z1].into_boxed_slice()
@@ -874,6 +1123,7 @@ pub fn rossler_step(x: f32, y: f32, z: f32, a: f32, b: f32, c: f32, dt: f32) -> 
 
 /// Duffing step. Returns `[x, v]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn duffing_step(
     x: f32,
     v: f32,
@@ -902,18 +1152,21 @@ pub fn duffing_step(
 
 /// Euler step for a linear ODE `dy/dt = k*y`. Returns new scalar state.
 #[wasm_bindgen]
+#[must_use]
 pub fn euler_step_linear(state: f32, t: f32, dt: f32, k: f32) -> f32 {
     prime_dynamics::euler_step(state, t, dt, |_t, s| k * s)
 }
 
 /// Logistic map: `x_next = r * x * (1 - x)`.
 #[wasm_bindgen]
+#[must_use]
 pub fn logistic(x: f32, r: f32) -> f32 {
     prime_dynamics::logistic(x, r)
 }
 
 /// Lotka-Volterra predator-prey step. Returns `[x, y]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn lotka_volterra_step(
     x: f32,
     y: f32,
@@ -929,6 +1182,7 @@ pub fn lotka_volterra_step(
 
 /// SIR epidemic model step. Returns `[s, i, r]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn sir_step(s: f32, i: f32, r: f32, beta: f32, gamma: f32, dt: f32) -> Box<[f32]> {
     let (s1, i1, r1) = prime_dynamics::sir_step(s, i, r, beta, gamma, dt);
     vec![s1, i1, r1].into_boxed_slice()
@@ -936,6 +1190,7 @@ pub fn sir_step(s: f32, i: f32, r: f32, beta: f32, gamma: f32, dt: f32) -> Box<[
 
 /// Gray-Scott reaction-diffusion step. Returns `[u, v]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn gray_scott_step(
     u: f32,
     v: f32,
@@ -953,11 +1208,16 @@ pub fn gray_scott_step(
 // prime-diffusion
 // ---------------------------------------------------------------------------
 
+/// Ornstein-Uhlenbeck step with caller-supplied noise.
 #[wasm_bindgen]
+#[must_use]
 pub fn ou_step(x: f32, mu: f32, theta: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     prime_diffusion::ou_step(x, mu, theta, sigma, dt, w)
 }
+
+/// Geometric Brownian motion step with caller-supplied noise.
 #[wasm_bindgen]
+#[must_use]
 pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
     prime_diffusion::gbm_step(x, mu, sigma, dt, w)
 }
@@ -969,7 +1229,9 @@ pub fn gbm_step(x: f32, mu: f32, sigma: f32, dt: f32, w: f32) -> f32 {
 /// Frustum cull an AABB against 6 planes. Each plane is `[nx, ny, nz, d]`.
 /// `planes_flat` is `[nx0, ny0, nz0, d0, nx1, ny1, nz1, d1, ..., nx5, ny5, nz5, d5]` (24 floats).
 /// Returns `1.0` if visible, `0.0` if culled.
+#[expect(clippy::indexing_slicing, reason = "the caller passes 24 numbers")]
 #[wasm_bindgen]
+#[must_use]
 pub fn frustum_cull_aabb(
     min_x: f32,
     min_y: f32,
@@ -1031,6 +1293,7 @@ pub fn frustum_cull_aabb(
 /// Find nearest Voronoi seed. `seeds_flat` is `[x0, y0, x1, y1, ...]`.
 /// Returns `[index, distance]` or `[-1, 0]` if empty.
 #[wasm_bindgen]
+#[must_use]
 pub fn voronoi_nearest_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
     let seeds: Vec<(f32, f32)> = seeds_flat
         .as_chunks::<2>()
@@ -1047,6 +1310,7 @@ pub fn voronoi_nearest_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
 /// F1 and F2 distances. `seeds_flat` is `[x0, y0, x1, y1, ...]`.
 /// Returns `[f1, f2]` or `[-1, -1]` if empty.
 #[wasm_bindgen]
+#[must_use]
 pub fn voronoi_f1_f2_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
     let seeds: Vec<(f32, f32)> = seeds_flat
         .as_chunks::<2>()
@@ -1063,6 +1327,7 @@ pub fn voronoi_f1_f2_2d(qx: f32, qy: f32, seeds_flat: &[f32]) -> Box<[f32]> {
 /// Lloyd relaxation step. Both `seeds_flat` and `samples_flat` are `[x0, y0, x1, y1, ...]`.
 /// Returns new seeds as flat `[x0, y0, x1, y1, ...]`.
 #[wasm_bindgen]
+#[must_use]
 pub fn lloyd_relax_step_2d(seeds_flat: &[f32], samples_flat: &[f32]) -> Box<[f32]> {
     let seeds: Vec<(f32, f32)> = seeds_flat
         .as_chunks::<2>()

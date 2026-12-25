@@ -8,6 +8,8 @@
 //! - [`svf_step`] — resonant state-variable filter (audio)
 //! - [`deadzone`] — axis deadzone and response curve (gamepad input)
 
+#![forbid(unsafe_code)]
+
 /// Smoothly damps a value toward a target using a critically damped spring.
 ///
 /// This is the standard "camera follow" function — smooth, no overshoot,
@@ -52,6 +54,7 @@
 /// // After 100 frames at 60fps, should be very close to 10.0
 /// assert!((pos - 10.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn smoothdamp(
     current: f32,
     target: f32,
@@ -113,6 +116,7 @@ pub fn smoothdamp(
 /// }
 /// assert!((pos - 10.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn spring(
     position: f32,
     velocity: f32,
@@ -167,6 +171,7 @@ pub fn spring(
 /// }
 /// assert!((filtered - 1.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
     if dt <= 0.0 {
         return previous;
@@ -208,6 +213,7 @@ pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
 /// }
 /// assert!(out.abs() < 0.01);
 /// ```
+#[must_use]
 pub fn high_pass(previous_lp: f32, input: f32, time_constant: f32, dt: f32) -> (f32, f32) {
     let new_lp = low_pass(previous_lp, input, time_constant, dt);
     (input - new_lp, new_lp)
@@ -233,8 +239,11 @@ impl SvfState {
 /// The three outputs of [`svf_step`], all from the same input sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SvfOutput {
+    /// What is below the cutoff.
     pub low: f32,
+    /// What is around the cutoff.
     pub band: f32,
+    /// What is above the cutoff.
     pub high: f32,
 }
 
@@ -267,6 +276,7 @@ pub struct SvfOutput {
 /// let (out, _) = svf_step(settled, 1.0, 200.0, 0.7, 48_000.0);
 /// assert!((out.low - 1.0).abs() < 1e-3 && out.high.abs() < 1e-3);
 /// ```
+#[must_use]
 pub fn svf_step(
     state: SvfState,
     input: f32,
@@ -329,6 +339,7 @@ pub fn svf_step(
 /// assert!((deadzone(1.0, 0.1, 1.0) - 1.0).abs() < 1e-5); // full deflection
 /// assert_eq!(deadzone(-0.05, 0.1, 1.0), 0.0); // negative inside deadzone
 /// ```
+#[must_use]
 pub fn deadzone(value: f32, deadzone: f32, curve: f32) -> f32 {
     let v = value.clamp(-1.0, 1.0);
     let dz = deadzone.clamp(0.0, 0.9999);
@@ -357,6 +368,7 @@ use glam::{Vec2, Vec3};
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
+#[must_use]
 pub fn smoothdamp_vec2(
     current: Vec2,
     target: Vec2,
@@ -382,6 +394,7 @@ pub fn smoothdamp_vec2(
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
+#[must_use]
 pub fn smoothdamp_vec3(
     current: Vec3,
     target: Vec3,
@@ -408,6 +421,7 @@ pub fn smoothdamp_vec3(
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
+#[must_use]
 pub fn spring_vec2(
     pos: Vec2,
     vel: Vec2,
@@ -434,6 +448,7 @@ pub fn spring_vec2(
 /// );
 /// assert!(pos.x > 0.0);
 /// ```
+#[must_use]
 pub fn spring_vec3(
     pos: Vec3,
     vel: Vec3,

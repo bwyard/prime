@@ -3,6 +3,7 @@ name        = "prime-spatial"
 description = "Spatial queries — ray tests, AABB, frustum culling"
 version.workspace    = true
 edition.workspace    = true
+rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"
@@ -11,4 +12,6 @@ keywords    = ["spatial", "collision", "raycast", "aabb", "frustum"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-glam = { workspace = true }
+
+[lints]
+workspace = true

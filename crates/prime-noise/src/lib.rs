@@ -10,6 +10,8 @@
 //!
 //! STORE (`&mut`) and JUMP (mutating loops) do not exist here.
 
+#![forbid(unsafe_code)]
+
 // ---------------------------------------------------------------------------
 // Internal hash utilities
 // ---------------------------------------------------------------------------
@@ -17,29 +19,50 @@
 /// Mulberry32-variant hash: maps a `u32` to a pseudo-random `u32`.
 ///
 /// Used internally to construct lattice hashes without external RNG crates.
-#[inline(always)]
+#[inline]
 fn hash_u32(x: u32) -> u32 {
-    let x = x.wrapping_add(0x6D2B79F5);
+    let x = x.wrapping_add(0x6D2B_79F5);
     let x = (x ^ (x >> 15)).wrapping_mul(x | 1);
-    let x = x ^ x.wrapping_add((x ^ (x >> 7)).wrapping_mul(x | 61));
+    let x = x ^ x.wrapping_add((x ^ (x >> 7)).wrapping_mul(x | 0x3D));
     x ^ (x >> 14)
 }
 
+/// The lattice cell a coordinate falls in.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "cells are whole numbers, and all coordinates beyond `i32` share the last one"
+)]
+#[inline]
+fn cell(x: f32) -> i32 {
+    x.floor() as i32
+}
+
+/// Which of `count` gradients belongs to a hash in [0, 1].
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a hash is never negative, and only its whole part counts"
+)]
+#[inline]
+fn pick(h: f32, count: usize) -> usize {
+    (h * count as f32) as usize % count
+}
+
 /// Hash a 2-D integer lattice coordinate to a `f32` in [0, 1].
-#[inline(always)]
+#[inline]
 fn hash_2d(xi: i32, yi: i32) -> f32 {
-    let h = hash_u32(hash_u32(xi as u32).wrapping_add(yi as u32));
+    let h = hash_u32(hash_u32(xi.cast_unsigned()).wrapping_add(yi.cast_unsigned()));
     (h as f32) / (u32::MAX as f32)
 }
 
 /// Hash a 2-D integer lattice coordinate with an additional seed word.
 ///
 /// Used by `worley_2d` so that different seeds yield independent feature-point fields.
-#[inline(always)]
+#[inline]
 fn hash_2d_seeded(xi: i32, yi: i32, seed: u32) -> f32 {
     let h = hash_u32(
-        hash_u32(xi as u32)
-            .wrapping_add(yi as u32)
+        hash_u32(xi.cast_unsigned())
+            .wrapping_add(yi.cast_unsigned())
             .wrapping_add(seed),
     );
     (h as f32) / (u32::MAX as f32)
@@ -52,13 +75,13 @@ fn hash_2d_seeded(xi: i32, yi: i32, seed: u32) -> f32 {
 /// Smoothstep fade curve: `t*t*(3 - 2*t)`.
 ///
 /// Maps `t` in [0, 1] to [0, 1] with zero derivative at both endpoints.
-#[inline(always)]
+#[inline]
 fn smoothstep(t: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
 /// Linear interpolation: `a + t * (b - a)`.
-#[inline(always)]
+#[inline]
 fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + t * (b - a)
 }
@@ -83,14 +106,14 @@ const GRADIENTS: [(f32, f32); 8] = [
 ];
 
 /// Map a lattice hash value in [0, 1] to one of the eight gradient vectors.
-#[inline(always)]
+#[expect(clippy::indexing_slicing, reason = "`pick` stays below the length")]
+#[inline]
 fn gradient(h: f32) -> (f32, f32) {
-    let idx = (h * 8.0) as usize % 8;
-    GRADIENTS[idx]
+    GRADIENTS[pick(h, GRADIENTS.len())]
 }
 
 /// Dot product of gradient `g` with offset `(dx, dy)`.
-#[inline(always)]
+#[inline]
 fn grad_dot(g: (f32, f32), dx: f32, dy: f32) -> f32 {
     g.0 * dx + g.1 * dy
 }
@@ -126,9 +149,7 @@ fn grad_dot(g: (f32, f32), dx: f32, dy: f32) -> f32 {
 ///
 /// # Edge cases
 /// * At exact integer lattice points `fx = 0`, so the result equals `hash_2d(xi, yi)`.
-/// * Large coordinates that overflow `i32` when cast from `f32` produce wrapping
-///   integer values — the function remains deterministic but the visual period
-///   compresses. Keep coordinates below ±2³¹ in practice.
+/// * All coordinates beyond ±2³¹ share the last lattice cell, so nothing changes there any more.
 ///
 /// # Example
 /// ```rust
@@ -136,9 +157,10 @@ fn grad_dot(g: (f32, f32), dx: f32, dy: f32) -> f32 {
 /// let v = value_noise_2d(1.5, 2.3);
 /// assert!(v >= 0.0 && v <= 1.0);
 /// ```
+#[must_use]
 pub fn value_noise_2d(x: f32, y: f32) -> f32 {
-    let xi = x.floor() as i32;
-    let yi = y.floor() as i32;
+    let xi = cell(x);
+    let yi = cell(y);
     let fx = x - x.floor();
     let fy = y - y.floor();
 
@@ -186,8 +208,7 @@ pub fn value_noise_2d(x: f32, y: f32) -> f32 {
 /// # Edge cases
 /// * At exact integer lattice points all offset components are 0, so all four dot
 ///   products are 0 and the function returns 0.0.
-/// * Coordinates beyond ±2³¹ produce wrapping behaviour — deterministic but visually
-///   discontinuous.
+/// * All coordinates beyond ±2³¹ share the last lattice cell, so nothing changes there any more.
 ///
 /// # Example
 /// ```rust
@@ -198,9 +219,10 @@ pub fn value_noise_2d(x: f32, y: f32) -> f32 {
 /// // Returns exactly 0 at integer lattice points
 /// assert_eq!(perlin_2d(2.0, 3.0), 0.0);
 /// ```
+#[must_use]
 pub fn perlin_2d(x: f32, y: f32) -> f32 {
-    let xi = x.floor() as i32;
-    let yi = y.floor() as i32;
+    let xi = cell(x);
+    let yi = cell(y);
     let fx = x - x.floor();
     let fy = y - y.floor();
 
@@ -263,6 +285,7 @@ pub fn perlin_2d(x: f32, y: f32) -> f32 {
 /// // Range is roughly [-2, 2] for standard params
 /// assert!(v.abs() < 3.0);
 /// ```
+#[must_use]
 pub fn fbm_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
     // Fold over octave indices: state = (accumulated_value, frequency, amplitude)
     let (value, _, _) = (0..octaves).fold((0.0_f32, 1.0_f32, 1.0_f32), |(acc, freq, amp), _| {
@@ -313,9 +336,10 @@ pub fn fbm_2d(x: f32, y: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
 /// let d = worley_2d(0.5, 0.5, 42);
 /// assert!(d >= 0.0 && d <= 1.0);
 /// ```
+#[must_use]
 pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
-    let xi = x.floor() as i32;
-    let yi = y.floor() as i32;
+    let xi = cell(x);
+    let yi = cell(y);
 
     // Fold over the 9 neighbouring cells to find the minimum distance.
     // Offsets: dx ∈ {-1, 0, 1}, dy ∈ {-1, 0, 1} → 9 combinations.
@@ -357,9 +381,12 @@ pub fn worley_2d(x: f32, y: f32, seed: u32) -> f32 {
 // ---------------------------------------------------------------------------
 
 /// Hash a 3-D integer lattice coordinate to a `f32` in [0, 1].
-#[inline(always)]
+#[inline]
 fn hash_3d(xi: i32, yi: i32, zi: i32) -> f32 {
-    let h = hash_u32(hash_u32(hash_u32(xi as u32).wrapping_add(yi as u32)).wrapping_add(zi as u32));
+    let h = hash_u32(
+        hash_u32(hash_u32(xi.cast_unsigned()).wrapping_add(yi.cast_unsigned()))
+            .wrapping_add(zi.cast_unsigned()),
+    );
     (h as f32) / (u32::MAX as f32)
 }
 
@@ -382,13 +409,14 @@ const GRADIENTS_3D: [(f32, f32, f32); 12] = [
 ];
 
 /// Map a lattice hash in [0, 1] to one of the twelve 3-D gradient vectors.
-#[inline(always)]
+#[expect(clippy::indexing_slicing, reason = "`pick` stays below the length")]
+#[inline]
 fn gradient_3d(h: f32) -> (f32, f32, f32) {
-    GRADIENTS_3D[(h * 12.0) as usize % 12]
+    GRADIENTS_3D[pick(h, GRADIENTS_3D.len())]
 }
 
 /// Dot product of a 3-D gradient with offset `(dx, dy, dz)`.
-#[inline(always)]
+#[inline]
 fn grad_dot_3d(g: (f32, f32, f32), dx: f32, dy: f32, dz: f32) -> f32 {
     g.0 * dx + g.1 * dy + g.2 * dz
 }
@@ -424,10 +452,11 @@ fn grad_dot_3d(g: (f32, f32, f32), dx: f32, dy: f32, dz: f32) -> f32 {
 /// let v = value_noise_3d(1.5, 2.3, 0.7);
 /// assert!(v >= 0.0 && v <= 1.0);
 /// ```
+#[must_use]
 pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 {
-    let xi = x.floor() as i32;
-    let yi = y.floor() as i32;
-    let zi = z.floor() as i32;
+    let xi = cell(x);
+    let yi = cell(y);
+    let zi = cell(z);
     let fx = x - x.floor();
     let fy = y - y.floor();
     let fz = z - z.floor();
@@ -485,10 +514,11 @@ pub fn value_noise_3d(x: f32, y: f32, z: f32) -> f32 {
 /// assert!(v >= -1.5 && v <= 1.5);
 /// assert_eq!(perlin_3d(1.0, 2.0, 3.0), 0.0);
 /// ```
+#[must_use]
 pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
-    let xi = x.floor() as i32;
-    let yi = y.floor() as i32;
-    let zi = z.floor() as i32;
+    let xi = cell(x);
+    let yi = cell(y);
+    let zi = cell(z);
     let fx = x - x.floor();
     let fy = y - y.floor();
     let fz = z - z.floor();
@@ -547,6 +577,7 @@ pub fn perlin_3d(x: f32, y: f32, z: f32) -> f32 {
 /// let v = fbm_3d(0.3, 0.7, 0.2, 6, 2.0, 0.5);
 /// assert!(v.abs() < 3.0);
 /// ```
+#[must_use]
 pub fn fbm_3d(x: f32, y: f32, z: f32, octaves: u32, lacunarity: f32, gain: f32) -> f32 {
     let (value, _, _) = (0..octaves).fold((0.0_f32, 1.0_f32, 1.0_f32), |(acc, freq, amp), _| {
         (
@@ -600,10 +631,11 @@ const SIMPLEX_G3: f32 = 1.0 / 6.0;
 /// let v = simplex_2d(0.5, 0.5);
 /// assert!(v >= -1.1 && v <= 1.1);
 /// ```
+#[must_use]
 pub fn simplex_2d(x: f32, y: f32) -> f32 {
     let s = (x + y) * SIMPLEX_F2;
-    let i = (x + s).floor() as i32;
-    let j = (y + s).floor() as i32;
+    let i = cell(x + s);
+    let j = cell(y + s);
 
     let t = (i + j) as f32 * SIMPLEX_G2;
     let x0 = x - (i as f32 - t);
@@ -660,11 +692,12 @@ pub fn simplex_2d(x: f32, y: f32) -> f32 {
 /// let v = simplex_3d(0.5, 0.5, 0.5);
 /// assert!(v >= -1.1 && v <= 1.1);
 /// ```
+#[must_use]
 pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
     let s = (x + y + z) * SIMPLEX_F3;
-    let i = (x + s).floor() as i32;
-    let j = (y + s).floor() as i32;
-    let k = (z + s).floor() as i32;
+    let i = cell(x + s);
+    let j = cell(y + s);
+    let k = cell(z + s);
 
     let t = (i + j + k) as f32 * SIMPLEX_G3;
     let x0 = x - (i as f32 - t);
@@ -749,6 +782,7 @@ pub fn simplex_3d(x: f32, y: f32, z: f32) -> f32 {
 /// let v = domain_warp_2d(0.3, 0.7, 6, 2.0, 0.5, 1.0);
 /// assert!(v.abs() < 4.0);
 /// ```
+#[must_use]
 pub fn domain_warp_2d(
     x: f32,
     y: f32,
@@ -798,6 +832,7 @@ pub fn domain_warp_2d(
 /// let v = domain_warp_3d(0.3, 0.7, 0.2, 4, 2.0, 0.5, 1.0);
 /// assert!(v.abs() < 4.0);
 /// ```
+#[must_use]
 pub fn domain_warp_3d(
     x: f32,
     y: f32,
@@ -849,6 +884,7 @@ pub fn domain_warp_3d(
 /// let (cx, cy) = curl_2d(1.0, 2.0, 0.01);
 /// assert!(cx.is_finite() && cy.is_finite());
 /// ```
+#[must_use]
 pub fn curl_2d(x: f32, y: f32, eps: f32) -> (f32, f32) {
     let dn_dy = (perlin_2d(x, y + eps) - perlin_2d(x, y - eps)) / (2.0 * eps);
     let dn_dx = (perlin_2d(x + eps, y) - perlin_2d(x - eps, y)) / (2.0 * eps);
@@ -884,6 +920,7 @@ pub fn curl_2d(x: f32, y: f32, eps: f32) -> (f32, f32) {
 /// let (cx, cy, cz) = curl_3d(1.0, 2.0, 3.0, 0.01);
 /// assert!(cx.is_finite() && cy.is_finite() && cz.is_finite());
 /// ```
+#[must_use]
 pub fn curl_3d(x: f32, y: f32, z: f32, eps: f32) -> (f32, f32, f32) {
     // Three decorrelated noise fields via spatial offsets.
     // N1(p) = perlin_3d(p)
@@ -943,7 +980,7 @@ mod tests {
         for (x, y) in points {
             let v = value_noise_2d(x, y);
             assert!(
-                v >= 0.0 && v <= 1.0,
+                (0.0..=1.0).contains(&v),
                 "value_noise_2d({x}, {y}) = {v} out of [0,1]"
             );
         }
@@ -951,8 +988,8 @@ mod tests {
 
     #[test]
     fn value_noise_deterministic() {
-        let a = value_noise_2d(3.14, 2.71);
-        let b = value_noise_2d(3.14, 2.71);
+        let a = value_noise_2d(3.15, 2.71);
+        let b = value_noise_2d(3.15, 2.71);
         assert_eq!(a, b, "value_noise_2d must be deterministic");
     }
 
@@ -991,7 +1028,7 @@ mod tests {
         for (x, y) in points {
             let v = perlin_2d(x, y);
             assert!(
-                v >= -1.5 && v <= 1.5,
+                (-1.5..=1.5).contains(&v),
                 "perlin_2d({x}, {y}) = {v} wildly out of range"
             );
         }
@@ -1080,14 +1117,14 @@ mod tests {
         let points = [
             (0.0, 0.0),
             (0.5, 0.5),
-            (3.14, 2.71),
+            (3.15, 2.71),
             (-1.5, 4.2),
             (100.0, 200.0),
         ];
         for (x, y) in points {
             let d = worley_2d(x, y, 42);
             assert!(
-                d >= 0.0 && d <= 1.0,
+                (0.0..=1.0).contains(&d),
                 "worley_2d({x},{y},42) = {d} out of [0,1]"
             );
         }
@@ -1131,7 +1168,7 @@ mod tests {
     fn value_noise_3d_range() {
         for (x, y, z) in [(0.5, 0.5, 0.5), (1.234, 5.678, 2.345), (-3.1, 2.9, 1.1)] {
             let v = value_noise_3d(x, y, z);
-            assert!(v >= 0.0 && v <= 1.0, "value_noise_3d({x},{y},{z})={v}");
+            assert!((0.0..=1.0).contains(&v), "value_noise_3d({x},{y},{z})={v}");
         }
     }
 
@@ -1160,7 +1197,7 @@ mod tests {
     fn perlin_3d_range_approx() {
         for (x, y, z) in [(0.5, 0.5, 0.5), (1.234, 5.678, 2.3), (-3.1, 2.9, 0.7)] {
             let v = perlin_3d(x, y, z);
-            assert!(v >= -1.5 && v <= 1.5, "perlin_3d({x},{y},{z})={v}");
+            assert!((-1.5..=1.5).contains(&v), "perlin_3d({x},{y},{z})={v}");
         }
     }
 
@@ -1217,7 +1254,7 @@ mod tests {
     fn simplex_2d_range() {
         for (x, y) in [(0.5, 0.5), (1.2, 3.4), (-2.1, 0.7), (100.0, 200.0)] {
             let v = simplex_2d(x, y);
-            assert!(v >= -1.1 && v <= 1.1, "simplex_2d({x},{y})={v}");
+            assert!((-1.1..=1.1).contains(&v), "simplex_2d({x},{y})={v}");
         }
     }
 
@@ -1239,7 +1276,7 @@ mod tests {
     fn simplex_3d_range() {
         for (x, y, z) in [(0.5, 0.5, 0.5), (1.2, 3.4, 2.1), (-2.1, 0.7, 1.3)] {
             let v = simplex_3d(x, y, z);
-            assert!(v >= -1.1 && v <= 1.1, "simplex_3d({x},{y},{z})={v}");
+            assert!((-1.1..=1.1).contains(&v), "simplex_3d({x},{y},{z})={v}");
         }
     }
 

@@ -1,5 +1,27 @@
 # prime — Changelog
 
+## 1.2.0
+
+### Features
+
+- **prime-osc:** band-limited saw, pulse and triangle (`saw_step`, `pulse_step`, `triangle_step`), curved envelopes (`exp_curve`, `adsr_curve_step`) and pitch glides (`glide`)
+- **prime-signal:** resonant state-variable filter (`svf_step`)
+- **prime-render:** `samples`, a render without an end that does not allocate, for audio that arrives in blocks
+
+### Bug Fixes
+
+- **prime-random:** a draw is always below 1, and a range never returns its upper end
+- **prime-osc:** an envelope that is triggered again during its release starts its attack from the beginning
+
+### Performance
+
+- **prime-osc:** oscillators wrap their phase without a library call
+
+### Other
+
+- All crates are on the 2024 edition and share one set of strict lints
+- Pure functions are marked `#[must_use]`, so the compiler warns about a result that is thrown away
+
 ## 2026-03-29 (all commits)
 
 ### Features

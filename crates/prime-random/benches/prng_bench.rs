@@ -1,5 +1,10 @@
+//! Speed of the draws, sequences and point sets.
+
 use criterion::{Criterion, criterion_group, criterion_main};
-use prime_random::*;
+use prime_random::{
+    halton_2d, monte_carlo_1d, monte_carlo_1d_stratified, poisson_disk_2d, prng_gaussian,
+    prng_next, van_der_corput, weighted_choice,
+};
 use std::hint::black_box;
 
 fn bench_prng_next(c: &mut Criterion) {
@@ -10,7 +15,7 @@ fn bench_prng_next(c: &mut Criterion) {
                 let (_, next) = prng_next(black_box(s));
                 next
             })
-        })
+        });
     });
 }
 
@@ -21,7 +26,7 @@ fn bench_prng_gaussian(c: &mut Criterion) {
                 let (_, next) = prng_gaussian(black_box(s));
                 next
             })
-        })
+        });
     });
 }
 
@@ -29,7 +34,7 @@ fn bench_poisson_disk_2d(c: &mut Criterion) {
     let mut group = c.benchmark_group("poisson_disk_2d");
     for size in [50.0f32, 100.0, 200.0] {
         group.bench_function(format!("{size}x{size}"), |b| {
-            b.iter(|| poisson_disk_2d(black_box(42), size, size, 5.0, 30))
+            b.iter(|| poisson_disk_2d(black_box(42), size, size, 5.0, 30));
         });
     }
     group.finish();
@@ -39,7 +44,7 @@ fn bench_monte_carlo_convergence(c: &mut Criterion) {
     let mut group = c.benchmark_group("monte_carlo_1d");
     for n in [100, 1_000, 10_000] {
         group.bench_function(format!("n={n}"), |b| {
-            b.iter(|| monte_carlo_1d(black_box(42), |x| x.sin(), 0.0, std::f32::consts::PI, n))
+            b.iter(|| monte_carlo_1d(black_box(42), f32::sin, 0.0, std::f32::consts::PI, n));
         });
     }
     group.finish();
@@ -50,8 +55,8 @@ fn bench_monte_carlo_stratified(c: &mut Criterion) {
     for n in [100, 1_000, 10_000] {
         group.bench_function(format!("n={n}"), |b| {
             b.iter(|| {
-                monte_carlo_1d_stratified(black_box(42), |x| x.sin(), 0.0, std::f32::consts::PI, n)
-            })
+                monte_carlo_1d_stratified(black_box(42), f32::sin, 0.0, std::f32::consts::PI, n)
+            });
         });
     }
     group.finish();
@@ -59,7 +64,7 @@ fn bench_monte_carlo_stratified(c: &mut Criterion) {
 
 fn bench_van_der_corput(c: &mut Criterion) {
     c.bench_function("van_der_corput_1000", |b| {
-        b.iter(|| (0..1000u32).fold(0.0f32, |acc, i| acc + van_der_corput(black_box(i), 2)))
+        b.iter(|| (0..1000u32).fold(0.0f32, |acc, i| acc + van_der_corput(black_box(i), 2)));
     });
 }
 
@@ -68,7 +73,7 @@ fn bench_weighted_choice(c: &mut Criterion) {
     for n in [10, 100, 1000] {
         let weights: Vec<f32> = (0..n).map(|i| (i + 1) as f32).collect();
         group.bench_function(format!("n={n}"), |b| {
-            b.iter(|| weighted_choice(black_box(42), &weights))
+            b.iter(|| weighted_choice(black_box(42), &weights));
         });
     }
     group.finish();
@@ -76,7 +81,7 @@ fn bench_weighted_choice(c: &mut Criterion) {
 
 fn bench_halton_2d(c: &mut Criterion) {
     c.bench_function("halton_2d_1000", |b| {
-        b.iter(|| (0..1000u32).map(|i| halton_2d(black_box(i))).last())
+        b.iter(|| (0..1000u32).map(|i| halton_2d(black_box(i))).next_back());
     });
 }
 

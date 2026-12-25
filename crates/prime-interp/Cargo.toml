@@ -3,6 +3,7 @@ name        = "prime-interp"
 description = "Interpolation — easing, lerp, smoothstep, smootherstep"
 version.workspace    = true
 edition.workspace    = true
+rust-version.workspace = true
 license.workspace    = true
 repository.workspace = true
 readme     = "README.md"
@@ -11,4 +12,6 @@ keywords    = ["easing", "interpolation", "animation", "smoothstep", "lerp"]
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-glam = { workspace = true }
+
+[lints]
+workspace = true

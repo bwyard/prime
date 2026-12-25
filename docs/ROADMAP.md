@@ -274,7 +274,7 @@ WASM bindings complete (60+ functions). `successors` utility encapsulates the on
 ### Phase 11 — Publish
 **Branch:** `feature/phase-11-publish`
 **Target:** 2026-06-30
-- `cargo publish` all PRIME crates in dependency order
+- ✅ `cargo publish` all PRIME crates in dependency order (1.1.1, 2026-04-05)
 - `pnpm publish` all TS packages
 - `cargo publish` STAGE crates
 - crates.io + npm README, examples, docs
@@ -294,7 +294,8 @@ WASM bindings complete (60+ functions). `successors` utility encapsulates the on
 | — | Phase 7 — STAGE foundation (stage-loop) | Pending (separate repo) |
 | — | Phase 8 — STAGE game systems | Pending (separate repo) |
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
-| — | Phase 11 — Publish to crates.io + npm | **Next** |
+| 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
+| — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
 
 ## Deferred items
 

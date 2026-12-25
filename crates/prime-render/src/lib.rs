@@ -22,6 +22,8 @@
 //! The `step` function is always LOAD + COMPUTE only. It never calls `render`
 //! recursively, never mutates, never reads the clock. Same inputs → same output.
 
+#![forbid(unsafe_code)]
+
 /// Render a mono audio buffer by folding a pure step function over time.
 ///
 /// This is the core ADVANCE operation for Score's temporal assembly thesis.
@@ -67,7 +69,7 @@ pub fn render<S>(
     num_samples: usize,
     step: impl Fn(S, f64) -> (f32, S),
 ) -> Vec<f32> {
-    let dt = 1.0 / sample_rate as f64;
+    let dt = 1.0 / f64::from(sample_rate);
     let (_, samples) = (0..num_samples).fold(
         (initial_state, Vec::with_capacity(num_samples)),
         |(state, mut buf), n| {
@@ -89,11 +91,22 @@ pub struct Samples<S, F> {
     step: F,
 }
 
+impl<S: std::fmt::Debug, F> std::fmt::Debug for Samples<S, F> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Samples")
+            .field("state", &self.state)
+            .field("next_sample", &self.next_sample)
+            .field("dt", &self.dt)
+            .finish_non_exhaustive()
+    }
+}
+
 impl<S, F> Samples<S, F> {
     /// The state after the last sample taken. Pass it to [`samples`] to carry on from there.
     ///
     /// # Panics
     /// If an earlier call to `step` panicked, which loses the state.
+    #[expect(clippy::expect_used, reason = "there is no state left to give back")]
     pub fn into_state(self) -> S {
         self.state.expect("step panicked and lost the state")
     }
@@ -177,7 +190,7 @@ pub fn render_stereo<S>(
     num_samples: usize,
     step: impl Fn(S, f64) -> ((f32, f32), S),
 ) -> Vec<(f32, f32)> {
-    let dt = 1.0 / sample_rate as f64;
+    let dt = 1.0 / f64::from(sample_rate);
     let (_, frames) = (0..num_samples).fold(
         (initial_state, Vec::with_capacity(num_samples)),
         |(state, mut buf), n| {
@@ -224,7 +237,7 @@ pub fn render_fold<S, A>(
     step: impl Fn(S, f64) -> (f32, S),
     combine: impl Fn(A, f32) -> A,
 ) -> A {
-    let dt = 1.0 / sample_rate as f64;
+    let dt = 1.0 / f64::from(sample_rate);
     let (_, acc) = (0..num_samples).fold((initial_state, initial_acc), |(state, acc), n| {
         let t = n as f64 * dt;
         let (sample, next_state) = step(state, t);
@@ -236,6 +249,7 @@ pub fn render_fold<S, A>(
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
+#[expect(clippy::cast_possible_truncation, reason = "samples are `f32`")]
 mod tests {
     use super::*;
     use std::f64::consts::TAU;
@@ -308,8 +322,8 @@ mod tests {
             let next = (phase + TAU * 440.0 / 44100.0) % TAU;
             (s, next)
         });
-        let peak = out.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-        assert!(peak > 0.99, "peak={}", peak);
+        let peak = out.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!(peak > 0.99, "peak={peak}");
     }
 
     #[test]
@@ -371,7 +385,7 @@ mod tests {
             |s, _t| (0.1_f32, s),
             |acc, x| acc + x,
         );
-        assert!((total - 10.0).abs() < 1e-3, "total={}", total);
+        assert!((total - 10.0).abs() < 1e-3, "total={total}");
     }
 
     #[test]
@@ -382,7 +396,7 @@ mod tests {
             (s, next)
         };
         let peak = render_fold(0.0_f64, f32::NEG_INFINITY, 44100, 200, step, f32::max);
-        assert!(peak > 0.99, "peak={}", peak);
+        assert!(peak > 0.99, "peak={peak}");
     }
 
     #[test]

@@ -1,3 +1,5 @@
+//! Draws stay in their range, whatever the seed.
+
 use prime_random::{
     prng_bool, prng_choose, prng_exponential, prng_next, prng_range_f32, prng_range_f64,
     prng_range_usize, prng_shuffled,

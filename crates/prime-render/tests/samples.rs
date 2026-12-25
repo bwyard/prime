@@ -1,3 +1,6 @@
+//! Rendering in blocks gives the samples of one render, without allocating.
+#![expect(clippy::cast_possible_truncation, reason = "samples are `f32`")]
+
 use prime_render::{render, samples};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -64,11 +67,15 @@ thread_local! {
 // SAFETY: forwards every call to the system allocator unchanged.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOCATIONS.with(|count| count.set(count.get() + 1));
-        System.alloc(layout)
+        unsafe {
+            ALLOCATIONS.with(|count| count.set(count.get() + 1));
+            System.alloc(layout)
+        }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        System.dealloc(ptr, layout);
+        unsafe {
+            System.dealloc(ptr, layout);
+        }
     }
 }
 
@@ -86,7 +93,7 @@ fn filling_a_buffer_does_not_allocate() {
         .for_each(|(slot, sample)| *slot = sample);
     let state = source.into_state();
     assert_eq!(ALLOCATIONS.with(Cell::get), before);
-    assert!(state != 0.5 && buffer.iter().any(|&x| x != 0.0));
+    assert!(state > 0.5 && buffer.iter().any(|&x| x != 0.0));
 }
 
 #[test]

@@ -17,6 +17,8 @@
 //!
 //! - `delaunay_2d` — Delaunay triangulation via Bowyer-Watson
 
+#![forbid(unsafe_code)]
+
 // ── Voronoi nearest ───────────────────────────────────────────────────────────
 
 /// Find the nearest seed and its distance from `query`.
@@ -51,6 +53,7 @@
 /// assert_eq!(idx, 0);
 /// assert!(dist < 0.2);
 /// ```
+#[must_use]
 pub fn voronoi_nearest_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(usize, f32)> {
     seeds
         .iter()
@@ -98,6 +101,7 @@ pub fn voronoi_nearest_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(us
 /// let (f1, f2) = voronoi_f1_f2_2d((0.3, 0.0), &seeds).unwrap();
 /// assert!(f1 < f2);
 /// ```
+#[must_use]
 pub fn voronoi_f1_f2_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(f32, f32)> {
     if seeds.is_empty() {
         return None;
@@ -169,6 +173,7 @@ pub fn voronoi_f1_f2_2d(query: (f32, f32), seeds: &[(f32, f32)]) -> Option<(f32,
 /// assert_eq!(relaxed.len(), 2);
 /// assert!((relaxed[0].0 - 0.1).abs() < 0.5);
 /// ```
+#[must_use]
 pub fn lloyd_relax_step_2d(seeds: &[(f32, f32)], samples: &[(f32, f32)]) -> Vec<(f32, f32)> {
     if seeds.is_empty() {
         return vec![];
@@ -190,19 +195,21 @@ pub fn lloyd_relax_step_2d(seeds: &[(f32, f32)], samples: &[(f32, f32)]) -> Vec<
             })
             .0;
 
-        acc[nearest].0 += sx;
-        acc[nearest].1 += sy;
-        acc[nearest].2 += 1;
+        if let Some((sum_x, sum_y, count)) = acc.get_mut(nearest) {
+            *sum_x += sx;
+            *sum_y += sy;
+            *count += 1;
+        }
         acc
     });
 
     // Compute centroids; fall back to original seed if no samples assigned.
     accum
         .iter()
-        .enumerate()
-        .map(|(i, &(sx, sy, count))| {
+        .zip(seeds)
+        .map(|(&(sx, sy, count), &seed)| {
             if count == 0 {
-                seeds[i]
+                seed
             } else {
                 (sx / count as f32, sy / count as f32)
             }
@@ -280,6 +287,11 @@ pub(crate) fn in_circumcircle(
 /// assert_ne!(a, b);
 /// assert_ne!(b, c);
 /// ```
+#[expect(
+    clippy::indexing_slicing,
+    reason = "every index was made from the list it looks in"
+)]
+#[must_use]
 pub fn delaunay_2d(points: &[(f32, f32)]) -> Vec<(usize, usize, usize)> {
     if points.len() < 3 {
         return vec![];
