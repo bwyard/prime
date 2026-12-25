@@ -17,3 +17,7 @@ pub use ops::boolean::*;
 pub use ops::smooth::*;
 pub use primitives::d2::*;
 pub use primitives::d3::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

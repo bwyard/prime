@@ -233,7 +233,10 @@ pub fn lloyd_relax_step_2d(seeds: &[(f32, f32)], samples: &[(f32, f32)]) -> Vec<
 /// ```
 /// where `(dx,dy) = a - p`, `(ex,ey) = b - p`, `(fx,fy) = c - p`.
 /// For CW triangles the sign is flipped.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a point and the three corners of a triangle"
+)]
 pub(crate) fn in_circumcircle(
     px: f32,
     py: f32,
@@ -467,7 +470,7 @@ mod tests {
 
     #[test]
     fn lloyd_relax_empty_seeds() {
-        assert!(lloyd_relax_step_2d(&[], &[(0.5, 0.5)]).is_empty());
+        assert_eq!(lloyd_relax_step_2d(&[], &[(0.5, 0.5)]).len(), 0);
     }
 
     #[test]
@@ -528,14 +531,14 @@ mod tests {
     fn delaunay_empty() {
         let pts: Vec<(f32, f32)> = vec![];
         let tris = delaunay_2d(&pts);
-        assert!(tris.is_empty());
+        assert_eq!(tris.len(), 0);
     }
 
     #[test]
     fn delaunay_two_points() {
         let pts = vec![(0.0_f32, 0.0), (1.0, 0.0)];
         let tris = delaunay_2d(&pts);
-        assert!(tris.is_empty());
+        assert_eq!(tris.len(), 0);
     }
 
     #[test]
@@ -549,7 +552,7 @@ mod tests {
             (3.0, 1.0),
         ];
         let tris = delaunay_2d(&pts);
-        assert!(!tris.is_empty());
+        assert_ne!(tris.len(), 0);
         for &(i, j, k) in &tris {
             let (ax, ay) = pts[i];
             let (bx, by) = pts[j];
@@ -574,3 +577,7 @@ mod tests {
         assert_eq!(a, b);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

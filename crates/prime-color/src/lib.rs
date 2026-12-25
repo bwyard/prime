@@ -15,9 +15,10 @@
 //!   - `h` ∈ `[0, 360)`, `s` ∈ `[0, 1]`, `l` ∈ `[0, 1]`
 
 #![forbid(unsafe_code)]
-// Oklab matrix constants are from Björn Ottosson's original paper and are intentionally
-// specified at full f64 precision for documentation accuracy, even though f32 truncates them.
-#![allow(clippy::excessive_precision)]
+#![expect(
+    clippy::excessive_precision,
+    reason = "the Oklab matrices are written as Björn Ottosson published them"
+)]
 
 // ---------------------------------------------------------------------------
 // sRGB ↔ Linear RGB
@@ -40,7 +41,7 @@ fn srgb_channel_to_linear(c: f32) -> f32 {
 /// Converts a single linear light component to sRGB (gamma encode).
 ///
 /// # Math
-///   if c <= 0.003_130_8: 12.92 * c
+///   if c <= 0.0031308: 12.92 * c
 ///   else:              1.055 * c^(1/2.4) - 0.055
 #[inline]
 fn linear_channel_to_srgb(c: f32) -> f32 {
@@ -90,7 +91,7 @@ pub fn srgb_to_linear(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 ///
 /// # Math
 ///   Per-channel:
-///   if c <= 0.003_130_8: 12.92 * c
+///   if c <= 0.0031308: 12.92 * c
 ///   else:              1.055 * c^(1/2.4) - 0.055
 ///
 /// # Arguments
@@ -1200,3 +1201,7 @@ mod tests {
         assert!(r2 > 0.5, "second analogous should be reddish: r={r2}");
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

@@ -139,6 +139,7 @@ pub fn lfo_square(phase: f32, width: f32) -> f32 {
 /// ```rust
 /// let (y, next) = prime_osc::osc_step(0.0, 440.0, 44100.0, prime_osc::lfo_sine);
 /// ```
+#[must_use]
 pub fn osc_step(phase: f32, freq: f32, sample_rate: f32, shape: fn(f32) -> f32) -> (f32, f32) {
     let sr = sample_rate.max(1.0);
     let new_phase = turn(phase + freq / sr);
@@ -795,3 +796,7 @@ mod turn_tests {
         }
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

@@ -1,8 +1,8 @@
-#![allow(clippy::too_many_arguments)]
 //! `prime-wasm` — WebAssembly bindings for the prime math library.
 //!
-//! Wraps all concrete (non-generic) functions from the prime crates with
-//! `#[wasm_bindgen]` so they can be called from JavaScript/TypeScript.
+//! Wraps many of the functions of the prime crates with `#[wasm_bindgen]` so they
+//! can be called from JavaScript/TypeScript. Functions that take other functions,
+//! such as `rk4_step` and `render`, are not among them, and neither are some others.
 //!
 //! # Type mapping conventions
 //!
@@ -18,6 +18,12 @@
 //! Tuple-valued functions return `Box<[f32]>` (maps to `Float32Array`).
 //! Voronoi functions that take `&[(f32,f32)]` accept flat `&[f32]`.
 
+#![forbid(unsafe_code)]
+#![expect(
+    clippy::too_many_arguments,
+    reason = "points and colors arrive as separate numbers"
+)]
+
 use wasm_bindgen::prelude::*;
 
 /// A whole number from JavaScript, where every number is a float.
@@ -28,6 +34,16 @@ use wasm_bindgen::prelude::*;
 )]
 fn whole(number: f64) -> u32 {
     number as u32
+}
+
+/// Like [`whole`], for lengths and counts.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "saturates, and callers pass whole numbers that fit"
+)]
+fn count(number: f64) -> usize {
+    number as usize
 }
 
 // ---------------------------------------------------------------------------
@@ -823,7 +839,7 @@ pub fn deadzone(value: f32, deadzone_size: f32, curve: f32) -> f32 {
 // prime-random
 // ---------------------------------------------------------------------------
 
-/// Advance PCG seed and return `[sample_0_to_1, next_seed]` as f64 (JS number).
+/// Advance a Mulberry32 seed and return `[sample_0_to_1, next_seed]` as f64 (JS number).
 /// Seed must stay below 2^32.
 #[wasm_bindgen]
 #[must_use]
@@ -832,7 +848,7 @@ pub fn prng_next(seed: f64) -> Box<[f64]> {
     vec![f64::from(v), f64::from(next)].into_boxed_slice()
 }
 
-/// Sample uniform f32 in `[min, max]`. Returns `[value, next_seed]`.
+/// Sample uniform f32 in `[min, max)`. Returns `[value, next_seed]`.
 #[wasm_bindgen]
 #[must_use]
 pub fn prng_range_f32(seed: f64, min: f32, max: f32) -> Box<[f64]> {
@@ -844,7 +860,7 @@ pub fn prng_range_f32(seed: f64, min: f32, max: f32) -> Box<[f64]> {
 #[wasm_bindgen]
 #[must_use]
 pub fn prng_range_usize(seed: f64, n: f64) -> Box<[f64]> {
-    let (v, next) = prime_random::prng_range_usize(whole(seed), whole(n) as usize);
+    let (v, next) = prime_random::prng_range_usize(whole(seed), count(n));
     vec![v as f64, f64::from(next)].into_boxed_slice()
 }
 
@@ -937,13 +953,8 @@ pub fn poisson_disk_2d(
     min_dist: f32,
     max_attempts: f64,
 ) -> Box<[f32]> {
-    let (pts, _) = prime_random::poisson_disk_2d(
-        whole(seed),
-        width,
-        height,
-        min_dist,
-        whole(max_attempts) as usize,
-    );
+    let (pts, _) =
+        prime_random::poisson_disk_2d(whole(seed), width, height, min_dist, count(max_attempts));
     pts.into_iter()
         .flat_map(|(x, y)| [x, y])
         .collect::<Vec<f32>>()
@@ -1348,3 +1359,7 @@ pub fn lloyd_relax_step_2d(seeds_flat: &[f32], samples_flat: &[f32]) -> Box<[f32
         .collect::<Vec<f32>>()
         .into_boxed_slice()
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

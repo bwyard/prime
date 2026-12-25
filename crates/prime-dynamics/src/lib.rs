@@ -44,6 +44,7 @@
 /// let s1 = rk4_step(1.0_f32, 0.0, 0.01, |_t, s| -s);
 /// assert!((s1 - (-0.01_f32).exp()).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn rk4_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32 {
     let k1 = f(t, state);
     let k2 = f(t + dt * 0.5, state + dt * 0.5 * k1);
@@ -73,6 +74,7 @@ pub fn rk4_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32
 /// let (x1, y1, _) = rk4_step3((1.0, 0.0, 0.0), 0.0, 0.01, |_t, (x, y, _z)| (-y, x, 0.0));
 /// assert!((x1*x1 + y1*y1 - 1.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn rk4_step3(
     state: (f32, f32, f32),
     t: f32,
@@ -120,6 +122,7 @@ pub fn rk4_step3(
 /// let s1 = euler_step(1.0_f32, 0.0, 0.1, |_t, _s| -1.0);
 /// assert!((s1 - 0.9).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn euler_step(state: f32, t: f32, dt: f32, f: impl Fn(f32, f32) -> f32) -> f32 {
     state + dt * f(t, state)
 }
@@ -482,6 +485,7 @@ pub fn lsystem_generate(axiom: &str, rules: &[LRule], generations: usize) -> Str
 /// let d = derivative(|x| x * x, 3.0, 1e-3);
 /// assert!((d - 6.0).abs() < 1e-3); // d/dx(x²) = 2x = 6 at x=3
 /// ```
+#[must_use]
 pub fn derivative(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
     (f(x + h) - f(x - h)) / (2.0 * h)
 }
@@ -494,6 +498,7 @@ pub fn derivative(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
 /// let d2 = derivative2(|x| x * x * x, 2.0, 1e-2);
 /// assert!((d2 - 12.0).abs() < 0.1); // d²/dx²(x³) = 6x = 12 at x=2
 /// ```
+#[must_use]
 pub fn derivative2(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
     (f(x + h) - 2.0 * f(x) + f(x - h)) / (h * h)
 }
@@ -505,6 +510,7 @@ pub fn derivative2(f: fn(f32) -> f32, x: f32, h: f32) -> f32 {
 /// assert!((gx - 6.0).abs() < 1e-3); // df/dx = 2x = 6
 /// assert!((gy - 8.0).abs() < 1e-3); // df/dy = 2y = 8
 /// ```
+#[must_use]
 pub fn gradient_2d(f: fn(f32, f32) -> f32, x: f32, y: f32, h: f32) -> (f32, f32) {
     let dx = (f(x + h, y) - f(x - h, y)) / (2.0 * h);
     let dy = (f(x, y + h) - f(x, y - h)) / (2.0 * h);
@@ -521,6 +527,7 @@ pub fn gradient_2d(f: fn(f32, f32) -> f32, x: f32, y: f32, h: f32) -> (f32, f32)
 /// let area = integrate_trapezoidal(|x| x * x, 0.0, 1.0, 1000);
 /// assert!((area - 1.0/3.0).abs() < 1e-4);
 /// ```
+#[must_use]
 pub fn integrate_trapezoidal(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32 {
     let h = (b - a) / n as f32;
     let interior: f32 = (1..n).map(|i| f(a + i as f32 * h)).sum();
@@ -537,6 +544,7 @@ pub fn integrate_trapezoidal(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32
 /// let area = integrate_simpson(|x| x * x, 0.0, 1.0, 100);
 /// assert!((area - 1.0/3.0).abs() < 1e-6);
 /// ```
+#[must_use]
 pub fn integrate_simpson(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> f32 {
     let n = if n % 2 == 1 { n + 1 } else { n }; // ensure even
     let h = (b - a) / n as f32;
@@ -602,6 +610,7 @@ pub fn van_der_pol_step(x: f32, v: f32, mu: f32, dt: f32) -> (f32, f32) {
 /// let area = integrate_adaptive(|x| x.sin(), 0.0, std::f32::consts::PI, 1e-6, 20);
 /// assert!((area - 2.0).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn integrate_adaptive(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_depth: u32) -> f32 {
     fn simpson(f: fn(f32) -> f32, a: f32, b: f32) -> f32 {
         let m = (a + b) / 2.0;
@@ -652,6 +661,7 @@ pub fn integrate_adaptive(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_depth
 /// assert!((t - 1.0).abs() < 1e-6);
 /// assert!(steps > 0);
 /// ```
+#[must_use]
 pub fn rk45_adaptive(
     state: f32,
     t0: f32,
@@ -768,6 +778,7 @@ pub fn rk45_adaptive(
 /// let (root, _iters) = newton_raphson(|x| x * x - 2.0, 1.0, 1e-6, 50);
 /// assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f32, u32) {
     let h = 1e-5_f32;
     // ADVANCE-EXCEPTION: convergence loop with bounded iteration
@@ -796,6 +807,7 @@ pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f
 /// let (root, _iters) = bisection(|x| x * x - 2.0, 1.0, 2.0, 1e-6, 100);
 /// assert!((root - std::f32::consts::SQRT_2).abs() < 1e-5);
 /// ```
+#[must_use]
 pub fn bisection(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_iter: u32) -> (f32, u32) {
     // ADVANCE-EXCEPTION: convergence loop
     let mut lo = a;
@@ -1473,3 +1485,7 @@ mod tests {
         assert_eq!(a.1, b.1);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

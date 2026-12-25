@@ -469,7 +469,7 @@ pub fn ease_in_out_elastic(t: f32) -> f32 {
 ///   if t < 1/d1:             n1 × t²
 ///   elif t < 2/d1:   t -= 1.5/d1;  n1×t² + 0.75
 ///   elif t < 2.5/d1: t -= 2.25/d1; n1×t² + 0.9375
-///   else:            t -= 2.625/d1; n1×t² + 0.984_375
+///   else:            t -= 2.625/d1; n1×t² + 0.984375
 #[must_use]
 pub fn ease_out_bounce(t: f32) -> f32 {
     let n1 = 7.5625_f32;
@@ -806,3 +806,7 @@ mod tests {
         assert!(ease_out_back(0.8) > 1.0);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

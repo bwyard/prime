@@ -1,0 +1,16 @@
+[package]
+name    = "readme-examples"
+version = "0.0.0"
+publish = false
+edition.workspace      = true
+rust-version.workspace = true
+
+[dev-dependencies]
+glam         = { workspace = true }
+prime-interp = { path = "../../crates/prime-interp" }
+prime-random = { path = "../../crates/prime-random" }
+prime-sdf    = { path = "../../crates/prime-sdf" }
+prime-signal = { path = "../../crates/prime-signal" }
+
+[lints]
+workspace = true

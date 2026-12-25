@@ -81,7 +81,12 @@ fn bench_weighted_choice(c: &mut Criterion) {
 
 fn bench_halton_2d(c: &mut Criterion) {
     c.bench_function("halton_2d_1000", |b| {
-        b.iter(|| (0..1000u32).map(|i| halton_2d(black_box(i))).next_back());
+        b.iter(|| {
+            (0..1000u32).fold((0.0f32, 0.0f32), |acc, i| {
+                let (x, y) = halton_2d(black_box(i));
+                (acc.0 + x, acc.1 + y)
+            })
+        });
     });
 }
 

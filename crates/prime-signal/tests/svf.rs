@@ -6,7 +6,10 @@ use std::f32::consts::{FRAC_1_SQRT_2, TAU};
 const SAMPLE_RATE: f32 = 48_000.0;
 
 /// Level of a sine after the filter has settled, relative to the input.
-#[expect(clippy::cast_possible_truncation, reason = "the gain is near 1")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "rounds to the nearest `f32`"
+)]
 fn gain(hz: f32, cutoff: f32, q: f32, pick: fn(SvfOutput) -> f32) -> f32 {
     let samples = 48_000;
     let power = (0..samples)

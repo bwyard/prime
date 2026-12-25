@@ -788,3 +788,7 @@ mod tests {
         assert!((pos - target).length() < 0.01);
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

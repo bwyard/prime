@@ -1490,3 +1490,7 @@ mod tests {
         assert!(cx.is_finite() && cy.is_finite() && cz.is_finite());
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

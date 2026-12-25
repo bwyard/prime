@@ -63,6 +63,7 @@
 /// });
 /// assert_eq!(samples.len(), 4);
 /// ```
+#[must_use]
 pub fn render<S>(
     initial_state: S,
     sample_rate: u32,
@@ -107,6 +108,7 @@ impl<S, F> Samples<S, F> {
     /// # Panics
     /// If an earlier call to `step` panicked, which loses the state.
     #[expect(clippy::expect_used, reason = "there is no state left to give back")]
+    #[must_use]
     pub fn into_state(self) -> S {
         self.state.expect("step panicked and lost the state")
     }
@@ -148,6 +150,7 @@ impl<S, F: Fn(S, f64) -> (f32, S)> Iterator for Samples<S, F> {
 /// let mut second = samples(first.into_state(), 48_000, 3, count);
 /// assert_eq!(second.next(), Some(3.0));
 /// ```
+#[must_use]
 pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
     initial_state: S,
     sample_rate: u32,
@@ -184,6 +187,7 @@ pub fn samples<S, F: Fn(S, f64) -> (f32, S)>(
 /// let frames = render_stereo((), 44100, 3, |s, _t| ((0.5, -0.5), s));
 /// assert_eq!(frames, vec![(0.5, -0.5), (0.5, -0.5), (0.5, -0.5)]);
 /// ```
+#[must_use]
 pub fn render_stereo<S>(
     initial_state: S,
     sample_rate: u32,
@@ -229,6 +233,7 @@ pub fn render_stereo<S>(
 /// let total = render_fold((), 0.0_f32, 44100, 100, |s, _t| (0.1_f32, s), |acc, x| acc + x);
 /// assert!((total - 10.0).abs() < 1e-4);
 /// ```
+#[must_use]
 pub fn render_fold<S, A>(
     initial_state: S,
     initial_acc: A,
@@ -261,7 +266,7 @@ mod tests {
     #[test]
     fn render_empty() {
         let out = render(0.0_f64, 44100, 0, |s, _t| (0.0, s));
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     #[test]
@@ -329,7 +334,7 @@ mod tests {
     #[test]
     fn render_no_mutation_of_input_state() {
         let initial = 42_u32;
-        render(initial, 44100, 10, |s, _t| (0.0, s + 1));
+        let _ = render(initial, 44100, 10, |s, _t| (0.0, s + 1));
         // initial is Copy — verify it was not mutated (it can't be in Rust, but
         // this confirms the API takes ownership and threads state correctly)
         assert_eq!(initial, 42);
@@ -340,7 +345,7 @@ mod tests {
     #[test]
     fn render_stereo_empty() {
         let out = render_stereo((), 44100, 0, |s, _t| ((0.0, 0.0), s));
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     #[test]
@@ -432,3 +437,7 @@ mod tests {
         assert!(out.iter().all(|x| x.abs() <= 1.0));
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

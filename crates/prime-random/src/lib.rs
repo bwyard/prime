@@ -237,6 +237,7 @@ pub fn prng_gaussian_causal(seed: u32) -> CausalStep<f32> {
 /// let (s, _) = prng_shuffled(0, &v);
 /// assert_eq!(s.len(), 5);
 /// ```
+#[must_use]
 pub fn prng_shuffled<T: Clone>(seed: u32, slice: &[T]) -> (Vec<T>, u32) {
     (1..slice.len())
         .rev()
@@ -253,6 +254,7 @@ pub fn prng_shuffled<T: Clone>(seed: u32, slice: &[T]) -> (Vec<T>, u32) {
 /// let (pick, _) = prng_choose(0, &["a", "b", "c"]);
 /// assert!(pick.is_some());
 /// ```
+#[must_use]
 pub fn prng_choose<T>(seed: u32, slice: &[T]) -> (Option<&T>, u32) {
     if slice.is_empty() {
         return (None, seed);
@@ -450,6 +452,7 @@ pub fn halton_3d(n: u32) -> (f32, f32, f32) {
 /// let (est, _s) = monte_carlo_1d(42, |x| x.sin(), 0.0, std::f32::consts::PI, 10000);
 /// assert!((est - 2.0).abs() < 0.1);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d(seed: u32, f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> (f32, u32) {
     let width = b - a;
     let (sum, final_seed) = (0..n).fold((0.0_f32, seed), |(acc, s), _| {
@@ -467,6 +470,7 @@ pub fn monte_carlo_1d(seed: u32, f: fn(f32) -> f32, a: f32, b: f32, n: usize) ->
 /// let (est, _s) = monte_carlo_2d(42, |x, y| x * y, 0.0, 1.0, 0.0, 1.0, 10000);
 /// assert!((est - 0.25).abs() < 0.05);
 /// ```
+#[must_use]
 pub fn monte_carlo_2d(
     seed: u32,
     f: fn(f32, f32) -> f32,
@@ -493,6 +497,7 @@ pub fn monte_carlo_2d(
 /// let (est, _s) = monte_carlo_1d_stratified(42, |x| x.sin(), 0.0, std::f32::consts::PI, 100);
 /// assert!((est - 2.0).abs() < 0.01);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d_stratified(
     seed: u32,
     f: fn(f32) -> f32,
@@ -519,6 +524,7 @@ pub fn monte_carlo_1d_stratified(
 /// assert!((est - 2.0).abs() < 0.1);
 /// assert!(var > 0.0);
 /// ```
+#[must_use]
 pub fn monte_carlo_1d_with_variance(
     seed: u32,
     f: fn(f32) -> f32,
@@ -558,6 +564,9 @@ pub fn monte_carlo_1d_with_variance(
 /// # Returns
 /// A closure that maps x -> f(x) approximately, with O(1) lookup cost.
 ///
+/// # Panics
+/// The closure panics if `n` is 0, because there is nothing to interpolate between.
+///
 /// # Example
 /// ```rust
 /// use prime_random::memoize_1d;
@@ -566,7 +575,7 @@ pub fn monte_carlo_1d_with_variance(
 /// ```
 #[expect(
     clippy::indexing_slicing,
-    reason = "`i` is at most `n - 1`, and the table has `n + 1` entries"
+    reason = "from `n = 1` up, `i` is at most `n - 1` and the table has `n + 1` entries"
 )]
 pub fn memoize_1d(f: fn(f32) -> f32, a: f32, b: f32, n: usize) -> impl Fn(f32) -> f32 {
     let table: Vec<f32> = (0..=n)
@@ -849,7 +858,7 @@ mod tests {
     fn poisson_disk_min_distance_satisfied() {
         let min_dist = 10.0f32;
         let (pts, _) = poisson_disk_2d(42, 100.0, 100.0, min_dist, 30);
-        assert!(!pts.is_empty());
+        assert_ne!(pts.len(), 0);
         for i in 0..pts.len() {
             for j in (i + 1)..pts.len() {
                 let dx = pts[i].0 - pts[j].0;
@@ -924,7 +933,7 @@ mod tests {
     fn prng_shuffled_empty_returns_empty() {
         let v: Vec<i32> = vec![];
         let (s, _) = prng_shuffled(0, &v);
-        assert!(s.is_empty());
+        assert_eq!(s.len(), 0);
     }
 
     // ── prng_choose ───────────────────────────────────────────────────────────
@@ -1715,3 +1724,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

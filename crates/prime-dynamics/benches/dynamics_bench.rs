@@ -33,7 +33,7 @@ fn bench_lsystem_generations(c: &mut Criterion) {
     }];
     let mut group = c.benchmark_group("lsystem_koch");
     for generations in [3, 5, 7] {
-        group.bench_function(format!("generations={generations}"), |b| {
+        group.bench_function(format!("gen={generations}"), |b| {
             b.iter(|| lsystem_generate(black_box("F"), &rules, generations));
         });
     }

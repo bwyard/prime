@@ -32,7 +32,22 @@ jobs:
 
       # Cargo says nothing about a crate that leaves out the lints of the workspace.
       - name: Every crate has the lints
-        run: "! grep -L '^\\[lints\\]' crates/*/Cargo.toml | grep ."
+        run: |
+          for manifest in crates/*/Cargo.toml tests/*/Cargo.toml; do
+            awk '
+              /^\[/ { section = $1 }
+              section == "[lints]" && /^workspace *= *true/ { found = 1 }
+              section == "" && /^lints\.workspace *= *true/ { found = 1 }
+              END { exit !found }
+            ' "$manifest" || { echo "$manifest does not use the lints of the workspace"; exit 1; }
+          done
+
+      # A package only contains files from its own folder.
+      - name: Every crate has the license
+        run: |
+          for crate in crates/*/; do
+            cmp LICENSE "$crate/LICENSE"
+          done
 
       - name: Build
         run: cargo build --workspace
