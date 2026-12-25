@@ -1,0 +1,17 @@
+[package]
+name        = "prime-tempo"
+description = "Musical time — beats, seconds, samples, ticks and bars"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+readme     = "README.md"
+authors.workspace    = true
+keywords    = ["tempo", "music", "beat", "midi", "audio"]
+categories  = ["mathematics", "multimedia::audio"]
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

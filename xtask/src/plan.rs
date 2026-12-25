@@ -22,6 +22,8 @@ pub struct Ctx {
     /// What to build the fuzz targets for. The published `cargo-fuzz` otherwise picks musl, which is rarely installed.
     pub fuzz_host: String,
     pub base_ref: Option<String>,
+    /// Crates that `base_ref` does not have, so there is nothing to compare them with.
+    pub new_crates: Vec<String>,
     /// The share of the mutations to test, as `0/10` for the first of ten.
     pub shard: Option<String>,
     pub source_date_epoch: Option<String>,
@@ -115,7 +117,9 @@ fn packages(flag: &str, names: &[&str]) -> Vec<String> {
 }
 
 fn mutants(ctx: &Ctx) -> Vec<Step> {
+    // Relative, so every mutated copy builds in its own folder. In a shared one they use each other's builds.
     let run = Cmd::cargo(&["mutants", "--test-tool", "nextest", "--cargo-arg=--locked"])
+        .env("CARGO_TARGET_DIR", "target")
         .args(packages("--package", MUTATION_PACKAGES))
         .args(
             ctx.shard
@@ -146,11 +150,18 @@ fn semver(ctx: &Ctx) -> Vec<Step> {
             "semver",
             "no baseline; set XTASK_BASE_REF to a git ref",
         )],
-        (false, Some(base)) => vec![
-            Cmd::cargo(&["semver-checks", "--baseline-rev", base])
-                .args(packages("--package", SEMVER_PACKAGES))
-                .step(),
-        ],
+        (false, Some(base)) => {
+            let (new, known): (Vec<&str>, Vec<&str>) = SEMVER_PACKAGES
+                .iter()
+                .partition(|name| ctx.new_crates.iter().any(|new| new == *name));
+            let check = Cmd::cargo(&["semver-checks", "--baseline-rev", base])
+                .args(packages("--package", &known))
+                .step();
+            new.into_iter()
+                .map(|name| Step::skip(name, "new, so nothing to compare it with"))
+                .chain((!known.is_empty()).then_some(check))
+                .collect()
+        }
     }
 }
 
@@ -609,6 +620,26 @@ mod tests {
             .map(|&name| name.to_owned())
             .collect();
         assert_eq!(crates, checked);
+    }
+
+    #[test]
+    fn given_a_crate_the_base_lacks_when_semver_is_planned_then_only_that_one_is_skipped() {
+        let with = |new_crates: Vec<String>| Ctx {
+            base_ref: Some("origin/dev".into()),
+            new_crates,
+            ..local()
+        };
+        let flag = format!("--package {}", SEMVER_PACKAGES[0]);
+        let all = lines(&Task::Semver, &with(Vec::new()));
+        let without_first = lines(&Task::Semver, &with(vec![SEMVER_PACKAGES[0].to_owned()]));
+        assert_eq!(all.len(), 1);
+        assert!(all[0].contains(&flag));
+        assert_eq!(without_first.len(), 2);
+        assert!(without_first[0].contains(SEMVER_PACKAGES[0]));
+        assert_eq!(
+            without_first[1],
+            all[0].replacen(&format!(" {flag}"), "", 1)
+        );
     }
 
     fn hw_lines(tests: &[(&str, &str)]) -> Vec<String> {

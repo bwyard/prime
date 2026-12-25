@@ -65,7 +65,28 @@ fn last_commit_time(root: &Path) -> Option<String> {
         .filter(|text| !text.is_empty())
 }
 
+/// The crates `base` does not have. None when git cannot tell, so that nothing goes unchecked by accident.
+fn new_crates(root: &Path, base: Option<&str>) -> Vec<String> {
+    base.and_then(|base| {
+        Command::new("git")
+            .args(["ls-tree", "--name-only", &format!("{base}:crates")])
+            .current_dir(root)
+            .output()
+            .ok()
+    })
+    .filter(|output| output.status.success())
+    .and_then(|output| String::from_utf8(output.stdout).ok())
+    .map_or_else(Vec::new, |known| {
+        project::SEMVER_PACKAGES
+            .iter()
+            .filter(|name| !known.lines().any(|line| line == **name))
+            .map(|&name| name.to_owned())
+            .collect()
+    })
+}
+
 fn context(root: &Path) -> Ctx {
+    let base_ref = non_empty("XTASK_BASE_REF");
     Ctx {
         ci: flag("CI"),
         windows: cfg!(windows),
@@ -80,7 +101,8 @@ fn context(root: &Path) -> Ctx {
                 "unknown-linux-gnu"
             }
         ),
-        base_ref: non_empty("XTASK_BASE_REF"),
+        new_crates: new_crates(root, base_ref.as_deref()),
+        base_ref,
         shard: non_empty("XTASK_SHARD"),
         source_date_epoch: non_empty("SOURCE_DATE_EPOCH").or_else(|| last_commit_time(root)),
     }
