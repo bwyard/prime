@@ -17,6 +17,20 @@ feature/phase-N-<crate>  ← one branch per phase
 
 ---
 
+## What belongs in PRIME
+
+Math only: numbers in, numbers out. A new function has to pass one question: **does it need to know what an instrument, a song, a game or a style is?** If it does, it is not PRIME.
+
+| In PRIME | Not in PRIME, but in the program that uses it |
+|---|---|
+| An oscillator, a filter, an envelope, a wave folder, a delay read | A bass, a kick drum, a reverb with a name |
+| Beats to seconds, a note number to a frequency | Note names, scales, chords |
+| Curves, noise, chaos, distances | What they are used for |
+
+A table that somebody chose by ear or by eye belongs to the program too. That is why instruments, scales and chords are in Score's engine.
+
+---
+
 ## Crate inventory
 
 ### PRIME — pure math (no game concepts, no audio, no graphics pipeline)
@@ -29,6 +43,7 @@ feature/phase-N-<crate>  ← one branch per phase
 | `prime-signal` | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | ✅ Done — 36 tests |
 | `prime-osc` | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | ✅ Done — 34 tests |
 | `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo | ✅ Done — 26 tests |
+| `prime-render` | A pure step function played sample by sample, whole or in blocks | ✅ Done — 29 tests |
 | `prime-noise` | Perlin, Simplex, FBM, Worley, curl noise (2D/3D) | ✅ Done — 74 tests |
 | `prime-color` | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | ✅ Done — 70 tests |
 | `prime-splines` | Bézier, Catmull-Rom, B-spline, slerp, arc-length | ✅ Done — 56 tests |
@@ -274,10 +289,9 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 ---
 
 ### Phase 11 — Publish
-**Branch:** `feature/phase-11-publish`
-**Target:** 2026-06-30
 - ✅ `cargo publish` all PRIME crates of that time in dependency order (1.1.1, 2026-04-05)
-- `cargo publish` 1.2.0 of all PRIME crates, `prime-tempo` for the first time
+- ✅ `cargo publish` 1.2.0 of all PRIME crates, `prime-tempo` for the first time (2026-12-26)
+- `cargo publish` 1.3.0
 - `pnpm publish` all TS packages
 - `cargo publish` STAGE crates
 - crates.io + npm README, examples, docs
@@ -298,9 +312,9 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 | — | Phase 8 — STAGE game systems | Pending (separate repo) |
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
-| — | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | **Next** |
-| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart | On `dev`, published after 1.2.0 |
-| — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
+| 2026-12-26 | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | ✅ |
+| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart | On `dev`, **next** to be published |
+| — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | After 1.3.0 |
 
 ## Deferred items
 
