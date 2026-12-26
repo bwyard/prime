@@ -398,6 +398,33 @@ export const adsrCurveStep = (
   return [sustain, { stage: 'sustain', value: sustain, elapsed: state.elapsed + dt }]
 }
 
+/**
+ * Starts a note again from the level its envelope has now, so that it does not click. {@link adsrStep} by itself starts
+ * from 0.
+ *
+ * Give the state that comes back to the next step, with the gate on. It goes to the peak at its usual speed, so from
+ * halfway up it takes half the attack.
+ *
+ * @remarks
+ *   level = value × (1 − curve(elapsed / release)) in the release, and value in every other stage
+ *   new state: attack, with elapsed = level × attack
+ *
+ * @param state - State of a note at any stage. One at rest gives the start of a new note.
+ * @param params - The parameters the envelope runs with.
+ * @param bend - The one given to {@link adsrCurveStep}, or 0 with {@link adsrStep}.
+ * @returns The state for the next step.
+ *
+ * @example
+ * const params = { attack: 0.1, decay: 0.1, sustain: 0.7, release: 0.2 }
+ * // Halfway through the release, 0.35 is left of 0.7.
+ * adsrRestart({ stage: 'release', value: 0.7, elapsed: 0.1 }, params, 0) // value ≈ 0.35
+ */
+export const adsrRestart = (state: AdsrState, params: AdsrParams, bend: number): AdsrState => {
+  const left = state.stage === 'release' ? 1 - expCurve(state.elapsed / Math.max(params.release, 1e-4), bend) : 1
+  const level = Math.min(1, Math.max(0, state.value * left))
+  return { stage: 'attack', value: level, elapsed: level * Math.max(params.attack, 1e-4) }
+}
+
 // ── Hard sync ────────────────────────────────────────────────────────────────
 
 /** Phase and step of the slow wave, how many turns of the fast one fit into one of it, and how many are over. */

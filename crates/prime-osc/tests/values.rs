@@ -35,6 +35,29 @@ fn envelope(
         .collect()
 }
 
+/// Six steps held, some let go, and three after it was started again.
+fn restarted([attack, decay, sustain, release, bend, let_go]: [f32; 6]) -> Vec<f32> {
+    let params = AdsrParams {
+        attack,
+        decay,
+        sustain,
+        release,
+    };
+    let step = |state, gate| adsr_curve_step(state, &params, bend * 14.0, gate, 0.1);
+    let steps = if let_go < 0.25 { 1 } else { 3 };
+    let before = (0..6 + steps).fold(AdsrState::IDLE, |state, n| step(state, n < 6).1);
+    let start = adsr_restart(before, &params, bend * 14.0);
+    let after = (0..3).scan(start, |state, _| {
+        let (value, next) = step(*state, true);
+        *state = next;
+        Some(value)
+    });
+    [start.value, start.elapsed]
+        .into_iter()
+        .chain(after)
+        .collect()
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let now = BTreeMap::from([
@@ -124,6 +147,7 @@ fn the_results_are_what_they_were() {
                 })
             }),
         ),
+        ("adsr_restart, 0.1", cases(48, 0.0, 0.5, restarted)),
     ]);
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),

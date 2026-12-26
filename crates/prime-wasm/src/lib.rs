@@ -65,9 +65,9 @@ pub use noise::{
     simplex_2d, simplex_3d, value_noise_2d, value_noise_3d, worley_2d,
 };
 pub use osc::{
-    adsr_curve_step, adsr_step, exp_curve, freq_to_note, glide, lfo_cosine, lfo_sawtooth, lfo_sine,
-    lfo_square, lfo_triangle, note_to_freq, pulse_step, saw_step, sync_pulse_step, sync_saw_step,
-    triangle_step,
+    adsr_curve_step, adsr_restart, adsr_step, exp_curve, freq_to_note, glide, lfo_cosine,
+    lfo_sawtooth, lfo_sine, lfo_square, lfo_triangle, note_to_freq, pulse_step, saw_step,
+    sync_pulse_step, sync_saw_step, triangle_step,
 };
 pub use random::{
     halton_2d, halton_3d, poisson_disk_2d, prng_annulus_uniform, prng_bool, prng_disk_uniform,

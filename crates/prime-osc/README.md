@@ -13,6 +13,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `note_to_freq` / `freq_to_note` — note numbers to frequencies and back, fractions included
 - `adsr_step` — ADSR envelope simulation, returns `(level, next_state)`
 - `adsr_curve_step` — the same with a decay and release that fall fast and then level out
+- `adsr_restart` — start a note again from the level it has, without a click
 - `exp_curve` / `glide` — an exponential approach, and a pitch moving by equal intervals
 - `AdsrParams` / `AdsrState` / `AdsrStage` — envelope state types
 
