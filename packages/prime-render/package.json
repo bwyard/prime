@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-render",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Render math utilities — projection, viewport transforms",
   "license": "MIT",
   "type": "module",

@@ -171,6 +171,7 @@ Values from Rust implementation are the reference. If Rust changes, update TS te
 - No async/tokio — all math is synchronous pure functions
 - No publishing to crates.io or npm without Bree — **all packages publish together as a batch, never individually**
 - Tags and published versions come from `main`, never from `dev`. When `dev` is ready, `main` is brought up to date first, with a merge commit
+- No breaking changes and no 2.0.0 without Bree. `VERSIONING.md` says what breaks code and what to do instead
 - No stage-nav before prime-sdf and prime-spatial are complete
 - No web server, HTTP, or networking in any crate
 

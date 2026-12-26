@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-interp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Interpolation and easing — lerp, smoothstep, 30+ easing functions",
   "license": "MIT",
   "type": "module",

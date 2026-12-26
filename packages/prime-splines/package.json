@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-splines",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Spline math — Bezier, Catmull-Rom, B-spline, slerp",
   "license": "MIT",
   "type": "module",

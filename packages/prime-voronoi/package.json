@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-voronoi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Voronoi diagrams — Delaunay triangulation, Lloyd relaxation, Bowyer-Watson",
   "license": "MIT",
   "type": "module",
