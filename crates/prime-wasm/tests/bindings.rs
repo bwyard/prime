@@ -146,5 +146,5 @@ fn time_is_counted_with_64_bits() {
     );
     assert_eq!(*prime_wasm::bar_and_beat(-1.0, 3.5), [-1.0, 2.5]);
     assert_eq!(*prime_wasm::bar_and_beat(-1e-20, 4.0), [0.0, 0.0]);
-    assert_eq!(prime_wasm::beats_at(-1.0, 2.5, 3.5), -1.0);
+    assert_eq!(prime_wasm::beats_at(-1.0, 3.0, 3.5), -0.5);
 }
