@@ -57,8 +57,8 @@ let distance = smooth_union(ball, block, 0.1);
 |-------|-------------|-----------|-------|
 | **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 27 | 116 |
 | **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 59 |
-| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filters, delay reading, wave folder, soft limit, deadzone (f32/Vec2/Vec3) | 14 | 73 |
-| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, hard sync, ADSR and curved envelopes, pitch glides, note numbers | 18 | 84 |
+| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filters, delay reading, wave folder, soft limit, deadzone (f32/Vec2/Vec3) | 18 | 80 |
+| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, hard sync, ADSR and curved envelopes, pitch glides, note numbers | 19 | 87 |
 | **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 81 |
 | **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 77 |
 | **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 70 |
@@ -69,9 +69,9 @@ let distance = smooth_union(ball, block, 0.1);
 | **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 53 |
 | **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 28 |
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
-| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 153 | 56 |
+| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 158 | 66 |
 
-**957 Rust tests. 900+ TypeScript tests. Zero `&mut` violations.**
+**977 Rust tests. 900+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
