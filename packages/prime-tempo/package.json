@@ -1,0 +1,44 @@
+{
+  "name": "@prime/prime-tempo",
+  "version": "1.2.0",
+  "description": "Musical time — beats, seconds, samples, ticks and bars",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bwyard/prime",
+    "directory": "packages/prime-tempo"
+  },
+  "keywords": [
+    "prime",
+    "math",
+    "pure-functions",
+    "functional",
+    "typescript",
+    "tempo"
+  ],
+  "author": "Bree Yard",
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^5.1.2"
+  }
+}
