@@ -7,6 +7,9 @@ use std::f32::consts::FRAC_PI_2;
 /// It folds along a sine, and takes the mean over the way from the last sample to this one, which keeps most false
 /// tones out. That delays the sound by half a sample and softens the highest tones a little.
 ///
+/// Pitch times level sets how far it can be driven: up to a third of the sample rate, false tones stay 50 dB below the
+/// loudest overtone. At 48 kHz that is a level of 16 at 1 kHz, and 4 at 4 kHz. Further up they soon get loud.
+///
 /// # Math
 ///   m = (previous + input) / 2,  w = π/4 × (input − previous)
 ///   y = sin(π/2 × m) × sin(w) / w
@@ -38,7 +41,9 @@ pub fn fold_step(previous: f32, input: f32) -> f32 {
 
 /// Soft limiter: leaves everything up to `knee` as it is and bends what is louder, so that nothing gets above 1.
 ///
-/// It has no memory. Loud sounds get overtones, as from a warm amplifier.
+/// It has no memory. Loud sounds get overtones, as from a warm amplifier, and high ones false tones too. With a knee of
+/// 0.8 those stay 40 dB below the sound while pitch times level is at most a sixth of the sample rate: at 48 kHz a level
+/// of 8 at 1 kHz, and 2 at 4 kHz. A lower knee bends more gently and makes fewer.
 ///
 /// # Math
 ///   y = x,  if |x| ≤ knee

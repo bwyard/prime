@@ -33,6 +33,9 @@ fn a_short_ring_is_silent_and_the_edges_hold() {
         assert_eq!(delay_read(&line, 3, delay), heard, "{delay}");
     }
     assert_eq!(delay_read(&line, 3 + 8, 2.0), -2.0);
+    // Just past the end is the start.
+    assert_eq!(delay_read(&ring(8, 0, |at| at - 1.0), 8, 1.5), -2.5);
+    assert_eq!(delay_read(&ring(8, 0, |at| at - 1.0), 0, 1.5), -2.5);
 }
 
 #[test]
@@ -99,6 +102,55 @@ fn folding_step_by_step_makes_fewer_false_tones_than_folding_each_sample() {
         now < before - 6.0,
         "{now:.1} dB, not far below {before:.1} dB"
     );
+}
+
+/// Loudest false tone below 10 kHz, in decibels below the loudest overtone, for a sine of this many times 10 Hz.
+fn false_tones_of(tone: usize, sound: impl Fn(usize) -> f32) -> f64 {
+    let level = |bin: usize| {
+        let (re, im) = (0..4_800).fold((0.0, 0.0), |(re, im), n| {
+            let angle = std::f64::consts::TAU * ((bin * n) % 4_800) as f64 / 4_800.0;
+            let x = f64::from(sound(n));
+            (re + x * angle.cos(), im - x * angle.sin())
+        });
+        re.hypot(im)
+    };
+    let loudest = |belongs: bool| {
+        (1..1_000)
+            .filter(|bin| (bin % tone == 0) == belongs)
+            .map(level)
+            .fold(0.0, f64::max)
+    };
+    20.0 * (loudest(false) / loudest(true)).log10()
+}
+
+/// The limits that the docs give for how far they can be driven.
+#[test]
+fn as_far_as_the_docs_say_there_are_hardly_any_false_tones() {
+    let sine = |tone: usize, level: f32, n: usize| {
+        level * (std::f32::consts::TAU * ((tone * n) % 4_800) as f32 / 4_800.0).sin()
+    };
+    for (tone, folded, limited) in [(101, 15.8, 7.9), (211, 7.5, 3.7), (401, 3.9, 1.9)] {
+        let fold = false_tones_of(tone, |n| {
+            fold_step(sine(tone, folded, n + 4_799), sine(tone, folded, n))
+        });
+        let limit = false_tones_of(tone, |n| soft_limit(sine(tone, limited, n), 0.8));
+        assert!(fold < -50.0 && limit < -40.0, "{tone}0 Hz: {fold}, {limit}");
+    }
+}
+
+/// What it reads goes back in, and comes round once every `delay + 1` samples.
+#[test]
+fn a_loop_is_one_sample_longer_than_the_delay() {
+    let mut ring = [0.0; 16];
+    ring[0] = 1.0;
+    let heard: Vec<usize> = (1..100)
+        .filter(|&n| {
+            let sample = delay_read(&ring, (n - 1) % 16, 9.0);
+            ring[n % 16] = sample;
+            sample > 0.5
+        })
+        .collect();
+    assert_eq!(heard, [10, 20, 30, 40, 50, 60, 70, 80, 90]);
 }
 
 proptest! {

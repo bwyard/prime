@@ -245,6 +245,18 @@ pub fn sync_pulse_step(
     vec![sample, next].into_boxed_slice()
 }
 
+/// What to add to a wave to round off a jump of any height at `at`. `step` is how far the phase goes in one sample.
+///
+/// ```
+/// assert_eq!(prime_wasm::jump_rounding(0.5, 0.0, 2.0, 0.01), 0.0);
+/// assert_eq!(prime_wasm::jump_rounding(0.25, 0.25, 2.0, 0.01), -1.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn jump_rounding(phase: f32, at: f32, height: f32, step: f32) -> f32 {
+    prime_osc::jump_rounding(phase, at, height, step)
+}
+
 /// Frequency of a note number, where 69 is A4 at 440 Hz.
 ///
 /// ```

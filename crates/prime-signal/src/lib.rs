@@ -24,9 +24,13 @@ mod test_support;
 
 pub use deadzone::deadzone;
 pub use delay::delay_read;
-pub use filter::{SvfOutput, SvfState, high_pass, low_pass, svf_step};
+pub use filter::{
+    SvfOutput, SvfState, high_pass, low_pass, low_pass_coefficient, low_pass_step, svf_step,
+};
 pub use follow::{smoothdamp, smoothdamp_vec2, smoothdamp_vec3, spring, spring_vec2, spring_vec3};
-pub use ladder::{LadderOutput, LadderState, ladder_step};
+pub use ladder::{
+    LadderOutput, LadderState, LadderTuning, ladder_step, ladder_tuned_step, ladder_tuning,
+};
 pub use shape::{fold_step, soft_limit};
 
 #[cfg(doctest)]

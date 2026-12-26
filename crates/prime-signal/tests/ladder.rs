@@ -113,6 +113,15 @@ fn from_a_resonance_of_1_it_sings_at_its_cutoff() {
     }
 }
 
+#[test]
+fn a_sample_rate_that_makes_no_sense_gives_numbers_all_the_same() {
+    for rate in [0.0, -48_000.0, 1.0, f32::NAN] {
+        let (output, next) = ladder_step(LadderState::REST, 1.0, 1_000.0, 1.0, rate);
+        assert!(output.low_12.is_finite() && output.low_24.is_finite());
+        assert!(next.stages.iter().all(|stage| stage.is_finite()), "{rate}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

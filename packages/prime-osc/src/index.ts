@@ -144,6 +144,28 @@ const blepResidual = (t: number): number => {
 const polyBlep = (phase: number, step: number): number =>
   step <= 0 ? 0 : blepResidual((1 - phase) / step) - blepResidual(phase / step)
 
+/**
+ * What to add to a wave to round off a jump of any height, anywhere in its turn. For waves of your own.
+ *
+ * It reaches two samples to each side of the jump, and is 0 everywhere else. Add one for every jump. Up to a step of a
+ * quarter, each stands for itself.
+ *
+ * @remarks
+ *   y = height / 2 × (residual((1 − frac(phase − at)) / step) − residual(frac(phase − at) / step))
+ *
+ * @param phase - Where the wave is, from 0 to 1.
+ * @param at - Where the jump is, from 0 to 1.
+ * @param height - How far it goes up, less than 0 for down.
+ * @param step - How far the phase goes in one sample, freq / sampleRate. With 0 or less nothing is rounded off.
+ * @returns The correction to add.
+ *
+ * @example
+ * // The jump of a saw at the end of its turn, which goes down by 2.
+ * const saw = 2 * phase - 1 + jumpRounding(phase, 0, -2, freq / sampleRate)
+ */
+export const jumpRounding = (phase: number, at: number, height: number, step: number): number =>
+  0.5 * height * polyBlep(turnForward(phase - at), step)
+
 /** Distance from the smoothed corner to the sharp one: the integral of {@link blepResidual} from `t` to 2. */
 const blampResidual = (t: number): number => {
   if (t >= 2) return 0

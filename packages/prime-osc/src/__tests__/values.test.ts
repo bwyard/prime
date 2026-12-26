@@ -36,6 +36,7 @@ const FUNCTIONS: Functions = {
   'pulse_step, 100': (phase, freq, width) => osc.pulseStep(phase, freq * 60 - 5, 100, width),
   'triangle_step, 100': (phase, freq) => osc.triangleStep(phase, freq * 60 - 5, 100),
   'sync_saw_step, 100': (phase, freq, ratio) => osc.syncSawStep(phase, freq * 60 - 5, ratio * 8, 100),
+  jump_rounding: (phase, at, height, step) => osc.jumpRounding(phase, at, height * 4 - 2, step * 0.5 - 0.05),
   'sync_pulse_step, 100': (phase, freq, ratio, width) => osc.syncPulseStep(phase, freq * 60 - 5, ratio * 8, 100, width),
   note_to_freq: (note) => osc.noteToFreq(note * 100),
   freq_to_note: (freq) => osc.freqToNote(freq * 1_000),

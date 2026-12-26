@@ -11,6 +11,25 @@ fn pair((a, b): (f32, f32)) -> Vec<f32> {
 fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
     vec![
         (
+            "ladder_tuning, 100",
+            cases(32, -0.5, 1.0, |[cutoff, resonance]| {
+                let tuning = ladder_tuning(cutoff * 60.0, resonance * 1.5, 100.0);
+                vec![tuning.pass, tuning.hold, tuning.feedback, tuning.share]
+            }),
+        ),
+        (
+            "low_pass_coefficient",
+            cases(32, -0.5, 2.0, |[time, dt]| {
+                vec![low_pass_coefficient(time, dt)]
+            }),
+        ),
+        (
+            "low_pass_step",
+            cases(32, -1.0, 1.0, |[previous, input, coefficient]| {
+                vec![low_pass_step(previous, input, coefficient)]
+            }),
+        ),
+        (
             "ladder_step, 100",
             cases(48, -0.5, 1.0, |[s1, s2, s4, input, cutoff, resonance]| {
                 let state = LadderState {

@@ -4,6 +4,9 @@
 ///
 /// The caller owns the ring and writes each new sample over the oldest one. This only reads it.
 ///
+/// A loop that reads first and then writes what it read is one sample longer than `delay`, because the newest sample is
+/// still the one before. For a string that sounds at `freq`, read at `sample_rate / freq − 1`.
+///
 /// # Math
 ///
 /// The cubic through the four samples around that time (third-order Lagrange). With `a` the newest of them and `t` the
@@ -43,8 +46,18 @@ pub fn delay_read(ring: &[f32], newest: usize, delay: f32) -> f32 {
     let delay = delay.min((length - 3) as f32).max(1.0);
     let whole = delay as usize;
     let t = delay - whole as f32;
+    let newest = if newest < length {
+        newest
+    } else {
+        newest % length
+    };
     let ago = |samples: usize| {
-        let place = (newest % length + length - samples) % length;
+        // One comparison instead of a remainder, which is slow.
+        let place = if samples <= newest {
+            newest - samples
+        } else {
+            newest + length - samples
+        };
         ring.get(place).copied().unwrap_or(0.0)
     };
     let [a, b, c, d] = [whole - 1, whole, whole + 1, whole + 2].map(ago);
