@@ -10,6 +10,9 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `spring` / `spring_vec2` / `spring_vec3` — spring-damper simulation
 - `low_pass` / `high_pass` — first-order filters
 - `svf_step` — resonant low-pass, band-pass and high-pass in one step
+- `ladder_step` — four-stage ladder low-pass with 12 and 24 dB outputs, which sings by itself from resonance 1
+- `delay_read` — read a ring of samples at a delay between two samples
+- `fold_step` / `soft_limit` — wave folder and soft limit
 - `deadzone` — input deadzone with curve shaping
 
 ## Usage

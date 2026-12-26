@@ -350,3 +350,160 @@ export const svfStep = (
     { band: 2 * band - state.band, low: 2 * low - state.low },
   ]
 }
+
+// ── Ladder ───────────────────────────────────────────────────────────────────
+
+/** State of {@link ladderStep}: the charge of the four stages, in the order the sound goes through them. */
+export type LadderState = Readonly<{ stages: readonly [number, number, number, number] }>
+
+/** The two outputs of {@link ladderStep}, both from the same input sample. */
+export type LadderOutput = Readonly<{
+  /** After two stages: 12 dB per octave. */
+  low12: number
+  /** After all four stages: 24 dB per octave. */
+  low24: number
+}>
+
+/** A ladder that has heard nothing yet. */
+export const LADDER_REST: LadderState = { stages: [0, 0, 0, 0] }
+
+/**
+ * Ladder filter: a resonant low-pass of 24 dB per octave, with what is left after 12 dB next to it.
+ *
+ * Four one-pole low-passes in a row, and what comes out goes back to the front upside down. Uses trapezoidal
+ * integration and solves the loop, so it stays in tune while the cutoff moves every sample. What goes into the first
+ * stage is bent by tanh. That gives loud sounds the warmth of the analog ones, and keeps the resonance from growing
+ * without end.
+ *
+ * @remarks
+ *   g = tan(π × cutoff / sampleRate),  h = g / (1 + g),  k = 4 × resonance
+ *   s = (h³ s1 + h² s2 + h s3 + s4) / (1 + g)
+ *   u = tanh((input − k × s) / (1 + k × h⁴))
+ *   each stage:  v = h × (x − s_n),  y = v + s_n,  s_n' = y + v
+ *
+ * Resonance takes level away below the cutoff, by 1 / (1 + 4 × resonance) for quiet sounds.
+ *
+ * @param state - State after the sample before, {@link LADDER_REST} at the start.
+ * @param input - An input of 1 is bent audibly, one of 0.1 hardly.
+ * @param cutoff - Cutoff in Hz, clamped to [1, 0.49 × sampleRate].
+ * @param resonance - 0 is none. From 1 the filter sings at the cutoff by itself, once it has heard something. Clamped to
+ *   [0, 1.25].
+ * @param sampleRate - Sample rate in Hz.
+ * @returns `[output, newState]` — thread `newState` into the next call. With a cutoff of up to a quarter of the sample
+ *   rate, no output is above 1.
+ *
+ * @example
+ * const [out] = ladderStep(LADDER_REST, 0.1, 200, 0, 48_000)
+ * out.low24 // hardly anything yet
+ */
+export const ladderStep = (
+  state: LadderState, input: number, cutoff: number, resonance: number, sampleRate: number,
+): [LadderOutput, LadderState] => {
+  const g = Math.tan(Math.PI * Math.max(1, Math.min(0.49 * sampleRate, cutoff)) / sampleRate)
+  const h = g / (1 + g)
+  const k = 4 * Math.min(1.25, Math.max(0, resonance))
+  const [s1, s2, s3, s4] = state.stages
+  const stored = (((h * s1 + s2) * h + s3) * h + s4) / (1 + g)
+  const into = Math.tanh((input - k * stored) / (1 + k * h ** 4))
+  const stage = (x: number, s: number): readonly [number, number] => {
+    const v = h * (x - s)
+    return [v + s, 2 * v + s]
+  }
+  const [y1, next1] = stage(into, s1)
+  const [y2, next2] = stage(y1, s2)
+  const [y3, next3] = stage(y2, s3)
+  const [y4, next4] = stage(y3, s4)
+  return [{ low12: y2, low24: y4 }, { stages: [next1, next2, next3, next4] }]
+}
+
+// ── Delay ────────────────────────────────────────────────────────────────────
+
+/**
+ * Reads a delay line at a time that can lie between two samples, for combs, choruses, plucked strings and echoes.
+ *
+ * The caller owns the ring and writes each new sample over the oldest one. This only reads it.
+ *
+ * @remarks
+ * The cubic through the four samples around that time (third-order Lagrange). With `a` the newest of them and `t` the
+ * way from `b` to `c`:
+ *   y = b + t × (c1 + t × (c2 + t × c3))
+ *   c1 = c − a/3 − b/2 − d/6,  c2 = (a + c)/2 − b,  c3 = (d − a)/6 + (b − c)/2
+ *
+ * @param ring - The last samples. Fewer than 4 give 0.
+ * @param newest - Index of the newest one. Beyond the end it goes round.
+ * @param delay - How many samples to look back, clamped to [1, length − 3], because the curve needs a sample on either
+ *   side.
+ * @returns The sound at that time.
+ *
+ * @example
+ * // The newest sample is 5, and the one before it wraps round to the end.
+ * delayRead([5, 0, 1, 2, 3, 4], 0, 1.25) // 3.75
+ */
+export const delayRead = (ring: ArrayLike<number>, newest: number, delay: number): number => {
+  const { length } = ring
+  if (length < 4) return 0
+  const samples = Math.max(1, Math.min(length - 3, delay))
+  const whole = Math.floor(samples)
+  const t = samples - whole
+  const ago = (count: number): number => ring[(newest % length + length - count) % length] ?? 0
+  const [a, b, c, d] = [ago(whole - 1), ago(whole), ago(whole + 1), ago(whole + 2)]
+  const first = c - a / 3 - b / 2 - d / 6
+  const second = (a + c) / 2 - b
+  const third = (d - a) / 6 + (b - c) / 2
+  return ((third * t + second) * t + first) * t + b
+}
+
+// ── Shaping ──────────────────────────────────────────────────────────────────
+
+/**
+ * Wave folder: what goes above 1 comes back down, and up again further on. Turn the input up for more overtones.
+ *
+ * It folds along a sine, and takes the mean over the way from the last sample to this one, which keeps most false tones
+ * out. That delays the sound by half a sample and softens the highest tones a little.
+ *
+ * @remarks
+ *   m = (previous + input) / 2,  w = π/4 × (input − previous)
+ *   y = sin(π/2 × m) × sin(w) / w
+ *
+ * which is the mean of sin(π/2 × x) between the two samples.
+ *
+ * @param previous - The input of the call before, 0 at the start.
+ * @param input - 1 gets to the first fold, 3 to the second, 5 to the third.
+ * @returns A value in [-1, 1]. Keep `input` for the next call.
+ *
+ * @example
+ * foldStep(1, 1) // 1
+ * foldStep(2, 2) // ≈ 0
+ */
+export const foldStep = (previous: number, input: number): number => {
+  const way = Math.PI / 4 * (input - previous)
+  const mean = Math.abs(way) < 0.01 ? 1 - way * way / 6 : Math.sin(way) / way
+  return Math.sin(Math.PI / 4 * (previous + input)) * mean
+}
+
+/**
+ * Soft limiter: leaves everything up to `knee` as it is and bends what is louder, so that nothing gets above 1.
+ *
+ * It has no memory. Loud sounds get overtones, as from a warm amplifier.
+ *
+ * @remarks
+ *   y = x,  if |x| ≤ knee
+ *   y = sign(x) × (knee + (1 − knee) × tanh((|x| − knee) / (1 − knee))),  otherwise
+ *
+ * The slope is 1 on both sides of the knee, so there is no corner.
+ *
+ * @param x - The sound.
+ * @param knee - Clamped to [0, 1]. With 1 everything above is cut off, with 0 all of it is bent.
+ * @returns A value in [-1, 1].
+ *
+ * @example
+ * softLimit(0.5, 0.8) // 0.5
+ * softLimit(100, 0.8) // 1
+ */
+export const softLimit = (x: number, knee: number): number => {
+  const from = Math.min(1, Math.max(0, knee))
+  const level = Math.abs(x)
+  if (level <= from) return x
+  const room = 1 - from
+  return Math.sign(x) * (room <= 0 ? 1 : Math.min(1, from + room * Math.tanh((level - from) / room)))
+}
