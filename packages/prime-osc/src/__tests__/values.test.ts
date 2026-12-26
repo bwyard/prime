@@ -3,9 +3,12 @@ import { stored, type Functions } from '../../../../tests/values/values'
 import * as osc from '../index'
 
 /** Ten steps of a tenth of a second: six held and four let go. */
-const envelope = (attack: number, decay: number, sustain: number, release: number): readonly number[] =>
+const envelope = (
+  params: osc.AdsrParams,
+  step: (state: osc.AdsrState, params: osc.AdsrParams, gate: boolean) => [number, osc.AdsrState],
+): readonly number[] =>
   Array.from({ length: 10 }, (_, n) => n < 6).reduce<Readonly<{ state: osc.AdsrState; found: readonly number[] }>>(({ state, found }, gate) => {
-    const [value, next] = osc.adsrStep(state, { attack, decay, sustain, release }, gate, 0.1)
+    const [value, next] = step(state, params, gate)
     return { state: next, found: [...found, value, next.elapsed] }
   }, { state: osc.ADSR_IDLE, found: [] }).found
 
@@ -15,7 +18,14 @@ const FUNCTIONS: Functions = {
   lfo_sawtooth: osc.lfoSawtooth,
   lfo_cosine: osc.lfoCosine,
   'osc_step, 100': (phase, freq) => osc.oscStep(phase, freq * 40, 100, osc.lfoSine),
-  'adsr_step, 0.1': envelope,
+  'adsr_step, 0.1': (attack, decay, sustain, release) => envelope({ attack, decay, sustain, release }, (state, params, gate) => osc.adsrStep(state, params, gate, 0.1)),
+  'adsr_curve_step, 0.1': (attack, decay, sustain, release, bend) => envelope({ attack, decay, sustain, release }, (state, params, gate) => osc.adsrCurveStep(state, params, bend * 14, gate, 0.1)),
+  'saw_step, 100': (phase, freq) => osc.sawStep(phase, freq * 60 - 5, 100),
+  'pulse_step, 100': (phase, freq, width) => osc.pulseStep(phase, freq * 60 - 5, 100, width),
+  'triangle_step, 100': (phase, freq) => osc.triangleStep(phase, freq * 60 - 5, 100),
+  exp_curve: osc.expCurve,
+  'exp_curve, 10': (t, bend) => osc.expCurve(t, bend * 10),
+  glide: (from, to, t) => osc.glide(from * 1_000, to * 1_000, t),
 }
 
 const values = stored('prime-osc')

@@ -61,4 +61,17 @@ proptest! {
         prop_assert!(a.abs() >= zone || deadzone(a, zone, curve) == 0.0);
         prop_assert!((deadzone(1.0, zone, curve) - 1.0).abs() < 1e-5);
     }
+
+    #[test]
+    fn a_filter_splits_its_input_and_keeps_what_has_settled(band in level(), low in level(), input in level(), cutoff in numbers(1.0_f32..23_000.0), q in numbers(0.1_f32..20.0)) {
+        let (out, next) = svf_step(SvfState { band, low }, input, cutoff, q, 48_000.0);
+        let size = 1.0 + out.low.abs() + (out.band / q).abs() + out.high.abs();
+        prop_assert!((out.low + out.band / q + out.high - input).abs() < 1e-5 * size);
+        // The outputs lie halfway between the state before and after.
+        prop_assert!((next.band + band - 2.0 * out.band).abs() < 1e-5 * size * (1.0 + q));
+        prop_assert!((next.low + low - 2.0 * out.low).abs() < 1e-5 * size);
+        let settled = SvfState { band: 0.0, low: input };
+        let (out, next) = svf_step(settled, input, cutoff, q, 48_000.0);
+        prop_assert_eq!((out.low, out.band, out.high, next), (input, 0.0, 0.0, settled));
+    }
 }
