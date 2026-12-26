@@ -33,6 +33,9 @@ fn a_short_ring_is_silent_and_the_edges_hold() {
         assert_eq!(delay_read(&line, 3, delay), heard, "{delay}");
     }
     assert_eq!(delay_read(&line, 3 + 8, 2.0), -2.0);
+    // Just past the end is the start.
+    assert_eq!(delay_read(&ring(8, 0, |at| at - 1.0), 8, 1.5), -2.5);
+    assert_eq!(delay_read(&ring(8, 0, |at| at - 1.0), 0, 1.5), -2.5);
 }
 
 #[test]
