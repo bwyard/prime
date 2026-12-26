@@ -665,6 +665,7 @@ dependencies = [
  "prime-signal",
  "prime-spatial",
  "prime-splines",
+ "prime-tempo",
  "prime-voronoi",
  "wasm-bindgen",
  "wasm-bindgen-test",

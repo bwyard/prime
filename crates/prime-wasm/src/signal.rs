@@ -147,3 +147,24 @@ pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
 pub fn deadzone(value: f32, deadzone_size: f32, curve: f32) -> f32 {
     prime_signal::deadzone(value, deadzone_size, curve)
 }
+
+/// Resonant state-variable filter. `band` and `low` are the state after the sample before, 0 and 0 at the start.
+/// Returns `[low, band, high, new_state_band, new_state_low]`.
+///
+/// ```
+/// assert_eq!(*prime_wasm::svf_step(0.0, 0.0, 0.0, 200.0, 0.7, 48_000.0), [0.0; 5]);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn svf_step(
+    band: f32,
+    low: f32,
+    input: f32,
+    cutoff: f32,
+    q: f32,
+    sample_rate: f32,
+) -> Box<[f32]> {
+    let state = prime_signal::SvfState { band, low };
+    let (output, next) = prime_signal::svf_step(state, input, cutoff, q, sample_rate);
+    vec![output.low, output.band, output.high, next.band, next.low].into_boxed_slice()
+}

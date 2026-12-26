@@ -9,9 +9,11 @@
 //! | Rust type              | WASM/JS type                         |
 //! |------------------------|--------------------------------------|
 //! | `f32`                  | `number`                             |
+//! | `f64`                  | `number`                             |
 //! | `(f32, f32)`           | `Float32Array` of length 2           |
 //! | `(f32, f32, f32)`      | `Float32Array` of length 3           |
 //! | `(f32, f32, f32, f32)` | `Float32Array` of length 4           |
+//! | `(f64, f64)`           | `Float64Array` of length 2           |
 //! | `Box<[f32]>`           | `Float32Array`                       |
 //! | `Box<[f64]>`           | `Float64Array`                       |
 //!
@@ -36,6 +38,7 @@ mod sdf;
 mod signal;
 mod spatial;
 mod splines;
+mod tempo;
 mod voronoi;
 
 pub use color::{
@@ -61,7 +64,10 @@ pub use noise::{
     curl_2d, curl_3d, domain_warp_2d, domain_warp_3d, fbm_2d, fbm_3d, perlin_2d, perlin_3d,
     simplex_2d, simplex_3d, value_noise_2d, value_noise_3d, worley_2d,
 };
-pub use osc::{adsr_step, lfo_cosine, lfo_sawtooth, lfo_sine, lfo_square, lfo_triangle};
+pub use osc::{
+    adsr_curve_step, adsr_step, exp_curve, glide, lfo_cosine, lfo_sawtooth, lfo_sine, lfo_square,
+    lfo_triangle, pulse_step, saw_step, triangle_step,
+};
 pub use random::{
     halton_2d, halton_3d, poisson_disk_2d, prng_annulus_uniform, prng_bool, prng_disk_uniform,
     prng_exponential, prng_gaussian, prng_gaussian_pair, prng_next, prng_next_with_entropy,
@@ -73,12 +79,16 @@ pub use sdf::{
 };
 pub use signal::{
     deadzone, low_pass, smoothdamp, smoothdamp_vec2, smoothdamp_vec3, spring, spring_vec2,
-    spring_vec3,
+    spring_vec3, svf_step,
 };
 pub use spatial::frustum_cull_aabb;
 pub use splines::{
     b_spline_cubic, bezier_cubic, bezier_cubic_arc_length, bezier_quadratic, catmull_rom, hermite,
     slerp,
+};
+pub use tempo::{
+    bar_and_beat, beats_at, beats_to_nearest_tick, beats_to_samples, beats_to_seconds,
+    beats_to_ticks, samples_per_beat, samples_to_beats, seconds_to_beats, ticks_to_beats,
 };
 pub use voronoi::{lloyd_relax_step_2d, voronoi_f1_f2_2d, voronoi_nearest_2d};
 
