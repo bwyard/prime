@@ -13,5 +13,10 @@ categories  = ["mathematics", "game-engines"]
 [dependencies]
 glam = { workspace = true }
 
+[dev-dependencies]
+proptest.workspace = true
+random-numbers.workspace = true
+reference-values.workspace = true
+
 [lints]
 workspace = true

@@ -40,6 +40,7 @@ prime/
 │   ├── prime-signal/       # smoothdamp, spring, low_pass, deadzone    ← stub
 │   ├── prime-random/       # Mulberry32 RNG, distributions, Bridson, MC, Halton  ← ACTIVE
 │   ├── prime-interp/       # easing, lerp, smoothstep                  ← stub
+│   ├── prime-tempo/        # beats, seconds, samples, ticks, bars       ← ACTIVE
 │   ├── prime-osc/          # LFO shapes, ADSR envelope                 ← stub
 │   ├── prime-spatial/      # ray tests, AABB, frustum cull             ← stub
 │   └── prime-voronoi/      # Voronoi, Delaunay, Lloyd relaxation       ← stub
@@ -169,12 +170,14 @@ Values from Rust implementation are the reference. If Rust changes, update TS te
 - No serde on any crate until API is stable
 - No async/tokio — all math is synchronous pure functions
 - No publishing to crates.io or npm without Bree — **all packages publish together as a batch, never individually**
+- Tags and published versions come from `main`, never from `dev`. When `dev` is ready, `main` is brought up to date first, with a merge commit
+- No breaking changes and no 2.0.0 without Bree. `VERSIONING.md` says what breaks code and what to do instead
 - No stage-nav before prime-sdf and prime-spatial are complete
 - No web server, HTTP, or networking in any crate
 
 ## Consumer dependency strategy
 
-**Rust crates** — all 14 are on crates.io since 2026-04-05 (1.1.1). A consumer that needs what is on `dev` and not
+**Rust crates** — all but `prime-tempo` are on crates.io since 2026-04-05 (1.1.1). A consumer that needs what is on `dev` and not
 published yet uses a git dependency:
 ```toml
 prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
@@ -196,11 +199,8 @@ When all packages are stable and API-frozen, publish the whole batch to npm/crat
 ```bash
 export PATH="$PATH:/c/Users/bwyar/.cargo/bin"
 
-# Build all
-cargo build --workspace
-
-# Test all
-cargo test --workspace
+# Everything CI wants before a merge: format, lints, tests, dependencies
+cargo xtask check
 
 # Test one crate
 cargo test -p prime-sdf
@@ -208,8 +208,8 @@ cargo test -p prime-sdf
 # Benchmark one crate
 cargo bench -p prime-random
 
-# Clippy
-cargo clippy --workspace --all-targets -- -D warnings
+# All tasks
+cargo xtask
 
 # Docs
 cargo doc -p prime-sdf --open

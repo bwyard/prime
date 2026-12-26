@@ -657,7 +657,8 @@ export const integrateAdaptive = (
  * @param dtInitial - initial step size guess
  * @param tol - error tolerance per step
  * @param f - ODE right-hand side: dy/dt = f(t, y)
- * @returns [finalState, finalTime, stepsTaken]
+ * @returns [finalState, finalTime, stepsTaken]. When `f` grows without end or gives no number, it stops after 100,000
+ * steps, and `finalTime` is before `tEnd`.
  */
 export const rk45Adaptive = (
   state: number,
@@ -702,7 +703,9 @@ export const rk45Adaptive = (
     const k7 = f(t + dtActual, y5)
     const y4 = y + dtActual * (d1 * k1 + d3 * k3 + d4 * k4 + d5 * k5 + d6 * k6 + d7 * k7)
 
-    const error = Math.abs(y5 - y4)
+    const apart = Math.abs(y5 - y4)
+    // Not a number is no step at all, so try a shorter one.
+    const error = Number.isNaN(apart) ? Infinity : apart
 
     if (error <= tol || dtActual <= 1e-10) {
       y = y5
@@ -738,7 +741,6 @@ export const newtonRaphson = (
   tol: number,
   maxIter: number,
 ): [number, number] => {
-  const h = 1e-5
   // ADVANCE-EXCEPTION: convergence loop with bounded iteration
   let x = x0
   for (let i = 0; i < maxIter; i++) {
@@ -746,6 +748,7 @@ export const newtonRaphson = (
     if (Math.abs(fx) < tol) {
       return [x, i]
     }
+    const h = 1e-5 * Math.max(1, Math.abs(x))
     const dfx = (f(x + h) - f(x - h)) / (2 * h)
     if (Math.abs(dfx) < 1e-12) {
       return [x, i]

@@ -11,7 +11,12 @@ keywords    = ["diffusion", "reaction-diffusion", "cellular-automata", "simulati
 categories  = ["mathematics", "game-engines"]
 
 [dependencies]
-prime-random = { path = "../prime-random", version = "1.2.0" }
+prime-random.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+random-numbers.workspace = true
+reference-values.workspace = true
 
 [lints]
 workspace = true

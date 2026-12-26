@@ -9,3 +9,6 @@
 # "Desktop development with C++" to get the Windows SDK + link.exe.
 #
 # After installing, no config change needed — cargo test will just work.
+
+[alias]
+xtask = "run --locked --package xtask --"

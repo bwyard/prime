@@ -10,7 +10,7 @@ walks through the code and PR before merging — intended to build Rust fluency.
 ## Branch strategy
 
 ```
-main   ← major releases only (merged from dev)
+main   ← releases only (merged from dev), see VERSIONING.md
 dev    ← all PRs land here
 feature/phase-N-<crate>  ← one branch per phase
 ```
@@ -28,6 +28,7 @@ feature/phase-N-<crate>  ← one branch per phase
 | `prime-interp` | Easing functions, lerp, smoothstep, remap, pingpong | ✅ Done — 48 tests |
 | `prime-signal` | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | ✅ Done — 36 tests |
 | `prime-osc` | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | ✅ Done — 34 tests |
+| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo | ✅ Done — 26 tests |
 | `prime-noise` | Perlin, Simplex, FBM, Worley, curl noise (2D/3D) | ✅ Done — 74 tests |
 | `prime-color` | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | ✅ Done — 70 tests |
 | `prime-splines` | Bézier, Catmull-Rom, B-spline, slerp, arc-length | ✅ Done — 56 tests |
@@ -69,6 +70,7 @@ prime-random  ──► prime-diffusion, prime-noise, prime-dynamics (seeded sam
 prime-interp  ──► SCORE (lerp/easing), stage-loop
 prime-signal  ──► SCORE (smoothdamp), stage-ai
 prime-osc     ──► SCORE (LFO/ADSR)
+prime-tempo   ──► SCORE, synth deck (beats, samples, ticks)
 prime-sdf ✅  ──► FORM (already live)
 prime-spatial ──► FORM, stage-nav
 prime-splines ──► FORM, stage-nav

@@ -67,10 +67,11 @@ let distance = smooth_union(ball, block, 0.1);
 | **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 24 |
 | **prime-dynamics** | Euler/RK4/RK45, Lorenz, Lotka-Volterra, SIR, Gray-Scott, L-systems, integration, root finding | 22 | 94 |
 | **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 44 |
+| **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 26 |
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
 | **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 127 | 0 |
 
-**744 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
+**893 Rust tests. 800+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
@@ -178,21 +179,14 @@ docs/
 ## Building
 
 ```bash
-# Build all crates
-cargo build --workspace
-
-# Test all
-cargo test --workspace
-
-# Benchmark prime-random
+cargo xtask tools        # the tools the checks need, once per computer
+cargo xtask hooks        # run the checks before every commit
+cargo xtask check        # format, lints, tests, dependencies
 cargo bench -p prime-random
-
-# Clippy (CI-level strictness)
-cargo clippy --workspace --all-targets -- -D warnings
-
-# TypeScript tests
-npx vitest run
+pnpm lint && pnpm typecheck && pnpm test
 ```
+
+`cargo xtask` alone lists every task. What the tests cover, and how, is in [TESTING.md](TESTING.md). When which version number goes up, and what we promise about it, is in [VERSIONING.md](VERSIONING.md).
 
 ## License
 

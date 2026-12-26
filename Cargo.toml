@@ -1,27 +1,31 @@
 [workspace]
-members = [
-    # PRIME — pure math foundation
-    "crates/prime-sdf",
-    "crates/prime-noise",
-    "crates/prime-color",
-    "crates/prime-splines",
-    "crates/prime-signal",
-    "crates/prime-random",
-    "crates/prime-interp",
-    "crates/prime-osc",
-    "crates/prime-spatial",
-    "crates/prime-voronoi",
-    "crates/prime-diffusion",
-    "crates/prime-dynamics",
-    "crates/prime-render",
-    "crates/prime-wasm",
-    # Tests the examples in README.md, not published
-    "tests/readme",
-]
+# `tests/readme` runs the examples in README.md, `tests/values` compares results with stored ones.
+members = ["crates/*", "tests/*", "xtask"]
 resolver = "3"
 
 [workspace.dependencies]
-glam      = "0.32"
+prime-color = { path = "crates/prime-color", version = "1.2.0" }
+prime-diffusion = { path = "crates/prime-diffusion", version = "1.2.0" }
+prime-dynamics = { path = "crates/prime-dynamics", version = "1.2.0" }
+prime-interp = { path = "crates/prime-interp", version = "1.2.0" }
+prime-noise = { path = "crates/prime-noise", version = "1.2.0" }
+prime-osc = { path = "crates/prime-osc", version = "1.2.0" }
+prime-random = { path = "crates/prime-random", version = "1.2.0" }
+prime-sdf = { path = "crates/prime-sdf", version = "1.2.0" }
+prime-signal = { path = "crates/prime-signal", version = "1.2.0" }
+prime-spatial = { path = "crates/prime-spatial", version = "1.2.0" }
+prime-splines = { path = "crates/prime-splines", version = "1.2.0" }
+prime-voronoi = { path = "crates/prime-voronoi", version = "1.2.0" }
+reference-values = { path = "tests/values" }
+random-numbers = { path = "tests/numbers" }
+anyhow = "1.0"
+proptest = "1.12"
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+toml = { version = "1.2", default-features = false, features = ["parse", "serde", "std"] }
+# Its types are in public functions, so a new one breaks code. See VERSIONING.md.
+glam      = "0.34"
 criterion = { version = "0.8", features = ["html_reports"] }
 
 [workspace.package]

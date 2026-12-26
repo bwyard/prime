@@ -16,18 +16,18 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 wasm-bindgen = "0.2"
 glam         = { workspace = true }
-prime-noise    = { path = "../prime-noise",    version = "1.2.0" }
-prime-color    = { path = "../prime-color",    version = "1.2.0" }
-prime-sdf      = { path = "../prime-sdf",      version = "1.2.0" }
-prime-interp   = { path = "../prime-interp",   version = "1.2.0" }
-prime-signal   = { path = "../prime-signal",   version = "1.2.0" }
-prime-random   = { path = "../prime-random",   version = "1.2.0" }
-prime-osc      = { path = "../prime-osc",      version = "1.2.0" }
-prime-spatial  = { path = "../prime-spatial",  version = "1.2.0" }
-prime-splines  = { path = "../prime-splines",  version = "1.2.0" }
-prime-dynamics = { path = "../prime-dynamics", version = "1.2.0" }
-prime-diffusion = { path = "../prime-diffusion", version = "1.2.0" }
-prime-voronoi  = { path = "../prime-voronoi",  version = "1.2.0" }
+prime-noise.workspace = true
+prime-color.workspace = true
+prime-sdf.workspace = true
+prime-interp.workspace = true
+prime-signal.workspace = true
+prime-random.workspace = true
+prime-osc.workspace = true
+prime-spatial.workspace = true
+prime-splines.workspace = true
+prime-dynamics.workspace = true
+prime-diffusion.workspace = true
+prime-voronoi.workspace = true
 
 [dev-dependencies]
 wasm-bindgen-test = "0.3"
