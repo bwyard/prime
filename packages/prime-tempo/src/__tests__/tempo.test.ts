@@ -78,12 +78,12 @@ describe('values worked out by hand', () => {
   })
 
   it('a moment too close to the bar line to tell apart belongs to the next bar', () => {
-    expect(barAndBeat(-1e-20, 4)).toEqual([-0, 0])
+    expect(barAndBeat(-1e-20, 4)).toEqual([0, 0])
   })
 
   it('a zero has the sign it has in Rust', () => {
-    expect(barAndBeat(-4, 4)).toEqual([-1, -0])
-    expect(barAndBeat(-0, 4)).toEqual([0, -0])
+    expect(barAndBeat(-4, 4)).toEqual([-1, 0])
+    expect(barAndBeat(-0, 4)).toEqual([0, 0])
     expect(beatsToNearestTick(-0.5, 1)).toBe(0)
     expect(beatsToNearestTick(-0, 1)).toBe(-0)
   })

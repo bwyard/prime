@@ -160,8 +160,6 @@ const remainder = (beats: number, length: number): number => {
  * @remarks
  *   bar = ⌊beats / beatsPerBar⌋, beat = beats − bar × beatsPerBar
  *
- * A zero can be `-0`, as in Rust. `===` sees no difference, `Object.is` does.
- *
  * @param beats - Beats since the start, also below 0
  * @param beatsPerBar - Length of a bar in beats, above 0
  * @returns `[bar, beat]`, where `bar` is a whole number and `0 ≤ beat < beatsPerBar`
@@ -174,7 +172,8 @@ export const barAndBeat = (beats: number, beatsPerBar: number): [number, number]
   const left = remainder(beats, beatsPerBar)
   // A tiny step before a bar line is rounded onto it, and then belongs to the next bar.
   const beat = left < beatsPerBar ? left : 0
-  return [Math.round((beats - beat) / beatsPerBar), beat]
+  // Adding 0 turns -0 into 0.
+  return [Math.round((beats - beat) / beatsPerBar) + 0, beat + 0]
 }
 
 /**

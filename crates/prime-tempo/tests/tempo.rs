@@ -61,6 +61,17 @@ fn a_moment_too_close_to_the_bar_line_to_tell_apart_belongs_to_the_next_bar() {
 }
 
 #[test]
+fn a_bar_line_is_at_plain_zero() {
+    // −0 equals 0, but is shown as "-0".
+    let places = [-4.0, -0.0, -1e-20].map(|beats| bar_and_beat(beats, 4.0));
+    assert!(
+        places.iter().all(|(bar, beat)| {
+            (*bar != 0.0 || bar.is_sign_positive()) && beat.is_sign_positive()
+        })
+    );
+}
+
+#[test]
 fn halfway_between_two_ticks_is_the_later_one() {
     let ticks = [-1.5, -0.5, 0.5, 2.5].map(|beats| beats_to_nearest_tick(beats, 1.0));
     assert_eq!(ticks, [-1.0, 0.0, 1.0, 3.0]);

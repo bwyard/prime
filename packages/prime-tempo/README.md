@@ -31,8 +31,7 @@ const to = Math.ceil(beatsToTicks(samplesToBeats(12_000, 120, 48_000), 24)) // 1
 
 ## Precision
 
-Both versions count with 64 bits, and the tests compare them bit for bit. A zero can be `-0` where it is in Rust, for
-example `barAndBeat(-4, 4)`: `===` sees no difference, `Object.is` does.
+Both versions count with 64 bits, and the tests compare them bit for bit.
 
 ## License
 
