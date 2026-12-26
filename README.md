@@ -71,7 +71,7 @@ let distance = smooth_union(ball, block, 0.1);
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
 | **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 127 | 0 |
 
-**770 Rust tests. 500+ TypeScript tests. Zero `&mut` violations.**
+**893 Rust tests. 800+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 

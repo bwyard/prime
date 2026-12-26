@@ -7,6 +7,7 @@ use prime_tempo::{
     beats_to_ticks, samples_per_beat, samples_to_beats, seconds_to_beats, ticks_to_beats,
 };
 use proptest::prelude::*;
+use random_numbers::numbers;
 
 /// About a day of music at a normal tempo, on both sides of the start.
 const FAR: f64 = 200_000.0;
@@ -90,17 +91,17 @@ fn blocks_find_every_tick_of_a_song_once() {
 
 proptest! {
     #[test]
-    fn seconds_and_back_give_the_same_beats(beats in -FAR..FAR, bpm in 1.0..1_000.0) {
+    fn seconds_and_back_give_the_same_beats(beats in numbers(-FAR..FAR), bpm in numbers(1.0..1_000.0)) {
         prop_assert!(close(seconds_to_beats(beats_to_seconds(beats, bpm), bpm), beats));
     }
 
     #[test]
-    fn samples_and_back_give_the_same_beats(beats in -FAR..FAR, bpm in 1.0..1_000.0, rate in 8_000.0..192_000.0) {
+    fn samples_and_back_give_the_same_beats(beats in numbers(-FAR..FAR), bpm in numbers(1.0..1_000.0), rate in numbers(8_000.0..192_000.0)) {
         prop_assert!(close(samples_to_beats(beats_to_samples(beats, bpm, rate), bpm, rate), beats));
     }
 
     #[test]
-    fn samples_and_seconds_agree(beats in -FAR..FAR, bpm in 1.0..1_000.0, rate in 8_000.0..192_000.0) {
+    fn samples_and_seconds_agree(beats in numbers(-FAR..FAR), bpm in numbers(1.0..1_000.0), rate in numbers(8_000.0..192_000.0)) {
         prop_assert!(close(beats_to_samples(beats, bpm, rate), beats_to_seconds(beats, bpm) * rate));
     }
 
@@ -111,14 +112,14 @@ proptest! {
     }
 
     #[test]
-    fn the_nearest_tick_is_at_most_half_a_tick_away(beats in -FAR..FAR, per_beat in 1.0..9_600.0) {
+    fn the_nearest_tick_is_at_most_half_a_tick_away(beats in numbers(-FAR..FAR), per_beat in numbers(1.0..9_600.0)) {
         let tick = beats_to_nearest_tick(beats, per_beat);
         prop_assert_eq!(tick, tick.floor());
         prop_assert!((tick - beats_to_ticks(beats, per_beat)).abs() <= 0.5);
     }
 
     #[test]
-    fn a_place_in_a_bar_leads_back_to_the_beat(beats in -FAR..FAR, per_bar in 0.25..64.0) {
+    fn a_place_in_a_bar_leads_back_to_the_beat(beats in numbers(-FAR..FAR), per_bar in numbers(0.25..64.0)) {
         let (bar, beat) = bar_and_beat(beats, per_bar);
         prop_assert_eq!(bar, bar.floor());
         prop_assert!((0.0..per_bar).contains(&beat));

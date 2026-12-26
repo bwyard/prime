@@ -335,9 +335,6 @@ pub fn srgb_to_hsl(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
         60.0 * ((r - g) / delta + 4.0)
     };
 
-    // Ensure h is in [0, 360)
-    let h = if h < 0.0 { h + 360.0 } else { h };
-
     (h, s, l)
 }
 

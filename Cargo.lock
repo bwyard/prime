@@ -525,12 +525,20 @@ dependencies = [
 [[package]]
 name = "prime-color"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-diffusion"
 version = "1.2.0"
 dependencies = [
  "prime-random",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
@@ -538,25 +546,46 @@ name = "prime-dynamics"
 version = "1.2.0"
 dependencies = [
  "criterion",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
 name = "prime-interp"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-noise"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-osc"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-random"
 version = "1.2.0"
 dependencies = [
  "criterion",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
@@ -568,6 +597,9 @@ name = "prime-sdf"
 version = "1.2.0"
 dependencies = [
  "glam",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
@@ -575,21 +607,35 @@ name = "prime-signal"
 version = "1.2.0"
 dependencies = [
  "glam",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
 name = "prime-spatial"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-splines"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "random-numbers",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-tempo"
 version = "1.2.0"
 dependencies = [
  "proptest",
+ "random-numbers",
 ]
 
 [[package]]
@@ -597,6 +643,9 @@ name = "prime-voronoi"
 version = "1.2.0"
 dependencies = [
  "criterion",
+ "proptest",
+ "random-numbers",
+ "reference-values",
 ]
 
 [[package]]
@@ -705,6 +754,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "random-numbers"
+version = "0.0.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
 name = "rayon"
 version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -733,6 +789,13 @@ dependencies = [
  "prime-random",
  "prime-sdf",
  "prime-signal",
+]
+
+[[package]]
+name = "reference-values"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

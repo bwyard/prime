@@ -1,6 +1,6 @@
 [workspace]
-# `tests/readme` runs the examples in README.md.
-members = ["crates/*", "tests/readme", "xtask"]
+# `tests/readme` runs the examples in README.md, `tests/values` compares results with stored ones.
+members = ["crates/*", "tests/*", "xtask"]
 resolver = "3"
 
 [workspace.dependencies]
@@ -16,8 +16,11 @@ prime-signal = { path = "crates/prime-signal", version = "1.2.0" }
 prime-spatial = { path = "crates/prime-spatial", version = "1.2.0" }
 prime-splines = { path = "crates/prime-splines", version = "1.2.0" }
 prime-voronoi = { path = "crates/prime-voronoi", version = "1.2.0" }
+reference-values = { path = "tests/values" }
+random-numbers = { path = "tests/numbers" }
 anyhow = "1.0"
 proptest = "1.12"
+serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 toml = { version = "1.2", default-features = false, features = ["parse", "serde", "std"] }
