@@ -27,6 +27,7 @@
 - The crates are built and tested with the newest stable Rust. Older versions may work, but nothing checks them
 - The examples in every README are correct, and run as tests
 - Every crate contains the MIT license
+- **prime-sdf, prime-signal:** the vectors in their functions are those of glam 0.34. A program that passes its own needs glam 0.34 too
 
 ### TypeScript
 
