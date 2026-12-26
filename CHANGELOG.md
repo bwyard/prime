@@ -27,7 +27,7 @@
 - The crates are built and tested with the newest stable Rust. Older versions may work, but nothing checks them
 - The examples in every README are correct, and run as tests
 - Every crate contains the MIT license
-- **prime-sdf, prime-signal:** they accept glam 0.32, 0.33 and 0.34
+- **prime-sdf, prime-signal:** the vectors in their functions are those of glam 0.34. A program that passes its own needs glam 0.34 too. That breaks code in a minor version, once, because no other project on crates.io uses these two
 - `VERSIONING.md` says which version number goes up when, and what breaks code
 
 ### TypeScript
