@@ -27,6 +27,7 @@ prime-spatial.workspace = true
 prime-splines.workspace = true
 prime-dynamics.workspace = true
 prime-diffusion.workspace = true
+prime-tempo.workspace = true
 prime-voronoi.workspace = true
 
 [dev-dependencies]

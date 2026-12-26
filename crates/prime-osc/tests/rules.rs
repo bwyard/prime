@@ -45,4 +45,41 @@ proptest! {
         }
         prop_assert!((lfo_cosine(phase) - lfo_sine(phase + 0.25)).abs() < 1e-4);
     }
+
+    #[test]
+    fn a_band_limited_wave_stays_in_bounds_and_moves_by_its_step(phase in numbers(0.0_f32..1.0), freq in numbers(-10_000.0_f32..60_000.0), width in numbers(-0.5_f32..1.5)) {
+        let step = (freq / RATE).clamp(0.0, 0.5);
+        for (y, next) in [saw_step(phase, freq, RATE), pulse_step(phase, freq, RATE, width), triangle_step(phase, freq, RATE)] {
+            prop_assert!((0.0..1.0).contains(&next) && (next - (phase + step)).rem_euclid(1.0).min((phase + step - next).rem_euclid(1.0)) < 1e-6);
+            prop_assert!(y.is_finite() && y.abs() < 2.001, "{y}");
+        }
+        prop_assert!(triangle_step(phase, freq, RATE).0.abs() < 1.001);
+    }
+
+    #[test]
+    fn a_curve_only_rises_and_stays_above_the_line(a in numbers(-0.5_f32..1.5), b in numbers(-0.5_f32..1.5), bend in numbers(-1.0_f32..40.0)) {
+        prop_assert!(exp_curve(a.min(b), bend) <= exp_curve(a.max(b), bend) + 1e-6);
+        prop_assert!(exp_curve(a, bend) >= a.clamp(0.0, 1.0) - 1e-6 && exp_curve(a, bend) <= 1.0 + 1e-6);
+    }
+
+    #[test]
+    fn a_glide_is_the_same_way_back(from in numbers(20.0_f32..20_000.0), to in numbers(20.0_f32..20_000.0), t in numbers(0.0_f32..1.0)) {
+        let here = glide(from, to, t);
+        prop_assert!((here / glide(to, from, 1.0 - t) - 1.0).abs() < 1e-4);
+        prop_assert!(here >= from.min(to) * 0.9999 && here <= from.max(to) * 1.0001);
+    }
+
+    #[test]
+    fn an_envelope_stays_between_nothing_and_all(attack in numbers(0.0_f32..0.5), decay in numbers(0.0_f32..0.5), sustain in numbers(0.0_f32..1.0), release in numbers(0.0_f32..0.5), bend in numbers(0.0_f32..20.0)) {
+        let params = AdsrParams { attack, decay, sustain, release };
+        let mut state = AdsrState::IDLE;
+        for n in 0..40 {
+            let (bent, next) = adsr_curve_step(state, &params, bend, n < 25, 0.05);
+            let (plain, plain_next) = adsr_step(state, &params, n < 25, 0.05);
+            prop_assert!((-1e-6..=1.0 + 1e-6).contains(&bent) && bent <= plain + 1e-6);
+            prop_assert_eq!((next.stage, next.elapsed), (plain_next.stage, plain_next.elapsed));
+            state = next;
+        }
+        prop_assert_eq!(state, AdsrState::IDLE);
+    }
 }

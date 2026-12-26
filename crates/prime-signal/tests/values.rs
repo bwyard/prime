@@ -1,6 +1,6 @@
 //! Every function for many numbers, next to what it was. The TypeScript package is tested with the same file.
 
-use prime_signal::{deadzone, high_pass, low_pass, smoothdamp, spring};
+use prime_signal::{SvfState, deadzone, high_pass, low_pass, smoothdamp, spring, svf_step};
 use reference_values::{Case, cases, check};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -39,6 +39,36 @@ fn the_results_are_what_they_were() {
             "deadzone",
             cases(32, -0.5, 1.25, |[value, zone, curve]| {
                 vec![deadzone(value, zone, curve)]
+            }),
+        ),
+        // The cutoff from below 0 to above half the sample rate.
+        (
+            "svf_step, 100",
+            cases(48, -0.5, 1.0, |[band, low, input, cutoff, q]| {
+                let (out, next) =
+                    svf_step(SvfState { band, low }, input, cutoff * 60.0, q * 4.0, 100.0);
+                vec![out.low, out.band, out.high, next.band, next.low]
+            }),
+        ),
+        (
+            "svf_step, 48000",
+            cases(24, 0.0, 1.0, |[pitch, cutoff, q]| {
+                (0..64)
+                    .scan(SvfState::REST, |state, n| {
+                        let input = if (n as f32 * pitch * 0.25).fract() < 0.5 {
+                            1.0
+                        } else {
+                            -1.0
+                        };
+                        let cutoff = cutoff * 10_000.0 + 20.0;
+                        let (out, next) = svf_step(*state, input, cutoff, q * 8.0 + 0.5, 48_000.0);
+                        *state = next;
+                        Some([out.low, out.band, out.high])
+                    })
+                    .skip(48)
+                    .step_by(8)
+                    .flatten()
+                    .collect()
             }),
         ),
     ]);
