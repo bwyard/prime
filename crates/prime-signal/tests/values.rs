@@ -1,18 +1,68 @@
 //! Every function for many numbers, next to what it was. The TypeScript package is tested with the same file.
 
-use prime_signal::{SvfState, deadzone, high_pass, low_pass, smoothdamp, spring, svf_step};
+use prime_signal::*;
 use reference_values::{Case, cases, check};
-use std::collections::BTreeMap;
 use std::path::Path;
 
 fn pair((a, b): (f32, f32)) -> Vec<f32> {
     vec![a, b]
 }
 
+fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "ladder_step, 100",
+            cases(48, -0.5, 1.0, |[s1, s2, s4, input, cutoff, resonance]| {
+                let state = LadderState {
+                    stages: [s1, s2, 0.25, s4],
+                };
+                let (out, next) =
+                    ladder_step(state, input * 4.0, cutoff * 60.0, resonance * 1.5, 100.0);
+                [vec![out.low_12, out.low_24], next.stages.to_vec()].concat()
+            }),
+        ),
+        // A click, and then the ladder ringing by itself.
+        (
+            "ladder_step, 48000",
+            cases(24, 0.0, 1.0, |[cutoff, resonance]| {
+                (0..64)
+                    .scan(LadderState::REST, |state, n| {
+                        let input = if n == 0 { 1.0 } else { 0.0 };
+                        let cutoff = cutoff * 10_000.0 + 20.0;
+                        let (out, next) =
+                            ladder_step(*state, input, cutoff, resonance * 1.25, 48_000.0);
+                        *state = next;
+                        Some([out.low_12, out.low_24])
+                    })
+                    .skip(48)
+                    .step_by(8)
+                    .flatten()
+                    .collect()
+            }),
+        ),
+        (
+            "delay_read",
+            cases(48, -0.5, 1.0, |[a, b, c, d, e, delay]| {
+                vec![delay_read(&[a, b, c, d, e, 0.5], 7, delay * 5.0)]
+            }),
+        ),
+        (
+            "fold_step",
+            cases(48, -1.0, 1.0, |[previous, input]| {
+                vec![fold_step(previous * 4.0, input * 4.0)]
+            }),
+        ),
+        (
+            "soft_limit",
+            cases(48, -2.0, 2.0, |[x, knee]| vec![soft_limit(x, knee)]),
+        ),
+    ]
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let some = |function: fn([f32; 5]) -> Vec<f32>| -> Vec<Case> { cases(32, 0.0, 2.0, function) };
-    let now = BTreeMap::from([
+    let now = Vec::from([
         (
             "smoothdamp",
             some(|[at, to, velocity, time, dt]| pair(smoothdamp(at, to, velocity, time, dt))),
@@ -71,7 +121,10 @@ fn the_results_are_what_they_were() {
                     .collect()
             }),
         ),
-    ]);
+    ])
+    .into_iter()
+    .chain(ladder_and_shapes())
+    .collect();
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),
         &now,

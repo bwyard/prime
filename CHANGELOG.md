@@ -1,5 +1,13 @@
 # prime — Changelog
 
+## Unreleased (1.3.0)
+
+### Features
+
+- **prime-osc:** band-limited hard sync (`sync_saw_step`, `sync_pulse_step`), and note numbers to frequencies and back (`note_to_freq`, `freq_to_note`)
+- **prime-signal:** a ladder low-pass with 12 and 24 dB outputs (`ladder_step`), reading a delay line between two samples (`delay_read`), a wave folder with fewer false tones (`fold_step`) and a soft limit (`soft_limit`)
+- **prime-wasm:** all of the above
+
 ## 1.2.0
 
 ### Features

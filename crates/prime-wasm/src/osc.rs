@@ -182,3 +182,56 @@ pub fn exp_curve(t: f32, bend: f32) -> f32 {
 pub fn glide(from: f32, to: f32, t: f32) -> f32 {
     prime_osc::glide(from, to, t)
 }
+
+/// Band-limited sawtooth with hard sync, `ratio` times as fast as the pitch. Returns `[sample, new_phase]`.
+///
+/// ```
+/// let wave = prime_wasm::sync_saw_step(0.49, 480.0, 2.5, 48_000.0);
+/// assert!((wave[0] + 0.4).abs() < 1e-4 && (wave[1] - 0.5).abs() < 1e-6);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn sync_saw_step(phase: f32, freq: f32, ratio: f32, sample_rate: f32) -> Box<[f32]> {
+    let (sample, next) = prime_osc::sync_saw_step(phase, freq, ratio, sample_rate);
+    vec![sample, next].into_boxed_slice()
+}
+
+/// Band-limited pulse wave with hard sync, `ratio` times as fast as the pitch. Returns `[sample, new_phase]`.
+///
+/// ```
+/// assert_eq!(prime_wasm::sync_pulse_step(0.49, 480.0, 2.5, 48_000.0, 0.5)[0], 1.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn sync_pulse_step(
+    phase: f32,
+    freq: f32,
+    ratio: f32,
+    sample_rate: f32,
+    width: f32,
+) -> Box<[f32]> {
+    let (sample, next) = prime_osc::sync_pulse_step(phase, freq, ratio, sample_rate, width);
+    vec![sample, next].into_boxed_slice()
+}
+
+/// Frequency of a note number, where 69 is A4 at 440 Hz.
+///
+/// ```
+/// assert_eq!(prime_wasm::note_to_freq(69.0), 440.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn note_to_freq(note: f32) -> f32 {
+    prime_osc::note_to_freq(note)
+}
+
+/// Note number of a frequency.
+///
+/// ```
+/// assert_eq!(prime_wasm::freq_to_note(880.0), 81.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn freq_to_note(freq: f32) -> f32 {
+    prime_osc::freq_to_note(freq)
+}
