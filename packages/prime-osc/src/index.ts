@@ -397,3 +397,119 @@ export const adsrCurveStep = (
 
   return [sustain, { stage: 'sustain', value: sustain, elapsed: state.elapsed + dt }]
 }
+
+// ── Hard sync ────────────────────────────────────────────────────────────────
+
+/** Phase and step of the slow wave, how many turns of the fast one fit into one of it, and how many are over. */
+type Synced = Readonly<{ next: number; step: number; ratio: number; along: number; last: number; end: number }>
+
+const synced = (phase: number, freq: number, wanted: number, sampleRate: number): Synced => {
+  const step = phaseStep(freq, sampleRate)
+  const next = turn(phase + step)
+  const ratio = Math.min(Math.max(wanted, 1), 0.5 / Math.max(step, 2 ** -23))
+  const last = Math.ceil(ratio) - 1
+  return { next, step, ratio, along: next * ratio, last, end: ratio - last }
+}
+
+/** Rounds off upward jumps of height 2, which are `at` in every turn of the fast wave from `first` to `last`. */
+const syncRounding = ({ step: slow, ratio, along }: Synced, at: number, first: number, last: number): number => {
+  const step = slow * ratio
+  if (step <= 0 || first > last) return 0
+  // Counted in whole turns, so that rounding cannot add or lose a jump.
+  const behind = Math.floor(along - at)
+  const ahead = behind + 1
+  const near = (distance: number): number => blepResidual(distance / step)
+  const within = (count: number, distance: number): number => count >= first && count <= last ? near(distance) : 0
+  // Those in this turn of the slow wave, the first of its next turn, and the last of the one before.
+  return within(ahead, ahead + at - along) + near(ratio - along + first + at)
+    - within(behind, along - behind - at) - near(along + ratio - last - at)
+}
+
+/**
+ * Sawtooth with hard sync: one at `ratio` times the pitch that starts again with every turn of the pitch itself.
+ *
+ * The pitch stays, and `ratio` moves the overtones. Turning it while the note sounds gives the known sync sweep.
+ *
+ * @remarks
+ *   d = freq / sampleRate,  newPhase = frac(phase + d),  p = newPhase × ratio
+ *   y = 2 × frac(p) − 1, with every jump rounded off as in {@link sawStep}, less its mean
+ *
+ * The last turn only gets to `e = ratio − ⌈ratio⌉ + 1`, so the jump at the start has the height 2e, and the mean is
+ * (e² − e) / ratio.
+ *
+ * @param phase - Current phase in [0, 1).
+ * @param freq - Frequency in Hz. Below 0 counts as 0, above half the sample rate as half.
+ * @param ratio - How many times faster the saw is. Below 1 counts as 1, which is {@link sawStep}. `ratio × freq` above
+ *   half the sample rate counts as half. High up, false tones become as loud as overtones: at 48 kHz, stay below about
+ *   9 kHz.
+ * @param sampleRate - Sample rate in Hz.
+ * @returns `[sample, newPhase]` — thread `newPhase` into the next call.
+ *
+ * @example
+ * syncSawStep(0.49, 480, 2.5, 48_000) // ≈ [-0.4, 0.5]
+ */
+export const syncSawStep = (phase: number, freq: number, ratio: number, sampleRate: number): [number, number] => {
+  const wave = synced(phase, freq, ratio, sampleRate)
+  const { next, step, along, last, end } = wave
+  const mean = (end * end - end) / wave.ratio
+  const plain = 2 * (along - Math.floor(along)) - 1
+  return [plain - syncRounding(wave, 0, 1, last) - end * polyBlep(next, step) - mean, next]
+}
+
+/**
+ * Pulse wave with hard sync: one at `ratio` times the pitch that starts again with every turn of the pitch itself.
+ *
+ * @remarks
+ *   d = freq / sampleRate,  newPhase = frac(phase + d),  p = newPhase × ratio
+ *   y = square(frac(p), width), with every jump rounded off as in {@link pulseStep}
+ *
+ * The mean is not 0, and it moves with `ratio` and `width`.
+ *
+ * @param phase - Current phase in [0, 1).
+ * @param freq - Frequency in Hz, as in {@link syncSawStep}.
+ * @param ratio - How many times faster the pulse is, as in {@link syncSawStep}. With 1 it is {@link pulseStep}.
+ * @param sampleRate - Sample rate in Hz.
+ * @param width - Share of a turn that is up, clamped to [0.001, 0.999]. 0.5 is a square wave.
+ * @returns `[sample, newPhase]` — thread `newPhase` into the next call.
+ *
+ * @example
+ * syncPulseStep(0.49, 480, 2.5, 48_000, 0.5) // ≈ [1, 0.5]
+ */
+export const syncPulseStep = (phase: number, freq: number, ratio: number, sampleRate: number, width: number): [number, number] => {
+  const wave = synced(phase, freq, ratio, sampleRate)
+  const { next, step, along, last, end } = wave
+  const up = Math.min(0.999, Math.max(0.001, width))
+  const plain = along - Math.floor(along) < up ? 1 : -1
+  // Where the last turn ends before it falls, it is still up and there is no jump at the start.
+  const [lastFall, start] = end > up ? [last, polyBlep(next, step)] : [last - 1, 0]
+  return [plain + syncRounding(wave, 0, 1, last) - syncRounding(wave, up, 0, lastFall) + start, next]
+}
+
+// ── Notes ────────────────────────────────────────────────────────────────────
+
+/**
+ * Frequency of a note number, tuned to A4 = 440 Hz in equal steps.
+ *
+ * @remarks f = 440 × 2^((note − 69) / 12)
+ *
+ * @param note - Note number as in MIDI. Numbers between two notes are fine: 0.01 is one cent.
+ * @returns Frequency in Hz.
+ *
+ * @example
+ * noteToFreq(69) // 440
+ * noteToFreq(60) // ≈ 261.6256
+ */
+export const noteToFreq = (note: number): number => 440 * 2 ** ((note - 69) / 12)
+
+/**
+ * Note number of a frequency, the way back from {@link noteToFreq}.
+ *
+ * @remarks note = 69 + 12 × log2(f / 440)
+ *
+ * @param freq - Frequency in Hz. 0 and less gives the note of the smallest positive number in Rust, about -1549.
+ * @returns Note number, which can lie between two notes.
+ *
+ * @example
+ * freqToNote(880) // 81
+ */
+export const freqToNote = (freq: number): number => 69 + 12 * Math.log2(Math.max(freq, 2 ** -126) / 440)

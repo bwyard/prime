@@ -3,7 +3,7 @@
 use crate::{lfo_square, lfo_triangle};
 
 /// Distance from the smoothed jump to the sharp one, `t` samples away from it.
-fn blep_residual(t: f32) -> f32 {
+pub(crate) fn blep_residual(t: f32) -> f32 {
     if t >= 2.0 {
         0.0
     } else if t >= 1.0 {
@@ -16,7 +16,7 @@ fn blep_residual(t: f32) -> f32 {
 /// Correction that rounds off an upward jump of height 2 at phase 0 (four-sample PolyBLEP).
 ///
 /// `step` is the phase advance per sample.
-fn poly_blep(phase: f32, step: f32) -> f32 {
+pub(crate) fn poly_blep(phase: f32, step: f32) -> f32 {
     if step <= 0.0 {
         return 0.0;
     }
@@ -48,7 +48,7 @@ fn turn_forward(x: f32) -> f32 {
     }
 }
 
-fn phase_step(freq: f32, sample_rate: f32) -> f32 {
+pub(crate) fn phase_step(freq: f32, sample_rate: f32) -> f32 {
     (freq / sample_rate.max(1.0)).clamp(0.0, 0.5)
 }
 

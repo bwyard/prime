@@ -77,6 +77,32 @@ fn the_results_are_what_they_were() {
             }),
         ),
         (
+            "sync_saw_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, ratio]| {
+                pair(sync_saw_step(phase, freq * 60.0 - 5.0, ratio * 8.0, 100.0))
+            }),
+        ),
+        (
+            "sync_pulse_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, ratio, width]| {
+                pair(sync_pulse_step(
+                    phase,
+                    freq * 60.0 - 5.0,
+                    ratio * 8.0,
+                    100.0,
+                    width,
+                ))
+            }),
+        ),
+        (
+            "note_to_freq",
+            cases(24, 0.0, 1.0, |[note]| vec![note_to_freq(note * 100.0)]),
+        ),
+        (
+            "freq_to_note",
+            cases(24, 0.0, 1.0, |[freq]| vec![freq_to_note(freq * 1_000.0)]),
+        ),
+        (
             "exp_curve",
             cases(48, -0.25, 1.25, |[t, bend]| vec![exp_curve(t, bend)]),
         ),
