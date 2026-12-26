@@ -9,6 +9,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `lfo_sine` / `lfo_cosine` / `lfo_triangle` / `lfo_sawtooth` / `lfo_square` — LFO shapes from a phase value
 - `osc_step` — advance phase by one sample, returns `(sample, next_phase)`
 - `saw_step` / `pulse_step` / `triangle_step` — band-limited sawtooth, pulse and triangle for audio rates
+- `jump_rounding` — round off a jump of any height in a wave of your own
 - `sync_saw_step` / `sync_pulse_step` — the same waves, started again by a second oscillator (hard sync)
 - `note_to_freq` / `freq_to_note` — note numbers to frequencies and back, fractions included
 - `adsr_step` — ADSR envelope simulation, returns `(level, next_state)`

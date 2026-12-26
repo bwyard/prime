@@ -15,7 +15,7 @@ mod sync;
 mod test_support;
 
 pub use adsr::{AdsrParams, AdsrStage, AdsrState, adsr_curve_step, adsr_restart, adsr_step};
-pub use band_limited::{pulse_step, saw_step, triangle_step};
+pub use band_limited::{jump_rounding, pulse_step, saw_step, triangle_step};
 pub use curve::{exp_curve, glide};
 pub use lfo::{lfo_cosine, lfo_sawtooth, lfo_sine, lfo_square, lfo_triangle, osc_step};
 pub use note::{freq_to_note, note_to_freq};

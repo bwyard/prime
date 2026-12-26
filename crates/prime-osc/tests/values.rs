@@ -58,6 +58,34 @@ fn restarted([attack, decay, sustain, release, bend, let_go]: [f32; 6]) -> Vec<f
         .collect()
 }
 
+fn jumps() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "jump_rounding",
+            cases(48, 0.0, 1.0, |[phase, at, height, step]| {
+                vec![jump_rounding(
+                    phase,
+                    at,
+                    height * 4.0 - 2.0,
+                    step * 0.5 - 0.05,
+                )]
+            }),
+        ),
+        (
+            "sync_pulse_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, ratio, width]| {
+                pair(sync_pulse_step(
+                    phase,
+                    freq * 60.0 - 5.0,
+                    ratio * 8.0,
+                    100.0,
+                    width,
+                ))
+            }),
+        ),
+    ]
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let now = BTreeMap::from([
@@ -106,18 +134,6 @@ fn the_results_are_what_they_were() {
             }),
         ),
         (
-            "sync_pulse_step, 100",
-            cases(48, 0.0, 1.0, |[phase, freq, ratio, width]| {
-                pair(sync_pulse_step(
-                    phase,
-                    freq * 60.0 - 5.0,
-                    ratio * 8.0,
-                    100.0,
-                    width,
-                ))
-            }),
-        ),
-        (
             "note_to_freq",
             cases(24, 0.0, 1.0, |[note]| vec![note_to_freq(note * 100.0)]),
         ),
@@ -151,6 +167,6 @@ fn the_results_are_what_they_were() {
     ]);
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),
-        &now,
+        &now.into_iter().chain(jumps()).collect(),
     );
 }
