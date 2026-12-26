@@ -4,7 +4,7 @@
 
 ### Features
 
-- **prime-osc:** band-limited hard sync (`sync_saw_step`, `sync_pulse_step`), and note numbers to frequencies and back (`note_to_freq`, `freq_to_note`)
+- **prime-osc:** band-limited hard sync (`sync_saw_step`, `sync_pulse_step`), note numbers to frequencies and back (`note_to_freq`, `freq_to_note`), and starting an envelope again without a click (`adsr_restart`)
 - **prime-signal:** a ladder low-pass with 12 and 24 dB outputs (`ladder_step`), reading a delay line between two samples (`delay_read`), a wave folder with fewer false tones (`fold_step`) and a soft limit (`soft_limit`)
 - **prime-wasm:** all of the above
 

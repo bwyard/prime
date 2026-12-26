@@ -98,6 +98,37 @@ pub fn adsr_curve_step(
     envelope_numbers(prime_osc::adsr_curve_step(state, &params, bend, gate, dt))
 }
 
+/// Starts a note again from the level its envelope has now, so that it does not click.
+///
+/// The state is packed as for `adsr_step`. Returns `[new_stage, new_value, new_elapsed]` for the next step.
+///
+/// ```
+/// assert_eq!(*prime_wasm::adsr_restart(3, 0.5, 2.0, 0.5, 0.1, 0.5, 0.2, 0.0), [1.0, 0.5, 0.25]);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn adsr_restart(
+    stage: u32,
+    state_value: f32,
+    elapsed: f32,
+    attack: f32,
+    decay: f32,
+    sustain: f32,
+    release: f32,
+    bend: f32,
+) -> Box<[f32]> {
+    let params = AdsrParams {
+        attack,
+        decay,
+        sustain,
+        release,
+    };
+    let state = envelope_state(stage, state_value, elapsed);
+    let restarted = prime_osc::adsr_restart(state, &params, bend);
+    // The stage is always the attack.
+    vec![1.0, restarted.value, restarted.elapsed].into_boxed_slice()
+}
+
 fn envelope_state(stage: u32, value: f32, elapsed: f32) -> AdsrState {
     let stage = match stage {
         1 => AdsrStage::Attack,

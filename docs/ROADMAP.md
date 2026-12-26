@@ -268,7 +268,7 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 **Done.** PR #25 merged.
 
 All 14 crates have a TS package. Cross-language tests for every crate.
-`prime-wasm` binds 152 functions. What it and the TS packages leave out is listed with reasons in
+`prime-wasm` binds 153 functions. What it and the TS packages leave out is listed with reasons in
 `xtask/src/parity.rs`. `let` and `while` appear only where an ADVANCE-EXCEPTION is marked (ADR-007).
 
 ---
@@ -299,7 +299,7 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
 | — | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | **Next** |
-| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers | On `dev`, published after 1.2.0 |
+| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart | On `dev`, published after 1.2.0 |
 | — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
 
 ## Deferred items

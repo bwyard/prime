@@ -12,6 +12,17 @@ const envelope = (
     return { state: next, found: [...found, value, next.elapsed] }
   }, { state: osc.ADSR_IDLE, found: [] }).found
 
+/** Six steps held, some let go, and three after it was started again. */
+const restarted = (attack: number, decay: number, sustain: number, release: number, bend: number, letGo: number): readonly number[] => {
+  const params = { attack, decay, sustain, release }
+  const step = (state: osc.AdsrState, gate: boolean) => osc.adsrCurveStep(state, params, bend * 14, gate, 0.1)
+  const before = Array.from({ length: letGo < 0.25 ? 7 : 9 }, (_, n) => n < 6).reduce((state, gate) => step(state, gate)[1], osc.ADSR_IDLE)
+  const start = osc.adsrRestart(before, params, bend * 14)
+  const [first, second] = step(start, true)
+  const [next, third] = step(second, true)
+  return [start.value, start.elapsed, first, next, step(third, true)[0]]
+}
+
 const FUNCTIONS: Functions = {
   lfo_sine: osc.lfoSine,
   lfo_triangle: osc.lfoTriangle,
@@ -20,6 +31,7 @@ const FUNCTIONS: Functions = {
   'osc_step, 100': (phase, freq) => osc.oscStep(phase, freq * 40, 100, osc.lfoSine),
   'adsr_step, 0.1': (attack, decay, sustain, release) => envelope({ attack, decay, sustain, release }, (state, params, gate) => osc.adsrStep(state, params, gate, 0.1)),
   'adsr_curve_step, 0.1': (attack, decay, sustain, release, bend) => envelope({ attack, decay, sustain, release }, (state, params, gate) => osc.adsrCurveStep(state, params, bend * 14, gate, 0.1)),
+  'adsr_restart, 0.1': restarted,
   'saw_step, 100': (phase, freq) => osc.sawStep(phase, freq * 60 - 5, 100),
   'pulse_step, 100': (phase, freq, width) => osc.pulseStep(phase, freq * 60 - 5, 100, width),
   'triangle_step, 100': (phase, freq) => osc.triangleStep(phase, freq * 60 - 5, 100),
