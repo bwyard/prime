@@ -18,6 +18,8 @@ fn ring(length: usize, newest: usize, curve: impl Fn(f32) -> f32) -> Vec<f32> {
 fn a_short_ring_is_silent_and_the_edges_hold() {
     assert_eq!(delay_read(&[], 0, 1.0), 0.0);
     assert_eq!(delay_read(&[1.0; 3], 1, 1.0), 0.0);
+    // Four samples are just enough, and leave one place to read.
+    assert_eq!(delay_read(&[4.0, 3.0, 2.0, 1.0], 0, 1.0), 1.0);
     let line = ring(8, 3, |at| at);
     for (delay, heard) in [
         (-5.0, -1.0),
