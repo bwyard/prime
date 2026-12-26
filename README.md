@@ -55,23 +55,23 @@ let distance = smooth_union(ball, block, 0.1);
 
 | Crate | Description | Functions | Tests |
 |-------|-------------|-----------|-------|
-| **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 27 | 104 |
-| **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 49 |
-| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filter, deadzone (f32/Vec2/Vec3) | 10 | 49 |
-| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, ADSR and curved envelopes, pitch glides | 13 | 59 |
-| **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 76 |
-| **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 69 |
-| **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 60 |
-| **prime-spatial** | Ray-sphere/AABB/plane, frustum culling, AABB ops | 9 | 61 |
-| **prime-voronoi** | Voronoi nearest, F1/F2, Lloyd relaxation, Delaunay | 4 | 24 |
-| **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 24 |
-| **prime-dynamics** | Euler/RK4/RK45, Lorenz, Lotka-Volterra, SIR, Gray-Scott, L-systems, integration, root finding | 22 | 94 |
-| **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 44 |
-| **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 26 |
+| **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 27 | 116 |
+| **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 59 |
+| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filter, deadzone (f32/Vec2/Vec3) | 10 | 57 |
+| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, ADSR and curved envelopes, pitch glides | 13 | 67 |
+| **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 81 |
+| **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 77 |
+| **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 70 |
+| **prime-spatial** | Ray-sphere/AABB/plane, frustum culling, AABB ops | 9 | 67 |
+| **prime-voronoi** | Voronoi nearest, F1/F2, Lloyd relaxation, Delaunay | 4 | 29 |
+| **prime-diffusion** | Ornstein-Uhlenbeck, geometric Brownian motion | 4 | 27 |
+| **prime-dynamics** | Euler/RK4/RK45, Lorenz, Lotka-Volterra, SIR, Gray-Scott, L-systems, integration, root finding | 22 | 108 |
+| **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 53 |
+| **prime-tempo** | Beats, seconds, samples, ticks and bars | 10 | 28 |
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
-| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 127 | 0 |
+| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 144 | 38 |
 
-**893 Rust tests. 800+ TypeScript tests. Zero `&mut` violations.**
+**906 Rust tests. 900+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 
@@ -143,7 +143,7 @@ Pure functions have zero overhead for point operations. Spatial algorithms (Brid
 
 ## Documentation
 
-- **`docs/math/`** — formulas and derivations for every algorithm (11 files, one per crate)
+- **`docs/math/`** — formulas and derivations for every algorithm (12 files)
 - **`docs/adr/`** — architecture decision records (see below)
 - The handoff document is private and not included in this repository
 
@@ -154,7 +154,7 @@ docs/
 ├── math/           # LaTeX formulas and derivations for every algorithm
 │   ├── prime-random.md
 │   ├── prime-interp.md
-│   └── ... (11 files)
+│   └── ... (12 files)
 ├── adr/            # Architecture decision records
 │   ├── 001-pure-functions-only.md
 │   ├── 002-seed-as-thread.md

@@ -164,7 +164,7 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 
 #### `prime-voronoi` ✅
 - voronoi_nearest_2d, voronoi_f1_f2_2d, lloyd_relax_step_2d
-- Delaunay triangulation deferred (Bowyer-Watson complexity)
+- delaunay_2d (Bowyer-Watson), added in 1.1.0
 - 16 tests
 
 #### `prime-diffusion` ✅
@@ -195,7 +195,7 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 - Biological: lotka_volterra_step, sir_step
 - Discrete: logistic map
 - Reaction-diffusion: gray_scott_step
-- L-systems deferred (string allocation paradigm mismatch)
+- L-systems: lsystem_step, lsystem_generate, and van_der_pol_step, added in 1.1.0
 - 45 tests
 
 ---
@@ -267,16 +267,17 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 ### Phase 10 — TypeScript ports ✅
 **Done.** PR #25 merged.
 
-All 10 TS packages updated to match Rust APIs. Cross-language tests for every crate.
-WASM bindings complete (60+ functions). `successors` utility encapsulates the only
-`let`/`while` in the TS codebase (ADVANCE-EXCEPTION, see ADR-007).
+All 14 crates have a TS package. Cross-language tests for every crate.
+`prime-wasm` binds 144 functions. What it and the TS packages leave out is listed with reasons in
+`xtask/src/parity.rs`. `let` and `while` appear only where an ADVANCE-EXCEPTION is marked (ADR-007).
 
 ---
 
 ### Phase 11 — Publish
 **Branch:** `feature/phase-11-publish`
 **Target:** 2026-06-30
-- ✅ `cargo publish` all PRIME crates in dependency order (1.1.1, 2026-04-05)
+- ✅ `cargo publish` all PRIME crates of that time in dependency order (1.1.1, 2026-04-05)
+- `cargo publish` 1.2.0 of all PRIME crates, `prime-tempo` for the first time
 - `pnpm publish` all TS packages
 - `cargo publish` STAGE crates
 - crates.io + npm README, examples, docs
@@ -297,13 +298,11 @@ WASM bindings complete (60+ functions). `successors` utility encapsulates the on
 | — | Phase 8 — STAGE game systems | Pending (separate repo) |
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
+| — | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | **Next** |
 | — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
 
 ## Deferred items
 
 | Item | Reason |
 |---|---|
-| Delaunay triangulation | Bowyer-Watson algorithm complexity (~200 lines); deferred to post-release |
-| L-systems | String allocation paradigm mismatch with pure numeric functions |
-| Van der Pol oscillator | Low priority; Duffing covers the same ODE category |
 | Simplex 4D | Not needed by current consumers (SCORE/FORM) |

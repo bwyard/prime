@@ -8,6 +8,7 @@
 - **prime-signal:** resonant state-variable filter (`svf_step`)
 - **prime-tempo:** a new crate for musical time: beats, seconds, samples, ticks and bars
 - **prime-render:** `samples`, a render without an end that does not allocate, for audio that arrives in blocks
+- **prime-wasm:** everything new in prime-osc, prime-signal and prime-tempo: `saw_step`, `pulse_step`, `triangle_step`, `exp_curve`, `glide`, `adsr_curve_step`, `svf_step`, and the ten functions of prime-tempo
 
 ### Bug Fixes
 
@@ -15,6 +16,7 @@
 - **prime-dynamics:** `rk45_adaptive` ends when the equation gives no number, instead of running forever
 - **prime-dynamics:** `newton_raphson` finds roots far from zero. It used to return its start as the root
 - **prime-osc:** an envelope that is triggered again during its release starts its attack from the beginning
+- **prime-wasm:** `prng_range_usize` and `poisson_disk_2d` no longer cut a count off at 32 bits when a 64-bit program calls them from Rust. In a browser nothing changes
 
 ### Performance
 
@@ -28,12 +30,17 @@
 - The examples in every README are correct, and run as tests
 - Every crate contains the MIT license
 - **prime-sdf, prime-signal:** the vectors in their functions are those of glam 0.34. A program that passes its own needs glam 0.34 too. That breaks code in a minor version, once, because no other project on crates.io uses these two
+- `cargo xtask check` fails when a public Rust function is missing in TypeScript or in prime-wasm, unless `xtask/src/parity.rs` says why
 - `VERSIONING.md` says which version number goes up when, and what breaks code
 
 ### TypeScript
 
 - The packages have the same version as the crates from now on
 - The packages build themselves when installed from GitHub
+- **prime-tempo:** a new package, `@prime/prime-tempo`, with all ten functions. Every result is the one of Rust, to the last bit
+- **prime-osc:** `sawStep`, `pulseStep`, `triangleStep`, `expCurve`, `glide` and `adsrCurveStep`
+- **prime-signal:** `svfStep`, with `SVF_REST` as the state to start from
+- **prime-render:** `samples`, a render without an end
 - **prime-random:** the 64-bit draws take a `bigint` seed, and then give the same chain as Rust. `prngGaussian64` now gives the numbers of Rust with any seed, so its results change
 - **prime-random:** `memoize1d` continues the line below its range, like Rust, instead of giving `NaN`
 - **prime-dynamics:** the two fixes above

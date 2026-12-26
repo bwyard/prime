@@ -59,6 +59,52 @@ export const render = <S>(
   return samples
 }
 
+/** A render that has no end. Made by {@link samples}. */
+export type Samples<S> = {
+  /** The state before the next sample. Pass it to {@link samples} to carry on from there. */
+  readonly state: S
+  /** The next sample, and the render after it. Gives the same every time it is called. */
+  readonly take: () => readonly [sample: number, rest: Samples<S>]
+}
+
+/**
+ * Render without an end, for audio that arrives in blocks.
+ *
+ * Gives the same samples as {@link render}, however they are divided into blocks. Unlike in Rust, every sample makes a
+ * few small objects.
+ *
+ * @remarks
+ *   t_n = n / sampleRate, for n = startSample, startSample + 1, …
+ *   output_n, state_{n+1} = step(state_n, t_n)
+ *
+ * @param initialState - Starting DSP state
+ * @param sampleRate - Samples per second
+ * @param startSample - Number of the first sample, 0 at the start
+ * @param step - Pure function: `(state, timeInSeconds) → [sample, nextState]`
+ *
+ * @example
+ * const count = (n: number): [number, number] => [n, n + 1]
+ * const [first, rest] = samples(0, 48_000, 0, count).take()
+ * const [second] = rest.take()
+ * // first = 0, second = 1
+ *
+ * // From the state alone, in a later block
+ * const [again] = samples(rest.state, 48_000, 1, count).take()
+ * // again = 1
+ */
+export const samples = <S>(
+  initialState: S,
+  sampleRate: number,
+  startSample: number,
+  step: (state: S, t: number) => [number, S],
+): Samples<S> => ({
+  state: initialState,
+  take: () => {
+    const [sample, nextState] = step(initialState, startSample * (1 / sampleRate))
+    return [sample, samples(nextState, sampleRate, startSample + 1, step)]
+  },
+})
+
 /**
  * Render a stereo audio buffer by folding a pure step function over time.
  *

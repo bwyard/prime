@@ -281,3 +281,72 @@ export const springVec3 = (
   const [z, vz] = spring(position[2], velocity[2], target[2], stiffness, damping, dt)
   return [[x, y, z], [vx, vy, vz]]
 }
+
+/** State of {@link svfStep}. Thread it forward from sample to sample. */
+export type SvfState = {
+  /** Charge of the band-pass integrator. */
+  readonly band: number
+  /** Charge of the low-pass integrator. */
+  readonly low: number
+}
+
+/** The three outputs of {@link svfStep}, all from the same input sample. */
+export type SvfOutput = {
+  /** What is below the cutoff. */
+  readonly low: number
+  /** What is around the cutoff. */
+  readonly band: number
+  /** What is above the cutoff. */
+  readonly high: number
+}
+
+/** A filter that has heard nothing yet. */
+export const SVF_REST: SvfState = { band: 0, low: 0 }
+
+/**
+ * Resonant state-variable filter: low-pass, band-pass and high-pass, 12 dB per octave.
+ *
+ * Uses trapezoidal integration, so it stays stable and in tune while the cutoff moves every sample.
+ *
+ * @remarks
+ *   g = tan(π × cutoff / sampleRate),  k = 1 / q
+ *   v3 = input − s_low
+ *   band = (s_band + g × v3) / (1 + g × (g + k))
+ *   low  = s_low + g × band
+ *   high = input − k × band − low
+ *   s_band' = 2 × band − s_band,  s_low' = 2 × low − s_low
+ *
+ * Rust counts with 32 bits here and TypeScript with 64. For the same input a result differs from the one in Rust by at
+ * most 1e-4, or by 1e-4 of its size when it is larger than 1.
+ *
+ * @param state - State after the sample before, {@link SVF_REST} at the start
+ * @param input - New input sample
+ * @param cutoff - Cutoff in Hz, clamped to [1 Hz, 0.49 × sampleRate]
+ * @param q - Resonance, at least 0.01. `1/√2` is flat, higher values lift the cutoff by a factor of `q`
+ * @param sampleRate - Samples per second
+ * @returns `[output, newState]` — thread `newState` into the next call
+ *
+ * @example
+ * const [out] = Array.from({ length: 4_800 }).reduce<[SvfOutput, SvfState]>(
+ *   ([, state]) => svfStep(state, 1, 200, 0.7, 48_000),
+ *   [{ low: 0, band: 0, high: 0 }, SVF_REST],
+ * )
+ * // a steady input is all low: out.low ≈ 1, out.high ≈ 0
+ */
+export const svfStep = (
+  state: SvfState,
+  input: number,
+  cutoff: number,
+  q: number,
+  sampleRate: number,
+): [SvfOutput, SvfState] => {
+  const rate = Math.max(sampleRate, 1)
+  const g = Math.tan(Math.PI * Math.max(1 / rate, Math.min(0.49, cutoff / rate)))
+  const k = 1 / Math.max(q, 0.01)
+  const band = (state.band + g * (input - state.low)) / (1 + g * (g + k))
+  const low = state.low + g * band
+  return [
+    { low, band, high: input - k * band - low },
+    { band: 2 * band - state.band, low: 2 * low - state.low },
+  ]
+}

@@ -5,7 +5,8 @@ publish = false
 edition.workspace = true
 
 [dependencies]
-serde_json.workspace = true
+# Exact results are compared bit for bit, and reading them must not round.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 
 [lints]
 workspace = true

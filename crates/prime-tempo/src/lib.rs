@@ -220,7 +220,8 @@ pub fn bar_and_beat(beats: f64, beats_per_bar: f64) -> (f64, f64) {
     let beat = beats.rem_euclid(beats_per_bar);
     // A tiny step before a bar line is rounded onto it, and then belongs to the next bar.
     let beat = if beat < beats_per_bar { beat } else { 0.0 };
-    (((beats - beat) / beats_per_bar).round(), beat)
+    // Adding 0 turns −0 into 0.
+    (((beats - beat) / beats_per_bar).round() + 0.0, beat + 0.0)
 }
 
 /// Beats since the start for a beat inside a bar: the way back from [`bar_and_beat`].

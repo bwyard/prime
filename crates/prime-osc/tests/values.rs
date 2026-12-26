@@ -10,6 +10,31 @@ fn wave(shape: fn(f32) -> f32) -> Vec<Case> {
     cases(24, -1.0, 2.0, |[phase]| vec![shape(phase)])
 }
 
+fn pair((a, b): (f32, f32)) -> Vec<f32> {
+    vec![a, b]
+}
+
+/// Ten steps of a tenth of a second: six held and four let go.
+fn envelope(
+    [attack, decay, sustain, release]: [f32; 4],
+    step: impl Fn(AdsrState, &AdsrParams, bool) -> (f32, AdsrState),
+) -> Vec<f32> {
+    let params = AdsrParams {
+        attack,
+        decay,
+        sustain,
+        release,
+    };
+    (0..10)
+        .scan(AdsrState::IDLE, |state, n| {
+            let (value, next) = step(*state, &params, n < 6);
+            *state = next;
+            Some([value, next.elapsed])
+        })
+        .flatten()
+        .collect()
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let now = BTreeMap::from([
@@ -24,24 +49,53 @@ fn the_results_are_what_they_were() {
                 vec![value, next]
             }),
         ),
-        // Six steps held and four let go.
         (
             "adsr_step, 0.1",
-            cases(24, 0.0, 0.5, |[attack, decay, sustain, release]| {
-                let params = AdsrParams {
-                    attack,
-                    decay,
-                    sustain,
-                    release,
-                };
-                (0..10)
-                    .scan(AdsrState::IDLE, |state, n| {
-                        let (value, next) = adsr_step(*state, &params, n < 6, 0.1);
-                        *state = next;
-                        Some([value, next.elapsed])
-                    })
-                    .flatten()
-                    .collect()
+            cases(24, 0.0, 0.5, |given| {
+                envelope(given, |state, params, gate| {
+                    adsr_step(state, params, gate, 0.1)
+                })
+            }),
+        ),
+        // From below 0 to above half the sample rate.
+        (
+            "saw_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq]| {
+                pair(saw_step(phase, freq * 60.0 - 5.0, 100.0))
+            }),
+        ),
+        (
+            "pulse_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, width]| {
+                pair(pulse_step(phase, freq * 60.0 - 5.0, 100.0, width))
+            }),
+        ),
+        (
+            "triangle_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq]| {
+                pair(triangle_step(phase, freq * 60.0 - 5.0, 100.0))
+            }),
+        ),
+        (
+            "exp_curve",
+            cases(48, -0.25, 1.25, |[t, bend]| vec![exp_curve(t, bend)]),
+        ),
+        (
+            "exp_curve, 10",
+            cases(24, 0.0, 1.0, |[t, bend]| vec![exp_curve(t, bend * 10.0)]),
+        ),
+        (
+            "glide",
+            cases(48, -0.25, 1.25, |[from, to, t]| {
+                vec![glide(from * 1_000.0, to * 1_000.0, t)]
+            }),
+        ),
+        (
+            "adsr_curve_step, 0.1",
+            cases(48, 0.0, 0.5, |[attack, decay, sustain, release, bend]| {
+                envelope([attack, decay, sustain, release], |state, params, gate| {
+                    adsr_curve_step(state, params, bend * 14.0, gate, 0.1)
+                })
             }),
         ),
     ]);
