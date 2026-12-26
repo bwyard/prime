@@ -264,38 +264,43 @@ export declare const monteCarlo2d: (seed: number, f: (x: number, y: number) => n
  * const [integral, variance, s1] = monteCarlo1dWithVariance(42, Math.sin, 0, Math.PI, 10000)
  */
 export declare const monteCarlo1dWithVariance: (seed: number, f: (x: number) => number, a: number, b: number, n: number) => [number, number, number];
+/** Draws with a 64-bit seed, and returns the next seed as the same type. */
+export type Draw64<Given extends readonly unknown[] = []> = {
+    (seed: number, ...given: Given): [value: number, nextSeed: number];
+    (seed: bigint, ...given: Given): [value: number, nextSeed: bigint];
+};
 /**
  * SplitMix64 pure step — 64-bit PRNG with period 2^64.
  *
  * For applications needing longer sequences than Mulberry32's 2^32 period.
  * Same thesis contract: `(seed) -> [value, nextSeed]`.
  *
- * Uses JavaScript's native f64 arithmetic. Seeds are regular numbers
- * (safe integers up to 2^53-1). For full 64-bit fidelity, use BigInt variant.
+ * A `number` cannot hold every 64-bit seed: the next seed is rounded, so a chain of them leaves the one Rust gives.
+ * Start with a `bigint` (`42n`) for the same chain as Rust.
  *
  * @param seed - Current thread position (non-negative integer)
- * @returns [value in [0,1), nextSeed]
+ * @returns [value in [0,1), nextSeed], with the seed of the same type as the one given
  *
  * @example
- * const [v, s1] = prngNext64(42)
+ * const [v, s1] = prngNext64(42n)
  */
-export declare const prngNext64: (seed: number) => [number, number];
+export declare const prngNext64: Draw64;
 /**
  * 64-bit float in [min, max).
  * @returns [value, nextSeed]
  *
  * @example
- * const [v, s1] = prngRange64(42, 10.0, 20.0)
+ * const [v, s1] = prngRange64(42n, 10.0, 20.0)
  */
-export declare const prngRange64: (seed: number, min: number, max: number) => [number, number];
+export declare const prngRange64: Draw64<[min: number, max: number]>;
 /**
  * 64-bit Gaussian via Box-Muller. Higher precision than f32 variant.
  * @returns [gaussian value, nextSeed]
  *
  * @example
- * const [z, s1] = prngGaussian64(42)
+ * const [z, s1] = prngGaussian64(42n)
  */
-export declare const prngGaussian64: (seed: number) => [number, number];
+export declare const prngGaussian64: Draw64;
 /**
  * Evaluate f(x) with memoization over a precomputed lookup table.
  *

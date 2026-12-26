@@ -652,7 +652,8 @@ pub fn integrate_adaptive(f: fn(f32) -> f32, a: f32, b: f32, tol: f32, max_depth
 /// * `f` - ODE right-hand side: dy/dt = f(t, y)
 ///
 /// # Returns
-/// `(final_state, final_time, steps_taken)` — state at t_end with step count.
+/// `(final_state, final_time, steps_taken)` — state at t_end with step count. When `f` grows without end or gives no
+/// number, it stops after 100,000 steps, and `final_time` is before `t_end`.
 /// ```rust
 /// # use prime_dynamics::rk45_adaptive;
 /// // dy/dt = -y, exact solution y = exp(-t)
@@ -740,7 +741,9 @@ pub fn rk45_adaptive(
         let k7 = f(t + dt_actual, y5);
         let y4 = y + dt_actual * (d1 * k1 + d3 * k3 + d4 * k4 + d5 * k5 + d6 * k6 + d7 * k7);
 
-        let error = (y5 - y4).abs();
+        let apart = (y5 - y4).abs();
+        // Not a number is no step at all, so try a shorter one.
+        let error = if apart.is_nan() { f32::INFINITY } else { apart };
 
         if error <= tol || dt_actual <= 1e-10 {
             // Accept step
@@ -780,7 +783,6 @@ pub fn rk45_adaptive(
 /// ```
 #[must_use]
 pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f32, u32) {
-    let h = 1e-5_f32;
     // ADVANCE-EXCEPTION: convergence loop with bounded iteration
     let mut x = x0;
     for i in 0..max_iter {
@@ -788,6 +790,8 @@ pub fn newton_raphson(f: fn(f32) -> f32, x0: f32, tol: f32, max_iter: u32) -> (f
         if fx.abs() < tol {
             return (x, i);
         }
+        // Wide enough for the difference to be more than rounding.
+        let h = 1e-3 * x.abs().max(1e-2);
         let dfx = (f(x + h) - f(x - h)) / (2.0 * h);
         if dfx.abs() < 1e-12 {
             return (x, i); // derivative too small, return best guess

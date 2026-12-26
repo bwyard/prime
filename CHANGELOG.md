@@ -6,11 +6,14 @@
 
 - **prime-osc:** band-limited saw, pulse and triangle (`saw_step`, `pulse_step`, `triangle_step`), curved envelopes (`exp_curve`, `adsr_curve_step`) and pitch glides (`glide`)
 - **prime-signal:** resonant state-variable filter (`svf_step`)
+- **prime-tempo:** a new crate for musical time: beats, seconds, samples, ticks and bars
 - **prime-render:** `samples`, a render without an end that does not allocate, for audio that arrives in blocks
 
 ### Bug Fixes
 
 - **prime-random:** a draw is always below 1, and a range never returns its upper end
+- **prime-dynamics:** `rk45_adaptive` ends when the equation gives no number, instead of running forever
+- **prime-dynamics:** `newton_raphson` finds roots far from zero. It used to return its start as the root
 - **prime-osc:** an envelope that is triggered again during its release starts its attack from the beginning
 
 ### Performance
@@ -28,6 +31,9 @@
 ### TypeScript
 
 - The packages build themselves when installed from GitHub
+- **prime-random:** the 64-bit draws take a `bigint` seed, and then give the same chain as Rust. `prngGaussian64` now gives the numbers of Rust with any seed, so its results change
+- **prime-random:** `memoize1d` continues the line below its range, like Rust, instead of giving `NaN`
+- **prime-dynamics:** the two fixes above
 - `@prime/prime-random` also has its built files in the repository, for tools that skip that build
 
 ## 2026-03-29 (all commits)

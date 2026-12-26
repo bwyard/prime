@@ -402,6 +402,20 @@ pub fn delaunay_2d(points: &[(f32, f32)]) -> Vec<(usize, usize, usize)> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_circle_has_the_same_inside_whichever_way_its_points_go() {
+        for (inside, x) in [(true, 0.5), (false, 1.5)] {
+            assert_eq!(
+                in_circumcircle(x, 0.0, 1.0, 0.0, 0.0, 1.0, -1.0, 0.0),
+                inside
+            );
+            assert_eq!(
+                in_circumcircle(x, 0.0, -1.0, 0.0, 0.0, 1.0, 1.0, 0.0),
+                inside
+            );
+        }
+    }
+
     const EPSILON: f32 = 1e-4;
 
     // ── voronoi_nearest_2d ────────────────────────────────────────────────────
