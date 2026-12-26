@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 
 mod cmd;
+#[cfg(test)]
+mod parity;
 mod plan;
 mod project;
 mod run;
