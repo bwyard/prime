@@ -12,7 +12,7 @@ Flat WASM-friendly API: points and colors go in as separate numbers, and arrays 
 - **SDF:** `sdf_sphere`, `sdf_box`, `sdf_torus`, `sdf_capsule`
 - **Noise:** `value_noise_2d`, `perlin_2d`, `simplex_2d`, `fbm_2d`, `curl_2d` and their 3D versions, `worley_2d`
 
-Functions that take other functions, such as `rk4_step` and `render`, are not wrapped, and neither are some others. `src/lib.rs` has the full list.
+Functions that take other functions, such as `rk4_step` and `render`, are not wrapped, and neither are some others. `src/lib.rs` lists all that are.
 
 ## Usage
 

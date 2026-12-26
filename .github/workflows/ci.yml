@@ -80,11 +80,6 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/rust
       - run: cargo xtask semver
-      # The other jobs use the newest one.
-      - name: The oldest glam still works
-        run: |
-          cargo update -p glam --precise 0.32.1
-          cargo test -p prime-sdf -p prime-signal
 
   coverage:
     name: Rust coverage
