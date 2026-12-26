@@ -12,5 +12,9 @@ categories  = ["mathematics", "game-engines"]
 
 [dependencies]
 
+[dev-dependencies]
+proptest.workspace = true
+reference-values.workspace = true
+
 [lints]
 workspace = true

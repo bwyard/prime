@@ -547,6 +547,10 @@ version = "1.2.0"
 [[package]]
 name = "prime-noise"
 version = "1.2.0"
+dependencies = [
+ "proptest",
+ "reference-values",
+]
 
 [[package]]
 name = "prime-osc"
@@ -733,6 +737,13 @@ dependencies = [
  "prime-random",
  "prime-sdf",
  "prime-signal",
+]
+
+[[package]]
+name = "reference-values"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
