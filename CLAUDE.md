@@ -163,6 +163,9 @@ Where a lint is wrong, use `#[expect(..., reason = "...")]` on that one item.
 For functions in both Rust and TypeScript, add a cross-language test in the TS package.
 Values from Rust implementation are the reference. If Rust changes, update TS test values.
 
+A new public Rust function also gets a TypeScript version and a binding in `prime-wasm`. `cargo xtask check` fails without them,
+unless `xtask/src/parity.rs` lists the function with a reason.
+
 ---
 
 ## What NOT to do without being asked
@@ -177,8 +180,8 @@ Values from Rust implementation are the reference. If Rust changes, update TS te
 
 ## Consumer dependency strategy
 
-**Rust crates** — all but `prime-tempo` are on crates.io since 2026-04-05 (1.1.1). A consumer that needs what is on `dev` and not
-published yet uses a git dependency:
+**Rust crates** — crates.io has 1.1.1 of every crate except `prime-tempo`, which is new in 1.2.0. A consumer that needs what is on
+`dev` and not published yet uses a git dependency:
 ```toml
 prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
 ```
@@ -190,7 +193,7 @@ prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
 This tells pnpm/npm to pull directly from the prime repo's `dev` branch.
 No npm account or publish step — just point at the repo.
 
-When all packages are stable and API-frozen, publish the whole batch to npm/crates.io at once.
+When all packages are stable and API-frozen, publish the whole batch to npm at once.
 
 ---
 
