@@ -2,11 +2,6 @@
 //! packages are tested with the same files.
 
 #![forbid(unsafe_code)]
-#![expect(
-    clippy::expect_used,
-    clippy::panic,
-    reason = "a failure here is a failed test"
-)]
 
 use std::collections::BTreeMap;
 use std::{env, fs, path::Path};
@@ -14,12 +9,18 @@ use std::{env, fs, path::Path};
 /// What a function is called with, and what it returns.
 pub type Case = (Vec<f32>, Vec<f32>);
 
-/// `count` places in `sides` dimensions that fill the space from `low` to `high` evenly, without a pattern.
+/// The results of `function` for `count` sets of `N` numbers that fill the space from `low` to `high` evenly, without a
+/// pattern.
 ///
 /// # Panics
-/// With more than six dimensions.
+/// With more than six numbers.
 #[must_use]
-pub fn places(count: u16, low: f32, high: f32, sides: usize) -> Vec<Vec<f32>> {
+pub fn cases<const N: usize>(
+    count: u16,
+    low: f32,
+    high: f32,
+    function: impl Fn([f32; N]) -> Vec<f32>,
+) -> Vec<Case> {
     // Steps by the fractions of the roots of small primes never meet.
     const STEPS: [f64; 6] = [
         0.414_213_56,
@@ -29,18 +30,16 @@ pub fn places(count: u16, low: f32, high: f32, sides: usize) -> Vec<Vec<f32>> {
         0.316_624_79,
         0.605_551_28,
     ];
-    let steps = STEPS.get(..sides).expect("at most six dimensions");
+    let steps = STEPS.first_chunk::<N>().expect("at most six numbers");
     (1..=count)
         .map(|n| {
-            steps
-                .iter()
-                .map(|step| {
-                    let share = (f64::from(n) * step).fract();
-                    // A few digits, so that the file is short and every language reads the same number.
-                    let place = f64::from(low) + share * f64::from(high - low);
-                    format!("{place:.3}").parse().expect("a number")
-                })
-                .collect()
+            let given = steps.map(|step| {
+                let share = (f64::from(n) * step).fract();
+                // A few digits, so that the file is short and every language reads the same number.
+                let place = f64::from(low) + share * f64::from(high - low);
+                format!("{place:.3}").parse().expect("a number")
+            });
+            (given.to_vec(), function(given))
         })
         .collect()
 }

@@ -5,6 +5,7 @@ use prime_noise::{
     worley_2d,
 };
 use proptest::prelude::*;
+use random_numbers::numbers;
 
 const STEP: f32 = 1e-3;
 
@@ -17,7 +18,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(4_000))]
 
     #[test]
-    fn flat_noise_has_no_edges_and_stays_in_its_range(x in -50.0_f32..50.0, y in -50.0_f32..50.0, turn in 0.0_f32..6.3) {
+    fn flat_noise_has_no_edges_and_stays_in_its_range(x in numbers(-50.0_f32..50.0), y in numbers(-50.0_f32..50.0), turn in numbers(0.0_f32..6.3)) {
         let (a, b) = (x + STEP * turn.cos(), y + STEP * turn.sin());
         prop_assert!(is_smooth(value_noise_2d(x, y), value_noise_2d(a, b), 3.0));
         prop_assert!(is_smooth(perlin_2d(x, y), perlin_2d(a, b), 4.0));
@@ -29,7 +30,7 @@ proptest! {
 
     #[test]
     fn deep_noise_has_no_edges_and_stays_in_its_range(
-        x in -50.0_f32..50.0, y in -50.0_f32..50.0, z in -50.0_f32..50.0, turn in 0.0_f32..6.3, tilt in -1.5_f32..1.5,
+        x in numbers(-50.0_f32..50.0), y in numbers(-50.0_f32..50.0), z in numbers(-50.0_f32..50.0), turn in numbers(0.0_f32..6.3), tilt in numbers(-1.5_f32..1.5),
     ) {
         let (a, b, c) = (x + STEP * turn.cos() * tilt.cos(), y + STEP * turn.sin() * tilt.cos(), z + STEP * tilt.sin());
         prop_assert!(is_smooth(value_noise_3d(x, y, z), value_noise_3d(a, b, c), 4.0));
@@ -42,14 +43,14 @@ proptest! {
 
     /// The distance to the nearest point cannot change faster than one moves.
     #[test]
-    fn worley_noise_is_a_distance(x in -50.0_f32..50.0, y in -50.0_f32..50.0, a in -0.5_f32..0.5, b in -0.5_f32..0.5, seed: u32) {
+    fn worley_noise_is_a_distance(x in numbers(-50.0_f32..50.0), y in numbers(-50.0_f32..50.0), a in numbers(-0.5_f32..0.5), b in numbers(-0.5_f32..0.5), seed: u32) {
         let change = (worley_2d(x, y, seed) - worley_2d(x + a, y + b, seed)).abs();
         prop_assert!(change <= a.hypot(b) + 1e-4, "{change}");
     }
 
     /// What flows into a small square or cube flows out again.
     #[test]
-    fn curl_noise_has_no_sources(x in -20.0_f32..20.0, y in -20.0_f32..20.0, z in -20.0_f32..20.0) {
+    fn curl_noise_has_no_sources(x in numbers(-20.0_f32..20.0), y in numbers(-20.0_f32..20.0), z in numbers(-20.0_f32..20.0)) {
         // With the same step inside and out, the differences cancel exactly but for rounding.
         const H: f32 = 0.125;
         let flat = (curl_2d(x + H, y, H).0 - curl_2d(x - H, y, H).0) + (curl_2d(x, y + H, H).1 - curl_2d(x, y - H, H).1);

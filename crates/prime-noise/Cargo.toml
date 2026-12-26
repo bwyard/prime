@@ -14,6 +14,7 @@ categories  = ["mathematics", "game-engines"]
 
 [dev-dependencies]
 proptest.workspace = true
+random-numbers.workspace = true
 reference-values.workspace = true
 
 [lints]

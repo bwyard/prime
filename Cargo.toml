@@ -17,6 +17,7 @@ prime-spatial = { path = "crates/prime-spatial", version = "1.2.0" }
 prime-splines = { path = "crates/prime-splines", version = "1.2.0" }
 prime-voronoi = { path = "crates/prime-voronoi", version = "1.2.0" }
 reference-values = { path = "tests/values" }
+random-numbers = { path = "tests/numbers" }
 anyhow = "1.0"
 proptest = "1.12"
 serde_json = "1.0"

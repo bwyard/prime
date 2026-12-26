@@ -4,28 +4,16 @@ use prime_noise::{
     curl_2d, curl_3d, domain_warp_2d, domain_warp_3d, fbm_2d, fbm_3d, perlin_2d, perlin_3d,
     simplex_2d, simplex_3d, value_noise_2d, value_noise_3d, worley_2d,
 };
-use reference_values::{Case, check, places};
+use reference_values::{Case, cases, check};
 use std::collections::BTreeMap;
 use std::path::Path;
 
 fn flat(noise: impl Fn(f32, f32) -> Vec<f32>) -> Vec<Case> {
-    places(48, -20.0, 20.0, 2)
-        .into_iter()
-        .map(|place| match *place.as_slice() {
-            [x, y] => (vec![x, y], noise(x, y)),
-            _ => (place, Vec::new()),
-        })
-        .collect()
+    cases(48, -20.0, 20.0, |[x, y]| noise(x, y))
 }
 
 fn deep(noise: impl Fn(f32, f32, f32) -> Vec<f32>) -> Vec<Case> {
-    places(64, -20.0, 20.0, 3)
-        .into_iter()
-        .map(|place| match *place.as_slice() {
-            [x, y, z] => (vec![x, y, z], noise(x, y, z)),
-            _ => (place, Vec::new()),
-        })
-        .collect()
+    cases(64, -20.0, 20.0, |[x, y, z]| noise(x, y, z))
 }
 
 #[test]

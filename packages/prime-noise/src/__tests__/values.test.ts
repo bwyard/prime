@@ -1,13 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { stored, type Functions } from '../../../../tests/values/values'
 import {
   curl2d, curl3d, domainWarp2d, domainWarp3d, fbm2d, fbm3d, perlin2d, perlin3d, simplex2d, simplex3d,
   valueNoise2d, valueNoise3d, worley2d,
 } from '../index'
 
-type Case = readonly [given: readonly number[], result: readonly number[]]
-
-const FUNCTIONS: Readonly<Record<string, (x: number, y: number, z: number) => number | readonly number[]>> = {
+const FUNCTIONS: Functions = {
   'value_noise_2d': valueNoise2d,
   'perlin_2d': perlin2d,
   'simplex_2d': simplex2d,
@@ -23,22 +21,14 @@ const FUNCTIONS: Readonly<Record<string, (x: number, y: number, z: number) => nu
   'curl_3d, 0.1': (x, y, z) => curl3d(x, y, z, 0.1),
 }
 
-const file = new URL('../../../../crates/prime-noise/tests/values.json', import.meta.url)
-const stored = JSON.parse(readFileSync(file, 'utf8')) as Readonly<Record<string, readonly Case[]>>
+const values = stored('prime-noise')
 
 describe('the values of the Rust crate', () => {
   it('has every function of the file', () => {
-    expect(Object.keys(FUNCTIONS).sort()).toEqual(Object.keys(stored).sort())
+    expect(Object.keys(FUNCTIONS).sort()).toEqual(values.names)
   })
 
-  it.each(Object.entries(stored))('%s', (name, cases) => {
-    const far = cases
-      .map(([given, result]) => {
-        const [x = 0, y = 0, z = 0] = given
-        const found = [FUNCTIONS[name]?.(x, y, z) ?? []].flat()
-        return { given, result, found, apart: Math.max(...result.map((value, n) => Math.abs(value - (found[n] ?? Infinity)))) }
-      })
-      .filter(({ apart }) => !(apart < 1e-4))
-    expect(far).toEqual([])
+  it.each(values.names)('%s', (name) => {
+    expect(values.differences(FUNCTIONS, name)).toEqual([])
   })
 })
