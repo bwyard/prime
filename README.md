@@ -186,7 +186,7 @@ cargo bench -p prime-random
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-`cargo xtask` alone lists every task. What the tests cover, and how, is in [TESTING.md](TESTING.md).
+`cargo xtask` alone lists every task. What the tests cover, and how, is in [TESTING.md](TESTING.md). When which version number goes up, and what we promise about it, is in [VERSIONING.md](VERSIONING.md).
 
 ## License
 

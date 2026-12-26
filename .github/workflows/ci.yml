@@ -49,6 +49,14 @@ jobs:
             cmp LICENSE "$crate/LICENSE"
           done
 
+      - name: Everything has the same version
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^$/s/^version *= *"\(.*\)"/\1/p' Cargo.toml)
+          test -n "$version"
+          for package in packages/*/package.json; do
+            grep -q "\"version\": \"$version\"" "$package" || { echo "$package is not at $version"; exit 1; }
+          done
+
       - run: cargo xtask check
       - run: cargo xtask build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,6 +80,11 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/rust
       - run: cargo xtask semver
+      # The other jobs use the newest one.
+      - name: The oldest glam still works
+        run: |
+          cargo update -p glam --precise 0.32.1
+          cargo test -p prime-sdf -p prime-signal
 
   coverage:
     name: Rust coverage

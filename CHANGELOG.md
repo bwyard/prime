@@ -27,9 +27,12 @@
 - The crates are built and tested with the newest stable Rust. Older versions may work, but nothing checks them
 - The examples in every README are correct, and run as tests
 - Every crate contains the MIT license
+- **prime-sdf, prime-signal:** they accept glam 0.32, 0.33 and 0.34
+- `VERSIONING.md` says which version number goes up when, and what breaks code
 
 ### TypeScript
 
+- The packages have the same version as the crates from now on
 - The packages build themselves when installed from GitHub
 - **prime-random:** the 64-bit draws take a `bigint` seed, and then give the same chain as Rust. `prngGaussian64` now gives the numbers of Rust with any seed, so its results change
 - **prime-random:** `memoize1d` continues the line below its range, like Rust, instead of giving `NaN`

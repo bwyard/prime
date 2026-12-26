@@ -10,7 +10,7 @@ walks through the code and PR before merging — intended to build Rust fluency.
 ## Branch strategy
 
 ```
-main   ← major releases only (merged from dev)
+main   ← releases only (merged from dev), see VERSIONING.md
 dev    ← all PRs land here
 feature/phase-N-<crate>  ← one branch per phase
 ```
