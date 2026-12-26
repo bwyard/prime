@@ -65,9 +65,9 @@ pub use noise::{
     simplex_2d, simplex_3d, value_noise_2d, value_noise_3d, worley_2d,
 };
 pub use osc::{
-    adsr_curve_step, adsr_restart, adsr_step, exp_curve, freq_to_note, glide, lfo_cosine,
-    lfo_sawtooth, lfo_sine, lfo_square, lfo_triangle, note_to_freq, pulse_step, saw_step,
-    sync_pulse_step, sync_saw_step, triangle_step,
+    adsr_curve_step, adsr_restart, adsr_step, exp_curve, freq_to_note, glide, jump_rounding,
+    lfo_cosine, lfo_sawtooth, lfo_sine, lfo_square, lfo_triangle, note_to_freq, pulse_step,
+    saw_step, sync_pulse_step, sync_saw_step, triangle_step,
 };
 pub use random::{
     halton_2d, halton_3d, poisson_disk_2d, prng_annulus_uniform, prng_bool, prng_disk_uniform,
@@ -79,8 +79,9 @@ pub use sdf::{
     sdf_smooth_subtract, sdf_smooth_union, sdf_sphere, sdf_subtract, sdf_torus, sdf_union,
 };
 pub use signal::{
-    deadzone, delay_read, fold_step, ladder_step, low_pass, smoothdamp, smoothdamp_vec2,
-    smoothdamp_vec3, soft_limit, spring, spring_vec2, spring_vec3, svf_step,
+    deadzone, delay_read, fold_step, ladder_step, ladder_tuned_step, ladder_tuning, low_pass,
+    low_pass_coefficient, low_pass_step, smoothdamp, smoothdamp_vec2, smoothdamp_vec3, soft_limit,
+    spring, spring_vec2, spring_vec3, svf_step,
 };
 pub use spatial::frustum_cull_aabb;
 pub use splines::{

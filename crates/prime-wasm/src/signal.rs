@@ -191,6 +191,69 @@ pub fn ladder_step(
     vec![output.low_12, output.low_24, s1, s2, s3, s4].into_boxed_slice()
 }
 
+/// Cutoff and resonance of a ladder, worked out once for `ladder_tuned_step`. Returns `[pass, hold, feedback, share]`.
+///
+/// ```
+/// assert_eq!(prime_wasm::ladder_tuning(200.0, 0.5, 48_000.0)[2], 2.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn ladder_tuning(cutoff: f32, resonance: f32, sample_rate: f32) -> Box<[f32]> {
+    let tuning = prime_signal::ladder_tuning(cutoff, resonance, sample_rate);
+    vec![tuning.pass, tuning.hold, tuning.feedback, tuning.share].into_boxed_slice()
+}
+
+/// `ladder_step` with a tuning from `ladder_tuning`. A number that is missing counts as 0.
+/// Returns `[low_12, low_24, ...new_stages]`.
+///
+/// ```
+/// let tuning = prime_wasm::ladder_tuning(200.0, 0.5, 48_000.0);
+/// assert_eq!(
+///     prime_wasm::ladder_tuned_step(&[0.0; 4], 0.3, &tuning),
+///     prime_wasm::ladder_step(&[0.0; 4], 0.3, 200.0, 0.5, 48_000.0)
+/// );
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn ladder_tuned_step(stages: &[f32], input: f32, tuning: &[f32]) -> Box<[f32]> {
+    let four = |numbers: &[f32]| [0, 1, 2, 3].map(|n| numbers.get(n).copied().unwrap_or(0.0));
+    let [pass, hold, feedback, share] = four(tuning);
+    let tuning = prime_signal::LadderTuning {
+        pass,
+        hold,
+        feedback,
+        share,
+    };
+    let state = prime_signal::LadderState {
+        stages: four(stages),
+    };
+    let (output, next) = prime_signal::ladder_tuned_step(state, input, tuning);
+    let [s1, s2, s3, s4] = next.stages;
+    vec![output.low_12, output.low_24, s1, s2, s3, s4].into_boxed_slice()
+}
+
+/// How far `low_pass_step` goes towards its input in one step.
+///
+/// ```
+/// assert_eq!(prime_wasm::low_pass_coefficient(0.1, 0.0), 0.0);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn low_pass_coefficient(time_constant: f32, dt: f32) -> f32 {
+    prime_signal::low_pass_coefficient(time_constant, dt)
+}
+
+/// `low_pass` with a coefficient from `low_pass_coefficient`.
+///
+/// ```
+/// assert_eq!(prime_wasm::low_pass_step(1.0, 3.0, 0.25), 1.5);
+/// ```
+#[wasm_bindgen]
+#[must_use]
+pub fn low_pass_step(previous: f32, input: f32, coefficient: f32) -> f32 {
+    prime_signal::low_pass_step(previous, input, coefficient)
+}
+
 /// Reads a delay line between two samples. `newest` is the index of the newest sample in `ring`.
 ///
 /// ```
