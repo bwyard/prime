@@ -8,20 +8,28 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 
 - `lfo_sine` / `lfo_cosine` / `lfo_triangle` / `lfo_sawtooth` / `lfo_square` — LFO shapes from a phase value
 - `osc_step` — advance phase by one sample, returns `(sample, next_phase)`
+- `saw_step` / `pulse_step` / `triangle_step` — band-limited sawtooth, pulse and triangle for audio rates
 - `adsr_step` — ADSR envelope simulation, returns `(level, next_state)`
+- `adsr_curve_step` — the same with a decay and release that fall fast and then level out
+- `exp_curve` / `glide` — an exponential approach, and a pitch moving by equal intervals
 - `AdsrParams` / `AdsrState` / `AdsrStage` — envelope state types
 
 ## Usage
 
 ```rust
-use prime_osc::{osc_step, lfo_sine, adsr_step, AdsrParams, AdsrState};
+use prime_osc::{AdsrParams, AdsrState, adsr_step, lfo_sine, osc_step};
 
-// LFO — advance phase and sample
-let (sample, next_phase) = osc_step(phase, freq, sample_rate, lfo_sine);
+// LFO — sample at the current phase, and the phase for the next sample
+let (sample, next_phase) = osc_step(0.25, 2.0, 48_000.0, lfo_sine);
+assert!((sample - 1.0).abs() < 1e-6);
+assert!(next_phase > 0.25);
 
 // ADSR envelope — thread state forward per sample
 let params = AdsrParams { attack: 0.01, decay: 0.1, sustain: 0.7, release: 0.3 };
-let (level, next_state) = adsr_step(state, &params, gate, dt);
+let gate = true;
+let (level, state) = adsr_step(AdsrState::IDLE, &params, gate, 1.0 / 48_000.0);
+let (next_level, state) = adsr_step(state, &params, gate, 1.0 / 48_000.0);
+assert!(next_level > level);
 ```
 
 ## Design

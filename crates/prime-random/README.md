@@ -16,18 +16,20 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_random::{prng_next, prng_gaussian, prng_shuffled};
+use prime_random::{prng_gaussian, prng_next, prng_shuffled};
 
 // Thread state forward explicitly — same seed always produces the same sequence
-let (value, next_seed) = prng_next(42);
-let (value2, next_seed2) = prng_next(next_seed);
+let (value, seed) = prng_next(42);
+let (next_value, seed) = prng_next(seed);
+assert_ne!(value, next_value);
 
 // Gaussian sample
-let (sample, next_seed) = prng_gaussian(42);
+let (sample, seed) = prng_gaussian(seed);
 
 // Shuffle a slice without mutating it
-let items = vec![1, 2, 3, 4, 5];
-let (shuffled, _) = prng_shuffled(42, &items);
+let items = [1, 2, 3, 4, 5];
+let (shuffled, seed) = prng_shuffled(seed, &items);
+assert_eq!(shuffled.len(), items.len());
 ```
 
 ## Design

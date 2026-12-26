@@ -1,0 +1,16 @@
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[profile.ci]
+fail-fast = false
+retries = { backoff = "fixed", count = 2, delay = "1s" }
+flaky-result = "fail"
+failure-output = "immediate-final"
+slow-timeout = { period = "60s", terminate-after = 3 }
+
+[profile.ci.junit]
+path = "junit.xml"
+
+# Counting every line that runs makes a test slower.
+[profile.coverage]
+slow-timeout = { period = "60s", terminate-after = 10 }

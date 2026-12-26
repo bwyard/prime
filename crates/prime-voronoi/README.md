@@ -14,19 +14,23 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_voronoi::{voronoi_nearest_2d, delaunay_2d, lloyd_relax_step_2d};
+use prime_voronoi::{delaunay_2d, lloyd_relax_step_2d, voronoi_nearest_2d};
 
-let seeds = vec![(0.0, 0.0), (1.0, 0.5), (0.5, 1.0)];
+let seeds = [(0.0, 0.0), (1.0, 0.5), (0.5, 1.0)];
 
 // Nearest cell
-let (cell_index, distance) = voronoi_nearest_2d((0.4, 0.4), &seeds).unwrap();
+let (cell, distance) = voronoi_nearest_2d((0.4, 0.4), &seeds).unwrap();
+assert_eq!(cell, 0);
 
-// Delaunay triangulation
-let triangles = delaunay_2d(&seeds); // Vec<(usize, usize, usize)>
+// Delaunay triangulation: three indices into the points per triangle
+assert_eq!(delaunay_2d(&seeds).len(), 1);
 
-// Centroidal relaxation
-let samples: Vec<(f32, f32)> = /* dense point set */;
+// Centroidal relaxation: each seed moves to the middle of the samples nearest to it
+let samples: Vec<(f32, f32)> = (0..100)
+    .map(|i| ((i % 10) as f32 / 9.0, (i / 10) as f32 / 9.0))
+    .collect();
 let relaxed = lloyd_relax_step_2d(&seeds, &samples);
+assert_eq!(relaxed.len(), seeds.len());
 ```
 
 ## License

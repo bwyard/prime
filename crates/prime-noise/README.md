@@ -17,12 +17,14 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_noise::{perlin_2d, fbm_2d, curl_2d};
+use prime_noise::{curl_2d, fbm_2d, perlin_2d};
+
+let (x, y) = (1.5, 2.3);
 
 // Basic Perlin noise
 let n = perlin_2d(x, y); // [-1, 1]
 
-// Layered FBM terrain
+// Layered FBM terrain: 6 octaves, each twice as fine and half as strong
 let height = fbm_2d(x, y, 6, 2.0, 0.5);
 
 // Curl noise for fluid-like motion

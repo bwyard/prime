@@ -23,17 +23,21 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 ## Usage
 
 ```rust
-use prime_dynamics::{rk4_step, lorenz_step, lsystem_generate, LRule};
+use prime_dynamics::{LRule, lorenz_step, lsystem_generate, rk4_step};
 
-// Integrate dy/dt = -y using RK4
-let y_next = rk4_step(y, t, dt, |y, _t| -y);
+// One step of dy/dt = -y using RK4, starting at 1. The function takes the time first.
+let (t, dt) = (0.0, 0.1);
+let y = rk4_step(1.0, t, dt, |_t, y| -y);
+assert!((y - (-0.1_f32).exp()).abs() < 1e-5);
 
-// Lorenz attractor — returns (dx, dy, dz)
-let (dx, dy, dz) = lorenz_step(x, y, z, sigma, rho, beta, dt);
+// Lorenz attractor — returns the next (x, y, z)
+let (sigma, rho, beta) = (10.0, 28.0, 8.0 / 3.0);
+let (x, y, z) = lorenz_step((1.0, 1.0, 1.0), sigma, rho, beta, 0.01);
+assert!(y > 1.2);
 
 // L-system plant growth
-let rules = vec![LRule { from: 'F', to: "FF+[+F-F-F]-[-F+F+F]".to_string() }];
-let result = lsystem_generate("F", &rules, 3);
+let rules = [LRule { symbol: 'F', replacement: "F[+F]F" }];
+assert_eq!(lsystem_generate("F", &rules, 1), "F[+F]F");
 ```
 
 ## License

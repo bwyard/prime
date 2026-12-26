@@ -1,0 +1,11 @@
+[package]
+name    = "random-numbers"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -9,3 +9,6 @@ readme     = "README.md"
 authors.workspace    = true
 keywords    = ["audio", "render", "dsp", "sample-loop", "functional"]
 categories  = ["mathematics", "multimedia::audio"]
+
+[lints]
+workspace = true

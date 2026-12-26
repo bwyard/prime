@@ -13,8 +13,14 @@ categories  = ["mathematics", "game-engines"]
 [dependencies]
 
 [dev-dependencies]
+proptest.workspace = true
+random-numbers.workspace = true
+reference-values.workspace = true
 criterion = { workspace = true }
 
 [[bench]]
 name = "prng_bench"
 harness = false
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[tools]
+cargo-deny = "0.21.0"
+cargo-fuzz = "0.13.2"
+cargo-insta = "1.49.0"
+cargo-llvm-cov = "0.9.1"
+cargo-machete = "0.10.1"
+cargo-mutants = "27.1.0"
+cargo-nextest = "0.9.152"
+cargo-outdated = "0.19.0"
+cargo-semver-checks = "0.51.0"
+wasm-pack = "0.15.2"
