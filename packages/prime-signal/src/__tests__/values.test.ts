@@ -31,6 +31,12 @@ const FUNCTIONS: Functions = {
     return [out.low, out.band, out.high, next.band, next.low]
   },
   'svf_step, 48000': filtered,
+  'ladder_tuning, 100': (cutoff, resonance) => {
+    const { pass, hold, feedback, share } = signal.ladderTuning(cutoff * 60, resonance * 1.5, 100)
+    return [pass, hold, feedback, share]
+  },
+  low_pass_coefficient: signal.lowPassCoefficient,
+  low_pass_step: signal.lowPassStep,
   'ladder_step, 100': (s1, s2, s4, input, cutoff, resonance) => {
     const [out, next] = signal.ladderStep({ stages: [s1, s2, 0.25, s4] }, input * 4, cutoff * 60, resonance * 1.5, 100)
     return [out.low12, out.low24, ...next.stages]

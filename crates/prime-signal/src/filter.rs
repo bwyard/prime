@@ -42,9 +42,49 @@ pub fn low_pass(previous: f32, input: f32, time_constant: f32, dt: f32) -> f32 {
     if dt <= 0.0 {
         return previous;
     }
-    let tc = time_constant.max(1e-6);
-    let alpha = 1.0 - (-dt / tc).exp();
-    previous + alpha * (input - previous)
+    low_pass_step(previous, input, low_pass_coefficient(time_constant, dt))
+}
+
+/// How far [`low_pass_step`] goes towards its input in one step, for a time constant that stays the same.
+///
+/// # Math
+///   coefficient = 1 − e^(−dt / time_constant)
+///
+/// For a cutoff in Hz, `time_constant` is 1 / (2π × cutoff).
+///
+/// # Edge cases
+/// * `time_constant <= 0` → treated as 1e-6
+/// * `dt <= 0` → 0, which stands still
+///
+/// # Example
+/// ```rust
+/// use prime_signal::{low_pass, low_pass_coefficient, low_pass_step};
+/// let coefficient = low_pass_coefficient(0.1, 0.016);
+/// assert_eq!(low_pass_step(0.2, 1.0, coefficient), low_pass(0.2, 1.0, 0.1, 0.016));
+/// ```
+#[must_use]
+pub fn low_pass_coefficient(time_constant: f32, dt: f32) -> f32 {
+    if dt <= 0.0 {
+        return 0.0;
+    }
+    1.0 - (-dt / time_constant.max(1e-6)).exp()
+}
+
+/// [`low_pass`] with a coefficient that [`low_pass_coefficient`] has worked out before.
+///
+/// # Math
+///   output = previous + coefficient × (input − previous)
+///
+/// # Returns
+/// New filtered value. Store this as `previous` for the next call.
+///
+/// # Example
+/// ```rust
+/// assert_eq!(prime_signal::low_pass_step(1.0, 3.0, 0.25), 1.5);
+/// ```
+#[must_use]
+pub fn low_pass_step(previous: f32, input: f32, coefficient: f32) -> f32 {
+    previous + coefficient * (input - previous)
 }
 
 /// Exponential high-pass filter — isolates fast changes, removes DC offset.
