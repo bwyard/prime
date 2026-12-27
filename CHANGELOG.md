@@ -5,6 +5,7 @@
 ### Features
 
 - **prime-signal:** the diode ladder of an acid bass (`diode_ladder_step`, or `diode_ladder_tuning` and `diode_ladder_tuned_step` to work out the cutoff once), in Rust only
+- **prime-signal:** the ladder with a bend in each of its four stages (`transistor_ladder_step`, or `ladder_tuning` and `transistor_ladder_tuned_step` to work out the cutoff once), in Rust only
 - **prime-tempo:** the tempo of ticks that arrive, such as those of a MIDI clock (`ticks_to_bpm`), in Rust only
 
 ### Documentation

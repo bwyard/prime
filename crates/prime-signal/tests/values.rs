@@ -8,25 +8,13 @@ fn pair((a, b): (f32, f32)) -> Vec<f32> {
     vec![a, b]
 }
 
-fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
+fn ladders() -> Vec<(&'static str, Vec<Case>)> {
     vec![
         (
             "ladder_tuning, 100",
             cases(32, -0.5, 1.0, |[cutoff, resonance]| {
                 let tuning = ladder_tuning(cutoff * 60.0, resonance * 1.5, 100.0);
                 vec![tuning.pass, tuning.hold, tuning.feedback, tuning.share]
-            }),
-        ),
-        (
-            "low_pass_coefficient",
-            cases(32, -0.5, 2.0, |[time, dt]| {
-                vec![low_pass_coefficient(time, dt)]
-            }),
-        ),
-        (
-            "low_pass_step",
-            cases(32, -1.0, 1.0, |[previous, input, coefficient]| {
-                vec![low_pass_step(previous, input, coefficient)]
             }),
         ),
         (
@@ -80,6 +68,39 @@ fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
                 let (out, next) =
                     diode_ladder_step(state, input * 4.0, cutoff * 60.0, resonance * 1.5, 100.0);
                 [vec![out], next.stages.to_vec()].concat()
+            }),
+        ),
+        (
+            "transistor_ladder_step, 100",
+            cases(48, -0.5, 1.0, |[s1, s2, s4, input, cutoff, resonance]| {
+                let state = LadderState {
+                    stages: [s1, s2, 0.25, s4],
+                };
+                let (out, next) = transistor_ladder_step(
+                    state,
+                    input * 4.0,
+                    cutoff * 60.0,
+                    resonance * 1.5,
+                    100.0,
+                );
+                [vec![out.low_12, out.low_24], next.stages.to_vec()].concat()
+            }),
+        ),
+    ]
+}
+
+fn low_pass_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "low_pass_coefficient",
+            cases(32, -0.5, 2.0, |[time, dt]| {
+                vec![low_pass_coefficient(time, dt)]
+            }),
+        ),
+        (
+            "low_pass_step",
+            cases(32, -1.0, 1.0, |[previous, input, coefficient]| {
+                vec![low_pass_step(previous, input, coefficient)]
             }),
         ),
         (
@@ -165,7 +186,8 @@ fn the_results_are_what_they_were() {
         ),
     ])
     .into_iter()
-    .chain(ladder_and_shapes())
+    .chain(ladders())
+    .chain(low_pass_and_shapes())
     .collect();
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),
