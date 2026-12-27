@@ -112,6 +112,10 @@ pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
     )
 }
 
+fn pulse_width(width: f32) -> f32 {
+    width.clamp(0.001, 0.999)
+}
+
 /// Pulse wave for audio rates: like [`osc_step`](crate::osc_step) with [`lfo_square`](crate::lfo_square), with far less aliasing.
 ///
 /// # Math
@@ -125,30 +129,47 @@ pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
 /// # Edge cases
 /// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
 /// * `width` is clamped to [0.001, 0.999]; 0.5 is a square wave
-/// * The mean is 2 × width − 1, so a narrow pulse sits far below 0, and a width that jumps makes a thump. Take the mean
-///   away where that matters
+/// * The mean is 2 × width − 1, so a narrow pulse sits far below 0, and a width that jumps makes a thump.
+///   [`centered_pulse_step`] has a mean of 0
 ///
 /// # Example
 /// ```rust
 /// let (y, _) = prime_osc::pulse_step(0.25, 480.0, 48_000.0, 0.5);
 /// assert_eq!(y, 1.0);
-///
-/// // Around 0, whatever the width.
-/// let width = 0.1;
-/// let (sum, _) = (0..100).fold((0.0, 0.0), |(sum, phase), _| {
-///     let (y, next) = prime_osc::pulse_step(phase, 480.0, 48_000.0, width);
-///     (sum + y - (2.0 * width - 1.0), next)
-/// });
-/// assert!((sum / 100.0_f32).abs() < 1e-3);
 /// ```
 #[must_use]
 pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {
     let step = phase_step(freq, sample_rate);
     let new_phase = turn(phase + step);
-    let since_fall = turn_forward(new_phase - width.clamp(0.001, 0.999));
+    let since_fall = turn_forward(new_phase - pulse_width(width));
     let sample =
         lfo_square(new_phase, width) + poly_blep(new_phase, step) - poly_blep(since_fall, step);
     (sample, new_phase)
+}
+
+/// [`pulse_step`] moved up or down so that its mean is 0, whatever its width. Its width can move without a thump.
+///
+/// # Math
+///   y = pulse(phase, width) − (2 × width − 1)
+///
+/// # Returns
+/// `(sample, new_phase)` — thread `new_phase` into the next call.
+///
+/// # Edge cases
+/// * Those of [`pulse_step`]
+/// * It is 2 from top to bottom at every width, so one side of a narrow pulse goes to almost 2
+///
+/// # Example
+/// ```rust
+/// // High for a tenth of its turn: at 1.8, and at -0.2 for the rest.
+/// let (high, _) = prime_osc::centered_pulse_step(0.04, 480.0, 48_000.0, 0.1);
+/// let (low, _) = prime_osc::centered_pulse_step(0.5, 480.0, 48_000.0, 0.1);
+/// assert!((high - 1.8).abs() < 1e-6 && (low + 0.2).abs() < 1e-6);
+/// ```
+#[must_use]
+pub fn centered_pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {
+    let (sample, new_phase) = pulse_step(phase, freq, sample_rate, width);
+    (sample - (2.0 * pulse_width(width) - 1.0), new_phase)
 }
 
 /// Distance from the smoothed corner to the sharp one, `t` samples away from it, for a slope change of 2.

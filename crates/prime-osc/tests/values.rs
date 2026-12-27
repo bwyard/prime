@@ -72,6 +72,36 @@ fn jumps() -> Vec<(&'static str, Vec<Case>)> {
             }),
         ),
         (
+            "centered_pulse_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, width]| {
+                pair(centered_pulse_step(phase, freq * 60.0 - 5.0, 100.0, width))
+            }),
+        ),
+        (
+            "adsr_level",
+            cases(48, 0.0, 1.0, |[value, elapsed, release, bend]| {
+                let params = AdsrParams {
+                    attack: 0.1,
+                    decay: 0.1,
+                    sustain: 0.7,
+                    release,
+                };
+                [AdsrStage::Decay, AdsrStage::Release]
+                    .map(|stage| {
+                        adsr_level(
+                            AdsrState {
+                                stage,
+                                value,
+                                elapsed,
+                            },
+                            &params,
+                            bend * 7.0,
+                        )
+                    })
+                    .to_vec()
+            }),
+        ),
+        (
             "sync_pulse_step, 100",
             cases(48, 0.0, 1.0, |[phase, freq, ratio, width]| {
                 pair(sync_pulse_step(

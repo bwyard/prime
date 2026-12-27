@@ -35,8 +35,8 @@ pub enum AdsrStage {
 pub struct AdsrState {
     /// Current envelope stage.
     pub stage: AdsrStage,
-    /// Level in [0, 1] of the last step. In the release it stays the level where that began, so take the level from what
-    /// [`adsr_step`] returns.
+    /// Level in [0, 1] of the last step. In the release it stays the level where that began. [`adsr_level`] gives
+    /// the level at every stage.
     pub value: f32,
     /// Time elapsed in the current stage (seconds).
     pub elapsed: f32,
@@ -208,13 +208,46 @@ pub fn adsr_curve_step(
     }
 }
 
+/// How loud an envelope is, from its state alone.
+///
+/// `state.value` is that too, except in the release, where it stays at the level where the release began.
+///
+/// # Math
+///   level = value × (1 − curve(elapsed / release)) in the release, and value in every other stage
+///
+/// # Arguments
+/// * `state` - State of a note at any stage
+/// * `params` - The parameters the envelope runs with
+/// * `bend` - The one given to [`adsr_curve_step`], or 0 with [`adsr_step`]
+///
+/// # Returns
+/// The level that the last step gave. In the release, the one that the next step gives.
+///
+/// # Example
+/// ```rust
+/// use prime_osc::{adsr_level, AdsrParams, AdsrStage, AdsrState};
+/// let params = AdsrParams { attack: 0.1, decay: 0.1, sustain: 0.7, release: 0.2 };
+/// // Halfway through the release, half is left of 0.7.
+/// let fading = AdsrState { stage: AdsrStage::Release, value: 0.7, elapsed: 0.1 };
+/// assert!((adsr_level(fading, &params, 0.0) - 0.35).abs() < 1e-6);
+/// ```
+#[must_use]
+pub fn adsr_level(state: AdsrState, params: &AdsrParams, bend: f32) -> f32 {
+    let left = if state.stage == AdsrStage::Release {
+        1.0 - exp_curve(state.elapsed / params.release.max(1e-4), bend)
+    } else {
+        1.0
+    };
+    (state.value * left).clamp(0.0, 1.0)
+}
+
 /// Starts a note again from the level its envelope has now, so that it does not click.
 ///
 /// Give the state that comes back to the next step, with the gate on. It goes to the peak at its usual speed, so from
 /// halfway up it takes half the attack.
 ///
 /// # Math
-///   level = value × (1 − curve(elapsed / release)) in the release, and value in every other stage
+///   level = the one of [`adsr_level`]
 ///   new state: attack, with elapsed = level × attack
 ///
 /// # Arguments
@@ -233,12 +266,7 @@ pub fn adsr_curve_step(
 /// ```
 #[must_use]
 pub fn adsr_restart(state: AdsrState, params: &AdsrParams, bend: f32) -> AdsrState {
-    let left = if state.stage == AdsrStage::Release {
-        1.0 - exp_curve(state.elapsed / params.release.max(1e-4), bend)
-    } else {
-        1.0
-    };
-    let level = (state.value * left).clamp(0.0, 1.0);
+    let level = adsr_level(state, params, bend);
     AdsrState {
         stage: AdsrStage::Attack,
         value: level,
