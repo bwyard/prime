@@ -181,7 +181,7 @@ to agree with Rust. Put the name of a new function in `tests/values/rust-only.tx
 
 ## Consumer dependency strategy
 
-**Rust crates** — crates.io has 1.1.1 of every crate except `prime-tempo`, which is new in 1.2.0. A consumer that needs what is on
+**Rust crates** — every crate is on crates.io, all with the same version. A consumer that needs what is on
 `dev` and not published yet uses a git dependency:
 ```toml
 prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }
