@@ -41,3 +41,52 @@ $$\text{bar} = \left\lfloor \frac{\text{beats}}{\text{beats\_per\_bar}} \right\r
 
 Rounding down, not towards 0, keeps $0 \le \text{beat} < \text{beats\_per\_bar}$ before the start too: beat $-1$ in
 4/4 is the last beat of bar $-1$.
+
+## Hits spread evenly over steps
+
+With $k$ hits in a loop of $n$ steps that starts $r$ steps later, step $i$ has a hit when
+
+$$\big(((i - r) \bmod n) \cdot k\big) \bmod n < k$$
+
+$\text{mod}$ rounds down, so it is never negative. The product passes a multiple of $n$ exactly $k$ times in a loop, and a
+hit is the first step at or after each: before the rotation, hit $j$ is on step $\lceil j \cdot n / k \rceil$. From one hit to the
+$m$-th after it are $\lfloor m n / k \rfloor$ or $\lceil m n / k \rceil$ steps. Up to rotation there is only one such pattern
+(Demaine et al.), and it is the Euclidean rhythm $E(k, n)$.
+
+Bjorklund's algorithm builds the same pattern by dividing the empty steps over the hits, then what is left over those
+groups, as Euclid's algorithm does with numbers. It may start at another hit:
+
+| | Published | Here, $r = 0$ |
+|---|---|---|
+| $E(3, 8)$ | x..x..x. | x..x..x. |
+| $E(5, 8)$ | x.xx.xx. | x.x.xx.x, the same with $r = -2$ |
+
+- E. Bjorklund, "The Theory of Rep-Rate Pattern Generation in the SNS Timing System", SNS-NOTE-CNTRL-99, 2003
+- G. Toussaint, "The Euclidean Algorithm Generates Traditional Musical Rhythms", BRIDGES, 2005
+- E. Demaine et al., "The Distance Geometry of Music", Computational Geometry 42, 2009
+
+## Repeats inside a step
+
+A position $p$ in steps, with every step cut into $m$ equal repeats:
+
+$$\text{repeat} = \big\lfloor (p - \lfloor p \rfloor) \cdot m \big\rfloor \qquad
+\text{place} = (p - \lfloor p \rfloor) \cdot m - \text{repeat} \qquad
+p = \lfloor p \rfloor + \frac{\text{repeat} + \text{place}}{m}$$
+
+$1/49 \cdot 49$ is less than 1 in floating point. So the repeat is compared with its own rounded start, and a start
+always belongs to the repeat it starts.
+
+## Swing
+
+Steps go in pairs of length 2. The first of a pair takes the share $s$ of it, $0 < s < 1$. With
+$b = 2 \lfloor p / 2 \rfloor$ and $x = p - b$:
+
+$$\text{swing}(p) = b + \begin{cases} 2 s x & x < 1 \\ 2 s + 2 (1 - s)(x - 1) & x \ge 1 \end{cases} \qquad
+\text{unswing}(p) = b + \begin{cases} \dfrac{x}{2 s} & x < 2 s \\ 1 + \dfrac{x - 2 s}{2 (1 - s)} & x \ge 2 s \end{cases}$$
+
+$s = \tfrac12$ is straight, and $s = \tfrac23$ makes the first step twice as long as the second. Both functions rise and are
+continuous, so the order stays. Even steps stay in place, and an odd step moves by $2s - 1$.
+
+## Loops
+
+$$\text{place} = \text{start} + (p - \text{start}) \bmod \text{length}$$

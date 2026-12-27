@@ -1,6 +1,6 @@
 [package]
 name        = "prime-tempo"
-description = "Musical time — beats, seconds, samples, ticks and bars"
+description = "Musical time — beats, seconds, samples, ticks, bars and rhythm"
 version.workspace    = true
 edition.workspace    = true
 license.workspace    = true

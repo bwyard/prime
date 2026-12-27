@@ -12,7 +12,7 @@ Every change starts with a test that fails. A bug fix keeps the test that showed
 | An example in the documentation that is wrong | Every Rust example, READMEs included, runs as a test |
 | The same input gives another result the second time | The tests on seeds, and [ADR-001](docs/adr/001-pure-functions-only.md): no function keeps anything |
 | Rust and TypeScript disagree | The TypeScript tests read the same `tests/values.json`. Rust is right |
-| A function that only Rust has | `xtask/src/parity.rs` compares the names in Rust, TypeScript and the browser package, and lists the exceptions with a reason |
+| A function that only Rust has | `xtask/src/parity.rs` compares the names in Rust, TypeScript and the browser package, and lists the exceptions with a reason. New functions that are only in Rust are in `tests/values/rust-only.txt` |
 | An audio function that asks for memory while sound plays | `crates/prime-render/tests/samples.rs` counts allocations |
 | A change that breaks code using the crates | `cargo xtask semver` compares the public functions |
 | The browser package no longer builds | `cargo xtask wasm` |
@@ -43,8 +43,9 @@ When a formula changes on purpose, write the files again and read what changed i
 PRIME_UPDATE=1 cargo test --test values
 ```
 
-A new function goes into `tests/values.rs` of its crate and into `values.test.ts` of its package. Without the second, the
-TypeScript test fails.
+A new function goes into `tests/values.rs` of its crate, and its name into `tests/values/rust-only.txt`, because TypeScript
+and WASM are on hold. A function that TypeScript has too goes into `values.test.ts` of its package instead. Without one of
+the two, the TypeScript test fails.
 
 Most crates count with 32 bits and TypeScript with 64, so results may differ by 1e-4, or by 1e-4 of their size above 1.
 `prime-tempo` counts with 64 bits in both, so there every bit is compared, and the sign of a zero too.

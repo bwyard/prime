@@ -1,5 +1,6 @@
-//! Every public function of the Rust crates also exists in TypeScript and in the browser package, or is listed here with
-//! the reason why not.
+//! Every public function of the Rust crates also exists in TypeScript and in the browser package, or is listed: here with
+//! the reason why not, or in `tests/values/rust-only.txt` when it came while those two are on hold. The crates that make
+//! sound are free to have functions in Rust only.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -7,6 +8,12 @@ use std::path::Path;
 
 /// Names by the reason they are listed for.
 type Exceptions = [(&'static str, &'static [&'static str])];
+
+/// Crates whose new functions can stay in Rust, because the programs that play sound are written in it.
+const SOUND: &[&str] = &["prime-osc", "prime-signal", "prime-render"];
+
+/// New functions that are only in Rust, one on each line. The TypeScript tests read it too.
+const RUST_ONLY: &str = "tests/values/rust-only.txt";
 
 /// Functions with another name in TypeScript than their Rust name in camel case.
 const RENAMED: &[(&str, &str)] = &[
@@ -189,10 +196,13 @@ fn complaints(
         .iter()
         .flat_map(|(_, names)| names.iter().map(|&name| name.to_owned()))
         .collect::<BTreeSet<_>>();
-    let forgotten = missing.difference(&excused).map(|name| {
-        format!(
-            "{name} is missing in {place}: add it, or list it in xtask/src/parity.rs with a reason"
-        )
+    let is_sound = |name: &str| {
+        name.split_once("::")
+            .is_some_and(|(crate_name, _)| SOUND.contains(&crate_name))
+    };
+    let needed = |name: &&String| !is_sound(name);
+    let forgotten = missing.difference(&excused).filter(needed).map(|name| {
+        format!("{name} is missing in {place}: list it in tests/values/rust-only.txt, or add it")
     });
     let outdated = excused.difference(missing).map(|name| {
         let what = if all.contains(name) {
@@ -264,9 +274,25 @@ fn given_the_public_functions_when_compared_then_typescript_and_the_browser_pack
     let not_in_wasm = functions_where(&crates, |one, function| {
         !is_wrapped(&bindings, &one.name, function)
     });
+    let rust_only = fs::read_to_string(root.join(RUST_ONLY))
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+    let without = |missing: &BTreeSet<String>| missing.difference(&rust_only).cloned().collect();
     let complaints = [
-        complaints("TypeScript", &all, &not_in_typescript, NOT_IN_TYPESCRIPT),
-        complaints("prime-wasm", &all, &not_in_wasm, NOT_IN_WASM),
+        complaints(
+            "TypeScript",
+            &all,
+            &without(&not_in_typescript),
+            NOT_IN_TYPESCRIPT,
+        ),
+        complaints("prime-wasm", &all, &without(&not_in_wasm), NOT_IN_WASM),
+        rust_only
+            .iter()
+            .filter(|name| !not_in_typescript.contains(*name) || !not_in_wasm.contains(*name))
+            .map(|name| format!("{name} is not only in Rust: take it off {RUST_ONLY}"))
+            .collect(),
         RENAMED
             .iter()
             .filter(|(rust, _)| !all.contains(*rust))
@@ -347,4 +373,16 @@ fn given_exceptions_when_checked_then_only_what_is_missing_may_be_listed() {
     assert_eq!(found(&["gone"], &[]), 1);
     assert_eq!(found(&[], &["here"]), 1);
     assert_eq!(found(&[], &["renamed"]), 1);
+}
+
+#[test]
+fn given_a_function_that_makes_sound_when_it_is_only_in_rust_then_that_is_fine() {
+    let found = |function: &str| {
+        let names = BTreeSet::from([function.to_owned()]);
+        complaints("TypeScript", &names, &names, &[]).len()
+    };
+    assert_eq!(found("prime-osc::new_wave"), 0);
+    assert_eq!(found("prime-signal::new_filter"), 0);
+    assert_eq!(found("prime-tempo::new_count"), 1);
+    assert_eq!(found("prime-random::prime-osc"), 1);
 }

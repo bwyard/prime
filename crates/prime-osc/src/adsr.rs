@@ -70,7 +70,7 @@ impl AdsrState {
 ///
 /// # Edge cases
 /// * Gate goes false mid-attack → transitions immediately to release.
-/// * Gate goes true mid-release → attack restarts from 0.
+/// * Gate goes true mid-release → attack restarts from 0, which can click. [`adsr_restart`] goes on from the level it has.
 /// * Zero attack time → jumps directly to decay in one step.
 ///
 /// # Example
@@ -204,6 +204,44 @@ pub fn adsr_curve_step(
 
         // Catch-all (shouldn't be reachable)
         _ => (0.0, AdsrState::IDLE),
+    }
+}
+
+/// Starts a note again from the level its envelope has now, so that it does not click.
+///
+/// Give the state that comes back to the next step, with the gate on. It goes to the peak at its usual speed, so from
+/// halfway up it takes half the attack.
+///
+/// # Math
+///   level = value × (1 − curve(elapsed / release)) in the release, and value in every other stage
+///   new state: attack, with elapsed = level × attack
+///
+/// # Arguments
+/// * `state` - State of a note at any stage. One at rest gives the start of a new note
+/// * `params` - The parameters the envelope runs with
+/// * `bend` - The one given to [`adsr_curve_step`], or 0 with [`adsr_step`]
+///
+/// # Example
+/// ```rust
+/// use prime_osc::{adsr_restart, adsr_step, AdsrParams, AdsrStage, AdsrState};
+/// let params = AdsrParams { attack: 0.1, decay: 0.1, sustain: 0.7, release: 0.2 };
+/// // Halfway through the release, 0.35 is left of 0.7.
+/// let fading = AdsrState { stage: AdsrStage::Release, value: 0.7, elapsed: 0.1 };
+/// let (level, _) = adsr_step(adsr_restart(fading, &params, 0.0), &params, true, 0.001);
+/// assert!((level - 0.36).abs() < 1e-6);
+/// ```
+#[must_use]
+pub fn adsr_restart(state: AdsrState, params: &AdsrParams, bend: f32) -> AdsrState {
+    let left = if state.stage == AdsrStage::Release {
+        1.0 - exp_curve(state.elapsed / params.release.max(1e-4), bend)
+    } else {
+        1.0
+    };
+    let level = (state.value * left).clamp(0.0, 1.0);
+    AdsrState {
+        stage: AdsrStage::Attack,
+        value: level,
+        elapsed: level * params.attack.max(1e-4),
     }
 }
 

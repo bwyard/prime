@@ -163,8 +163,9 @@ Where a lint is wrong, use `#[expect(..., reason = "...")]` on that one item.
 For functions in both Rust and TypeScript, add a cross-language test in the TS package.
 Values from Rust implementation are the reference. If Rust changes, update TS test values.
 
-A new public Rust function also gets a TypeScript version and a binding in `prime-wasm`. `cargo xtask check` fails without them,
-unless `xtask/src/parity.rs` lists the function with a reason.
+TypeScript and WASM are on hold: write new public functions in Rust only. What already exists there stays, and still has
+to agree with Rust. Put the name of a new function in `tests/values/rust-only.txt`, or `cargo xtask check` fails.
+`prime-osc`, `prime-signal` and `prime-render` need that only for functions with stored results.
 
 ---
 
@@ -180,7 +181,7 @@ unless `xtask/src/parity.rs` lists the function with a reason.
 
 ## Consumer dependency strategy
 
-**Rust crates** — crates.io has 1.1.1 of every crate except `prime-tempo`, which is new in 1.2.0. A consumer that needs what is on
+**Rust crates** — every crate is on crates.io, all with the same version. A consumer that needs what is on
 `dev` and not published yet uses a git dependency:
 ```toml
 prime-random = { git = "https://github.com/bwyard/prime", branch = "dev" }

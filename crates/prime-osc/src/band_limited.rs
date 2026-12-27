@@ -3,7 +3,7 @@
 use crate::{lfo_square, lfo_triangle};
 
 /// Distance from the smoothed jump to the sharp one, `t` samples away from it.
-fn blep_residual(t: f32) -> f32 {
+pub(crate) fn blep_residual(t: f32) -> f32 {
     if t >= 2.0 {
         0.0
     } else if t >= 1.0 {
@@ -16,11 +16,39 @@ fn blep_residual(t: f32) -> f32 {
 /// Correction that rounds off an upward jump of height 2 at phase 0 (four-sample PolyBLEP).
 ///
 /// `step` is the phase advance per sample.
-fn poly_blep(phase: f32, step: f32) -> f32 {
+pub(crate) fn poly_blep(phase: f32, step: f32) -> f32 {
     if step <= 0.0 {
         return 0.0;
     }
     blep_residual((1.0 - phase) / step) - blep_residual(phase / step)
+}
+
+/// What to add to a wave to round off a jump of any height, anywhere in its turn. For waves of your own.
+///
+/// # Math
+///   distance = frac(phase − at) / step, and (1 − frac(phase − at)) / step to the next one
+///   y = height / 2 × (residual(to the next) − residual(since the last))
+///
+/// It reaches two samples to each side of the jump, and is 0 everywhere else.
+///
+/// # Arguments
+/// * `phase` - Where the wave is, from 0 to 1
+/// * `at` - Where the jump is, from 0 to 1
+/// * `height` - How far it goes up, less than 0 for down
+/// * `step` - How far the phase goes in one sample, freq / sample_rate. With 0 or less nothing is rounded off
+///
+/// Add one for every jump. Up to a step of a quarter, each stands for itself.
+///
+/// # Example
+/// ```rust
+/// // The jump of a saw at the end of its turn, which goes down by 2.
+/// let phase = 0.995;
+/// let saw = 2.0 * phase - 1.0 + prime_osc::jump_rounding(phase, 0.0, -2.0, 0.01);
+/// assert!((saw - prime_osc::saw_step(0.985, 480.0, 48_000.0).0).abs() < 1e-3);
+/// ```
+#[must_use]
+pub fn jump_rounding(phase: f32, at: f32, height: f32, step: f32) -> f32 {
+    0.5 * height * poly_blep(turn_forward(phase - at), step)
 }
 
 /// `x.fract()`, without its library call for a phase that is at most one turn too far.
@@ -48,7 +76,7 @@ fn turn_forward(x: f32) -> f32 {
     }
 }
 
-fn phase_step(freq: f32, sample_rate: f32) -> f32 {
+pub(crate) fn phase_step(freq: f32, sample_rate: f32) -> f32 {
     (freq / sample_rate.max(1.0)).clamp(0.0, 0.5)
 }
 

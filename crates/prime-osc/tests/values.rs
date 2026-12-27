@@ -35,6 +35,57 @@ fn envelope(
         .collect()
 }
 
+/// Six steps held, some let go, and three after it was started again.
+fn restarted([attack, decay, sustain, release, bend, let_go]: [f32; 6]) -> Vec<f32> {
+    let params = AdsrParams {
+        attack,
+        decay,
+        sustain,
+        release,
+    };
+    let step = |state, gate| adsr_curve_step(state, &params, bend * 14.0, gate, 0.1);
+    let steps = if let_go < 0.25 { 1 } else { 3 };
+    let before = (0..6 + steps).fold(AdsrState::IDLE, |state, n| step(state, n < 6).1);
+    let start = adsr_restart(before, &params, bend * 14.0);
+    let after = (0..3).scan(start, |state, _| {
+        let (value, next) = step(*state, true);
+        *state = next;
+        Some(value)
+    });
+    [start.value, start.elapsed]
+        .into_iter()
+        .chain(after)
+        .collect()
+}
+
+fn jumps() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "jump_rounding",
+            cases(48, 0.0, 1.0, |[phase, at, height, step]| {
+                vec![jump_rounding(
+                    phase,
+                    at,
+                    height * 4.0 - 2.0,
+                    step * 0.5 - 0.05,
+                )]
+            }),
+        ),
+        (
+            "sync_pulse_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, ratio, width]| {
+                pair(sync_pulse_step(
+                    phase,
+                    freq * 60.0 - 5.0,
+                    ratio * 8.0,
+                    100.0,
+                    width,
+                ))
+            }),
+        ),
+    ]
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let now = BTreeMap::from([
@@ -77,6 +128,20 @@ fn the_results_are_what_they_were() {
             }),
         ),
         (
+            "sync_saw_step, 100",
+            cases(48, 0.0, 1.0, |[phase, freq, ratio]| {
+                pair(sync_saw_step(phase, freq * 60.0 - 5.0, ratio * 8.0, 100.0))
+            }),
+        ),
+        (
+            "note_to_freq",
+            cases(24, 0.0, 1.0, |[note]| vec![note_to_freq(note * 100.0)]),
+        ),
+        (
+            "freq_to_note",
+            cases(24, 0.0, 1.0, |[freq]| vec![freq_to_note(freq * 1_000.0)]),
+        ),
+        (
             "exp_curve",
             cases(48, -0.25, 1.25, |[t, bend]| vec![exp_curve(t, bend)]),
         ),
@@ -98,9 +163,10 @@ fn the_results_are_what_they_were() {
                 })
             }),
         ),
+        ("adsr_restart, 0.1", cases(48, 0.0, 0.5, restarted)),
     ]);
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),
-        &now,
+        &now.into_iter().chain(jumps()).collect(),
     );
 }
