@@ -109,6 +109,7 @@ pub fn low_pass_step(previous: f32, input: f32, coefficient: f32) -> f32 {
 /// # Edge cases
 /// * `coefficient` is clamped to [1e-9, 1]. At 0 the filter never moves, and the delay is that of one which hardly does: a
 ///   quarter of a turn less half a sample. With `freq` 0 as well that has no end, and the result is 1e9
+/// * Above 1 the filter goes past its input, and a tone comes out up to half a sample early. The result stays 0 there
 /// * `freq <= 0` → a / coefficient, which is where the delay goes for low tones
 /// * `freq` is at most half of `sample_rate`, where the delay is 0 within rounding
 /// * A sample rate below 1 is treated as 1
