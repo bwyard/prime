@@ -273,6 +273,14 @@ pub fn swing(position: f64, share: f64) -> f64 {
 /// use prime_tempo::unswing;
 /// assert_eq!([0.0, 0.75, 1.5, 1.75].map(|moment| unswing(moment, 0.75)), [0.0, 0.5, 1.0, 1.5]);
 /// ```
+///
+/// With a share of 2/3, a third of all whole ticks come from exactly halfway between two. Which one `round` gives is then
+/// up to the last bit, so choose a side. Here it is the earlier one, with 12 ticks in a step:
+/// ```rust
+/// use prime_tempo::unswing;
+/// let straight = |tick: f64| (unswing(tick / 12.0, 2.0 / 3.0) * 12.0 - 1e-6).round();
+/// assert_eq!([16.0, 17.0, 18.0, 19.0].map(straight), [12.0, 13.0, 15.0, 16.0]);
+/// ```
 #[must_use]
 pub fn unswing(position: f64, share: f64) -> f64 {
     let first = first_length(share);

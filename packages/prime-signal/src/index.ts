@@ -416,10 +416,15 @@ export const LADDER_REST: LadderState = { stages: [0, 0, 0, 0] }
  *
  * Resonance takes level away below the cutoff, by 1 / (1 + 4 × resonance) for quiet sounds.
  *
+ * High up it is darker than an analog one, as every filter of this kind: it treats a frequency f as
+ * tan(π × f / sampleRate) × sampleRate / π. With a cutoff of 1 kHz at 48 kHz, that takes another 0.7 dB at 4 kHz, 3 dB
+ * at 8 kHz and 17 dB at 16 kHz.
+ *
  * @param state - State after the sample before, {@link LADDER_REST} at the start.
  * @param input - An input of 1 is bent audibly, one of 0.1 hardly.
  * @param cutoff - Cutoff in Hz, clamped to [1, 0.49 × sampleRate].
- * @param resonance - 0 is none. From 1 the filter sings at the cutoff by itself, once it has heard something. Clamped to
+ * @param resonance - 0 is none. Above 1 the filter sings at the cutoff by itself, once it has heard something: a sine of
+ *   0.11 at 1.05 and of 0.21 at 1.25. The closer to 1, the slower it gets there, and at 1 it still fades out. Clamped to
  *   [0, 1.25].
  * @param sampleRate - Sample rate in Hz. Below 1 counts as 1.
  * @returns `[output, newState]` — thread `newState` into the next call. With a cutoff of up to a quarter of the sample

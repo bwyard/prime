@@ -79,21 +79,39 @@ fn it_falls_by_24_and_12_decibels_in_each_octave() {
     );
 }
 
+/// What is left of a click after a second, for another one.
+fn ring(cutoff: f32, resonance: f32) -> Vec<f32> {
+    (0..96_000)
+        .scan(LadderState::REST, |state, n| {
+            let input = if n == 0 { 1.0 } else { 0.0 };
+            let (output, next) = ladder_step(*state, input, cutoff, resonance, RATE);
+            *state = next;
+            Some(output.low_24)
+        })
+        .skip(48_000)
+        .collect()
+}
+
+fn loudest(sound: &[f32]) -> f32 {
+    sound.iter().fold(0.0, |most, x| most.max(x.abs()))
+}
+
+#[test]
+fn it_sings_as_loud_as_its_documentation_says() {
+    for (resonance, level) in [(1.05, 0.11), (1.25, 0.21)] {
+        for cutoff in [110.0, 1_000.0, 5_000.0] {
+            let sung = loudest(&ring(cutoff, resonance));
+            assert!(
+                (sung - level).abs() < 0.01,
+                "{sung} at {resonance} and {cutoff} Hz"
+            );
+        }
+    }
+}
+
 /// Above a resonance of 1 a click is enough, and it sings at the cutoff for as long as one likes. Below, it dies away.
 #[test]
 fn from_a_resonance_of_1_it_sings_at_its_cutoff() {
-    let ring = |cutoff: f32, resonance: f32| -> Vec<f32> {
-        (0..96_000)
-            .scan(LadderState::REST, |state, n| {
-                let input = if n == 0 { 1.0 } else { 0.0 };
-                let (output, next) = ladder_step(*state, input, cutoff, resonance, RATE);
-                *state = next;
-                Some(output.low_24)
-            })
-            .skip(48_000)
-            .collect()
-    };
-    let loudest = |sound: &[f32]| sound.iter().fold(0.0_f32, |most, x| most.max(x.abs()));
     for cutoff in [110.0, 1_000.0, 5_000.0] {
         let sings = ring(cutoff, 1.1);
         let turns = sings

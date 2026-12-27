@@ -210,6 +210,9 @@ export const sawStep = (phase: number, freq: number, sampleRate: number): [numbe
  *   newPhase = frac(phase + d)
  *   y = square(newPhase, width) + blep(newPhase, d) − blep(frac(newPhase − width), d)
  *
+ * The mean is 2 × width − 1, so a narrow pulse sits far below 0, and a width that jumps makes a thump. Take the mean away
+ * where that matters.
+ *
  * @param phase - Current phase in [0, 1).
  * @param freq - Frequency in Hz. Below 0 counts as 0, above half the sample rate as half.
  * @param sampleRate - Sample rate in Hz.
@@ -312,7 +315,10 @@ export type AdsrParams = {
 /** ADSR envelope state. Thread this forward with each call to adsrStep. */
 export type AdsrState = {
   readonly stage: AdsrStage
-  /** Current envelope value in [0, 1]. */
+  /**
+   * Level in [0, 1] of the last step. In the release it stays the level where that began, so take the level from what
+   * {@link adsrStep} returns.
+   */
   readonly value: number
   /** Time elapsed in current stage (seconds). */
   readonly elapsed: number
@@ -490,7 +496,7 @@ const syncRounding = ({ step: slow, ratio, along }: Synced, at: number, first: n
  * @param freq - Frequency in Hz. Below 0 counts as 0, above half the sample rate as half.
  * @param ratio - How many times faster the saw is. Below 1 counts as 1, which is {@link sawStep}. `ratio × freq` above
  *   half the sample rate counts as half. High up, false tones become as loud as overtones: at 48 kHz, stay below about
- *   9 kHz.
+ *   9 kHz, where the loudest is still 40 dB below the loudest overtone.
  * @param sampleRate - Sample rate in Hz.
  * @returns `[sample, newPhase]` — thread `newPhase` into the next call.
  *

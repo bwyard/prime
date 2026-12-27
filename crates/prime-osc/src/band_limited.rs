@@ -125,11 +125,21 @@ pub fn saw_step(phase: f32, freq: f32, sample_rate: f32) -> (f32, f32) {
 /// # Edge cases
 /// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
 /// * `width` is clamped to [0.001, 0.999]; 0.5 is a square wave
+/// * The mean is 2 × width − 1, so a narrow pulse sits far below 0, and a width that jumps makes a thump. Take the mean
+///   away where that matters
 ///
 /// # Example
 /// ```rust
 /// let (y, _) = prime_osc::pulse_step(0.25, 480.0, 48_000.0, 0.5);
 /// assert_eq!(y, 1.0);
+///
+/// // Around 0, whatever the width.
+/// let width = 0.1;
+/// let (sum, _) = (0..100).fold((0.0, 0.0), |(sum, phase), _| {
+///     let (y, next) = prime_osc::pulse_step(phase, 480.0, 48_000.0, width);
+///     (sum + y - (2.0 * width - 1.0), next)
+/// });
+/// assert!((sum / 100.0_f32).abs() < 1e-3);
 /// ```
 #[must_use]
 pub fn pulse_step(phase: f32, freq: f32, sample_rate: f32, width: f32) -> (f32, f32) {

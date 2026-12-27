@@ -35,7 +35,8 @@ pub enum AdsrStage {
 pub struct AdsrState {
     /// Current envelope stage.
     pub stage: AdsrStage,
-    /// Current envelope value in [0, 1].
+    /// Level in [0, 1] of the last step. In the release it stays the level where that began, so take the level from what
+    /// [`adsr_step`] returns.
     pub value: f32,
     /// Time elapsed in the current stage (seconds).
     pub elapsed: f32,
