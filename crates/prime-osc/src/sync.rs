@@ -82,7 +82,7 @@ impl Synced {
 /// * `freq < 0` → treated as 0; `freq` above half the sample rate → treated as half
 /// * `ratio < 1` → treated as 1, which is [`saw_step`](crate::saw_step)
 /// * `ratio × freq` above half the sample rate → treated as half. High up, false tones become as loud as overtones:
-///   at 48 kHz, stay below about 9 kHz
+///   at 48 kHz, stay below about 9 kHz, where the loudest is still 40 dB below the loudest overtone
 ///
 /// # Example
 /// ```rust

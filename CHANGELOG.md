@@ -7,6 +7,12 @@
 - **prime-signal:** the diode ladder of an acid bass (`diode_ladder_step`, or `diode_ladder_tuning` and `diode_ladder_tuned_step` to work out the cutoff once), in Rust only
 - **prime-tempo:** the tempo of ticks that arrive, such as those of a MIDI clock (`ticks_to_bpm`), in Rust only
 
+### Documentation
+
+- **prime-osc:** where the level of an envelope is during its release, the mean of a pulse, and how loud the false tones of hard sync are
+- **prime-signal:** from which resonance the ladder sings and how loud, and how much darker it is high up than an analog one
+- **prime-tempo:** how to get whole ticks back from `unswing` at a share of 2/3
+
 ## 1.3.0
 
 ### Features
