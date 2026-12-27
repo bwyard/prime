@@ -1,21 +1,30 @@
-//! prime-tempo — Musical time: beats, seconds, samples, ticks and bars.
+//! prime-tempo — Musical time: beats, seconds, samples, ticks, bars and rhythm.
 //!
 //! # Modules
 //! - Seconds: [`beats_to_seconds`], [`seconds_to_beats`]
 //! - Samples: [`samples_per_beat`], [`beats_to_samples`], [`samples_to_beats`]
 //! - Ticks: [`beats_to_ticks`], [`beats_to_nearest_tick`], [`ticks_to_beats`]
 //! - Bars: [`bar_and_beat`], [`beats_at`]
+//! - Steps: [`euclidean_hit`], [`rotate_step`], [`ratchet`], [`ratchet_position`], [`swing`], [`unswing`]
+//! - Loops: [`loop_position`]
 //!
 //! # Convention
 //! - A beat is what the tempo counts: at 120 BPM a beat lasts half a second.
-//! - Beats, bars, samples and ticks count from 0. All of them can be below 0, for a count-in.
+//! - Beats, bars, samples, ticks and steps count from 0. All of them can be below 0, for a count-in.
 //! - Nothing is rounded unless the name says so, because only the caller knows which side to round to.
 //! - Everything is `f64`: an `f32` cannot count the samples of a song that lasts longer than six minutes.
 //! - A tempo, sample rate, bar length or tick count of 0 or less has no meaning, and gives a result without meaning.
+//!   The functions for steps and loops say what they give then: `NaN`, or `false`.
 //!
 //! Nothing here allocates, so all of it can run on an audio thread.
 
 #![forbid(unsafe_code)]
+
+mod rhythm;
+
+pub use rhythm::{
+    euclidean_hit, loop_position, ratchet, ratchet_position, rotate_step, swing, unswing,
+};
 
 const SECONDS_PER_MINUTE: f64 = 60.0;
 

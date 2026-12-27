@@ -1,5 +1,6 @@
-//! Every public function of the Rust crates also exists in TypeScript and in the browser package, or is listed here with
-//! the reason why not. The crates that make sound are free to have functions in Rust only.
+//! Every public function of the Rust crates also exists in TypeScript and in the browser package, or is listed: here with
+//! the reason why not, or in `tests/values/rust-only.txt` when it came while those two are on hold. The crates that make
+//! sound are free to have functions in Rust only.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -10,6 +11,9 @@ type Exceptions = [(&'static str, &'static [&'static str])];
 
 /// Crates whose new functions can stay in Rust, because the programs that play sound are written in it.
 const SOUND: &[&str] = &["prime-osc", "prime-signal", "prime-render"];
+
+/// New functions that are only in Rust, one on each line. The TypeScript tests read it too.
+const RUST_ONLY: &str = "tests/values/rust-only.txt";
 
 /// Functions with another name in TypeScript than their Rust name in camel case.
 const RENAMED: &[(&str, &str)] = &[
@@ -198,9 +202,7 @@ fn complaints(
     };
     let needed = |name: &&String| !is_sound(name);
     let forgotten = missing.difference(&excused).filter(needed).map(|name| {
-        format!(
-            "{name} is missing in {place}: add it, or list it in xtask/src/parity.rs with a reason"
-        )
+        format!("{name} is missing in {place}: list it in tests/values/rust-only.txt, or add it")
     });
     let outdated = excused.difference(missing).map(|name| {
         let what = if all.contains(name) {
@@ -272,9 +274,25 @@ fn given_the_public_functions_when_compared_then_typescript_and_the_browser_pack
     let not_in_wasm = functions_where(&crates, |one, function| {
         !is_wrapped(&bindings, &one.name, function)
     });
+    let rust_only = fs::read_to_string(root.join(RUST_ONLY))
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+    let without = |missing: &BTreeSet<String>| missing.difference(&rust_only).cloned().collect();
     let complaints = [
-        complaints("TypeScript", &all, &not_in_typescript, NOT_IN_TYPESCRIPT),
-        complaints("prime-wasm", &all, &not_in_wasm, NOT_IN_WASM),
+        complaints(
+            "TypeScript",
+            &all,
+            &without(&not_in_typescript),
+            NOT_IN_TYPESCRIPT,
+        ),
+        complaints("prime-wasm", &all, &without(&not_in_wasm), NOT_IN_WASM),
+        rust_only
+            .iter()
+            .filter(|name| !not_in_typescript.contains(*name) || !not_in_wasm.contains(*name))
+            .map(|name| format!("{name} is not only in Rust: take it off {RUST_ONLY}"))
+            .collect(),
         RENAMED
             .iter()
             .filter(|(rust, _)| !all.contains(*rust))
