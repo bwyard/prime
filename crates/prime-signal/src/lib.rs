@@ -7,6 +7,7 @@
 //! - [`high_pass`] — exponential high-pass filter (isolate fast changes)
 //! - [`svf_step`] — resonant state-variable filter (audio)
 //! - [`ladder_step`] — resonant ladder low-pass, as in analog synthesizers (audio)
+//! - [`diode_ladder_step`] — the ladder of an acid bass, whose stages pull at each other (audio)
 //! - [`delay_read`] — a delay line read between two samples (audio)
 //! - [`fold_step`] and [`soft_limit`] — a wave folder and a soft limiter (audio)
 //! - [`deadzone`] — axis deadzone and response curve (gamepad input)
@@ -15,6 +16,7 @@
 
 mod deadzone;
 mod delay;
+mod diode_ladder;
 mod filter;
 mod follow;
 mod ladder;
@@ -24,6 +26,10 @@ mod test_support;
 
 pub use deadzone::deadzone;
 pub use delay::delay_read;
+pub use diode_ladder::{
+    DiodeLadderState, DiodeLadderTuning, diode_ladder_step, diode_ladder_tuned_step,
+    diode_ladder_tuning,
+};
 pub use filter::{
     SvfOutput, SvfState, high_pass, low_pass, low_pass_coefficient, low_pass_step, svf_step,
 };

@@ -1,7 +1,7 @@
 //! The filter of early analog synthesizers.
 
 /// The highest resonance. The filter sings by itself from 1.
-const MOST_RESONANCE: f32 = 1.25;
+pub(crate) const MOST_RESONANCE: f32 = 1.25;
 
 /// State of [`ladder_step`]. Thread it forward from sample to sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
