@@ -87,6 +87,56 @@ pub fn low_pass_step(previous: f32, input: f32, coefficient: f32) -> f32 {
     previous + coefficient * (input - previous)
 }
 
+/// How many samples later a steady tone comes out of [`low_pass_step`], to keep a loop with that filter in it in tune.
+///
+/// This is the phase delay: how far the wave itself moves, not how far its loudness does. High tones are delayed less
+/// than low ones. For a string that sounds at `freq`, read its [`delay_read`](crate::delay_read) at
+/// `sample_rate / freq − 1 − low_pass_delay(coefficient, freq, sample_rate)`.
+///
+/// # Math
+///   w = 2π × freq / sample_rate,  a = 1 − coefficient
+///   The filter is H(z) = coefficient / (1 − a / z), and its angle at z = e^(iw) is −delay × w:
+///   delay = atan2(a × sin(w), 1 − a × cos(w)) / w
+///   For low tones that is a / coefficient.
+///
+/// 1 − a × cos(w) is worked out as coefficient + 2a × sin²(w / 2), which stays exact when both are small.
+///
+/// # Arguments
+/// * `coefficient` - That of [`low_pass_step`], as from [`low_pass_coefficient`]
+/// * `freq` - The tone (Hz)
+/// * `sample_rate` - Samples per second
+///
+/// # Edge cases
+/// * `coefficient` is clamped to [1e-9, 1]. At 0 the filter never moves, and the delay is that of one which hardly does: a
+///   quarter of a turn less half a sample. With `freq` 0 as well that has no end, and the result is 1e9
+/// * `freq <= 0` → a / coefficient, which is where the delay goes for low tones
+/// * `freq` is at most half of `sample_rate`, where the delay is 0 within rounding
+/// * A sample rate below 1 is treated as 1
+///
+/// # Example
+/// ```rust
+/// use prime_signal::low_pass_delay;
+/// assert!((low_pass_delay(0.25, 0.0, 48_000.0) - 3.0).abs() < 1e-5);
+/// // At a quarter of the sample rate, a turn is four samples long.
+/// let delay = low_pass_delay(0.25, 12_000.0, 48_000.0);
+/// assert!((delay - 0.75_f32.atan() / std::f32::consts::FRAC_PI_2).abs() < 1e-6);
+/// ```
+#[must_use]
+#[expect(
+    clippy::manual_clamp,
+    reason = "`clamp` would let through what is not a number"
+)]
+pub fn low_pass_delay(coefficient: f32, freq: f32, sample_rate: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    let coefficient = coefficient.max(1e-9).min(1.0);
+    let kept = 1.0 - coefficient;
+    // Low enough that the delay no longer changes, and still not 0.
+    let turn = (TAU * (freq / sample_rate.max(1.0))).max(1e-13).min(PI);
+    let across = kept * turn.sin();
+    let along = coefficient + 2.0 * kept * (0.5 * turn).sin().powi(2);
+    across.atan2(along) / turn
+}
+
 /// Exponential high-pass filter — isolates fast changes, removes DC offset.
 ///
 /// # Math

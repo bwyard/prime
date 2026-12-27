@@ -1,6 +1,7 @@
 prime-signal::diode_ladder_step
 prime-signal::diode_ladder_tuned_step
 prime-signal::diode_ladder_tuning
+prime-signal::low_pass_delay
 prime-tempo::euclidean_hit
 prime-tempo::loop_position
 prime-tempo::ratchet

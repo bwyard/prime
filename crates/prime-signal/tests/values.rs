@@ -29,6 +29,13 @@ fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
                 vec![low_pass_step(previous, input, coefficient)]
             }),
         ),
+        // The coefficient from below 0 to above 1, and the tone from below 0 to above half the sample rate.
+        (
+            "low_pass_delay, 100",
+            cases(48, -0.25, 1.25, |[coefficient, freq]| {
+                vec![low_pass_delay(coefficient, freq * 50.0, 100.0)]
+            }),
+        ),
         (
             "ladder_step, 100",
             cases(48, -0.5, 1.0, |[s1, s2, s4, input, cutoff, resonance]| {
