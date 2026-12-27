@@ -163,8 +163,9 @@ Where a lint is wrong, use `#[expect(..., reason = "...")]` on that one item.
 For functions in both Rust and TypeScript, add a cross-language test in the TS package.
 Values from Rust implementation are the reference. If Rust changes, update TS test values.
 
-A new public Rust function also gets a TypeScript version and a binding in `prime-wasm`, except in `prime-osc`, `prime-signal` and `prime-render`, where Rust is enough until something needs the others. `cargo xtask check` fails without them,
-unless `xtask/src/parity.rs` lists the function with a reason.
+TypeScript and WASM are on hold: write new public functions in Rust only. What already exists there stays, and still has
+to agree with Rust. Put the name of a new function in `tests/values/rust-only.txt`, or `cargo xtask check` fails.
+`prime-osc`, `prime-signal` and `prime-render` need that only for functions with stored results.
 
 ---
 

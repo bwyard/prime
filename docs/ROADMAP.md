@@ -284,7 +284,7 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 **Done.** PR #25 merged.
 
 All 14 crates have a TS package. Cross-language tests for every crate.
-`prime-wasm` binds 165 functions. What it and the TS packages leave out is listed with reasons in
+`prime-wasm` binds 158 functions. What it and the TS packages leave out is listed with reasons in
 `xtask/src/parity.rs`. `let` and `while` appear only where an ADVANCE-EXCEPTION is marked (ADR-007).
 
 ---

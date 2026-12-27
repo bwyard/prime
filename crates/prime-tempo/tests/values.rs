@@ -1,5 +1,5 @@
-//! Every function for many numbers, next to what it was. The TypeScript package is tested with the same file and gives
-//! the same numbers to the last digit.
+//! Every function for many numbers, next to what it was. The TypeScript package is tested with the same file, without
+//! the functions that are only in Rust, and gives the same numbers to the last digit.
 
 use prime_tempo::*;
 use reference_values::{ExactCase, check_exact, exact_cases};

@@ -69,9 +69,9 @@ let distance = smooth_union(ball, block, 0.1);
 | **prime-sdf** | SDF primitives, CSG, smooth ops, domain transforms | 27 | 53 |
 | **prime-tempo** | Beats, seconds, samples, ticks and bars, Euclidean rhythm, swing, repeats and loops | 17 | 78 |
 | **prime-render** | Sample-by-sample audio rendering, whole or in blocks | 4 | 29 |
-| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 165 | 81 |
+| **prime-wasm** | Many of these functions for JavaScript, via WebAssembly | 158 | 66 |
 
-**1,042 Rust tests. 900+ TypeScript tests. Zero `&mut` violations.**
+**1,027 Rust tests. 900+ TypeScript tests. Zero `&mut` violations.**
 
 ## Quick Start
 

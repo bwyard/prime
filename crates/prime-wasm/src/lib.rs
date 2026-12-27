@@ -90,8 +90,7 @@ pub use splines::{
 };
 pub use tempo::{
     bar_and_beat, beats_at, beats_to_nearest_tick, beats_to_samples, beats_to_seconds,
-    beats_to_ticks, euclidean_hit, loop_position, ratchet, ratchet_position, rotate_step,
-    samples_per_beat, samples_to_beats, seconds_to_beats, swing, ticks_to_beats, unswing,
+    beats_to_ticks, samples_per_beat, samples_to_beats, seconds_to_beats, ticks_to_beats,
 };
 pub use voronoi::{lloyd_relax_step_2d, voronoi_f1_f2_2d, voronoi_nearest_2d};
 
