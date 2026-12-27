@@ -9,6 +9,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `beats_to_seconds` / `seconds_to_beats`
 - `samples_per_beat` / `beats_to_samples` / `samples_to_beats`
 - `beats_to_ticks` / `beats_to_nearest_tick` / `ticks_to_beats` — for any number of ticks per beat
+- `ticks_to_bpm` — the tempo of ticks that came at these times, such as those of a MIDI clock
 - `bar_and_beat` / `beats_at` — the place inside a bar, and back
 - `euclidean_hit` — whether a step has a hit, with hits spread as evenly as whole steps allow (Euclidean rhythm)
 - `rotate_step` — the step of a pattern that starts later

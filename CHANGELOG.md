@@ -1,5 +1,11 @@
 # prime — Changelog
 
+## Unreleased
+
+### Features
+
+- **prime-tempo:** the tempo of ticks that arrive, such as those of a MIDI clock (`ticks_to_bpm`), in Rust only
+
 ## 1.3.0
 
 ### Features

@@ -34,6 +34,19 @@ $\lceil a \rceil, \dots, \lceil b \rceil - 1$: neighbouring blocks share no tick
 
 The nearest tick is $\lfloor \text{ticks} + \tfrac12 \rfloor$: halfway goes to the later tick on both sides of 0.
 
+### The tempo of ticks that arrive
+
+Ticks $0 \dots n-1$ came at the times $t_i$, each a little early or late. The straight line that fits them best has the
+slope
+
+$$\text{seconds per tick} = \frac{\sum w_i t_i}{\sum w_i^2} \qquad w_i = i - \frac{n-1}{2} \qquad
+\text{bpm} = \frac{60}{\text{ticks\_per\_beat} \cdot \text{seconds per tick}}$$
+
+The slope is also an average of the steps $t_{i+1} - t_i$ in which each counts for more than nothing, so it is never outside
+them. When every tick is at most $\varepsilon$ off, the seconds per tick are at most
+$\varepsilon \sum |w_i| / \sum w_i^2$ off, about $3\varepsilon / n$. The last 49 ticks of a MIDI clock, two beats, at 120 BPM with
+$\varepsilon = 2$ ms: at most 0.71 BPM.
+
 ## Bars
 
 $$\text{bar} = \left\lfloor \frac{\text{beats}}{\text{beats\_per\_bar}} \right\rfloor \qquad

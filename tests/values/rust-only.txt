@@ -4,4 +4,5 @@ prime-tempo::ratchet
 prime-tempo::ratchet_position
 prime-tempo::rotate_step
 prime-tempo::swing
+prime-tempo::ticks_to_bpm
 prime-tempo::unswing

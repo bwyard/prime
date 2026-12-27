@@ -43,7 +43,7 @@ A table that somebody chose by ear or by eye belongs to the program too. That is
 | `prime-interp` | Easing functions, lerp, smoothstep, remap, pingpong | ✅ Done — 48 tests |
 | `prime-signal` | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | ✅ Done — 36 tests |
 | `prime-osc` | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | ✅ Done — 34 tests |
-| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo, Euclidean rhythm, swing, repeats and loops | ✅ Done — 78 tests |
+| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo, Euclidean rhythm, swing, repeats and loops, the tempo of a clock | ✅ Done — 85 tests |
 | `prime-render` | A pure step function played sample by sample, whole or in blocks | ✅ Done — 29 tests |
 | `prime-noise` | Perlin, Simplex, FBM, Worley, curl noise (2D/3D) | ✅ Done — 74 tests |
 | `prime-color` | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | ✅ Done — 70 tests |
@@ -292,7 +292,7 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 ### Phase 11 — Publish
 - ✅ `cargo publish` all PRIME crates of that time in dependency order (1.1.1, 2026-04-05)
 - ✅ `cargo publish` 1.2.0 of all PRIME crates, `prime-tempo` for the first time (2026-12-26)
-- `cargo publish` 1.3.0
+- ✅ `cargo publish` 1.3.0 of all PRIME crates (2026-12-27)
 - `pnpm publish` all TS packages
 - `cargo publish` STAGE crates
 - crates.io + npm README, examples, docs
@@ -314,8 +314,8 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
 | 2026-12-26 | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | ✅ |
-| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart, rhythm | On `dev`, **next** to be published |
-| — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | After 1.3.0 |
+| 2026-12-27 | Phase 11 — PRIME crates 1.3.0 on crates.io: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart, rhythm | ✅ |
+| — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
 
 ## Deferred items
 

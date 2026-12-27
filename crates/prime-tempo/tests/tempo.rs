@@ -5,6 +5,7 @@
 use prime_tempo::{
     bar_and_beat, beats_at, beats_to_nearest_tick, beats_to_samples, beats_to_seconds,
     beats_to_ticks, samples_per_beat, samples_to_beats, seconds_to_beats, ticks_to_beats,
+    ticks_to_bpm,
 };
 use proptest::prelude::*;
 use random_numbers::numbers;
@@ -100,7 +101,85 @@ fn blocks_find_every_tick_of_a_song_once() {
     assert_eq!(ticks, expected);
 }
 
+/// When the ticks of a steady clock come.
+fn steady(bpm: f64, per_beat: f64, count: u16) -> Vec<f64> {
+    (0..count)
+        .map(|tick| 1_000.0 + beats_to_seconds(ticks_to_beats(tick.into(), per_beat), bpm))
+        .collect()
+}
+
+#[test]
+fn too_few_ticks_or_ones_that_do_not_go_forward_have_no_tempo() {
+    for times in [
+        &[][..],
+        &[1.0],
+        &[1.0, 1.0],
+        &[2.0, 1.0],
+        &[1.0, f64::NAN],
+        &[1.0, f64::INFINITY],
+        &[f64::NAN, 1.0],
+    ] {
+        assert_eq!(ticks_to_bpm(times, 24.0), None, "{times:?}");
+    }
+    for per_beat in [0.0, -24.0, f64::NAN] {
+        assert_eq!(ticks_to_bpm(&[1.0, 2.0], per_beat), None, "{per_beat}");
+    }
+}
+
+#[test]
+fn the_ticks_in_the_middle_count_less_than_those_at_the_ends() {
+    // Weights of -1.5, -0.5, 0.5 and 1.5: the last tick is 0.1 s late, and then the third is.
+    let bpm = |times: [f64; 4]| ticks_to_bpm(&times, 1.0).map_or(f64::NAN, |bpm| 60.0 / bpm);
+    assert!(close(bpm([0.0, 1.0, 2.0, 3.1]), 1.03));
+    assert!(close(bpm([0.0, 1.0, 2.1, 3.0]), 1.01));
+}
+
+#[test]
+fn a_new_tempo_is_there_once_all_ticks_came_after_it() {
+    let slow = steady(100.0, 24.0, 49);
+    let change = slow.last().copied().unwrap_or(f64::NAN);
+    let fast = (1..49).map(|tick| change + f64::from(tick) * 60.0 / (24.0 * 140.0));
+    let all = slow.into_iter().chain(fast).collect::<Vec<_>>();
+    let found = all
+        .windows(49)
+        .map(|times| ticks_to_bpm(times, 24.0).unwrap_or(f64::NAN))
+        .collect::<Vec<_>>();
+    assert!((found[0] - 100.0).abs() < 1e-6 && (found[48] - 140.0).abs() < 1e-6);
+    assert!(
+        found.windows(2).all(|two| two[0] < two[1] + 1e-6),
+        "{found:?}"
+    );
+}
+
 proptest! {
+    #[test]
+    fn a_steady_clock_has_its_own_tempo(bpm in numbers(20.0..400.0), per_beat in 1_u8..=96, count in 2_u16..200) {
+        let found = ticks_to_bpm(&steady(bpm, per_beat.into(), count), per_beat.into());
+        // The times are rounded to about 1e-13 s, and two ticks can be as close as 1.5 ms.
+        prop_assert!(found.is_some_and(|found| (found / bpm - 1.0).abs() < 1e-9), "{:?}", found);
+    }
+
+    #[test]
+    fn the_tempo_of_uneven_ticks_lies_between_the_slowest_and_the_fastest_step(steps in proptest::collection::vec(numbers(0.001..1.0), 1..100)) {
+        let times = std::iter::once(0.0)
+            .chain(steps.iter().scan(0.0, |time, step| {
+                *time += step;
+                Some(*time)
+            }))
+            .collect::<Vec<_>>();
+        let seconds = ticks_to_bpm(&times, 1.0).map_or(f64::NAN, |bpm| 60.0 / bpm);
+        let shortest = steps.iter().copied().fold(f64::MAX, f64::min);
+        let longest = steps.iter().copied().fold(0.0, f64::max);
+        prop_assert!((shortest - 1e-9..=longest + 1e-9).contains(&seconds), "{} {} {}", shortest, seconds, longest);
+    }
+
+    #[test]
+    fn two_beats_of_a_midi_clock_that_is_2_ms_off_are_within_1_bpm(late in proptest::collection::vec(numbers(-0.002..0.002), 49)) {
+        let times = steady(120.0, 24.0, 49).iter().zip(&late).map(|(time, late)| time + late).collect::<Vec<_>>();
+        let found = ticks_to_bpm(&times, 24.0);
+        prop_assert!(found.is_some_and(|found| (found - 120.0).abs() < 1.0), "{:?}", found);
+    }
+
     #[test]
     fn seconds_and_back_give_the_same_beats(beats in numbers(-FAR..FAR), bpm in numbers(1.0..1_000.0)) {
         prop_assert!(close(seconds_to_beats(beats_to_seconds(beats, bpm), bpm), beats));
