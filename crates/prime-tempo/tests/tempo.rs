@@ -135,6 +135,15 @@ fn the_ticks_in_the_middle_count_less_than_those_at_the_ends() {
 }
 
 #[test]
+fn a_clock_that_counts_from_long_ago_loses_nothing() {
+    // At 1e14 s two numbers are 1/64 s apart, so these times are exact.
+    let times = (0..49_i32)
+        .map(|tick| 1e14 + f64::from(tick) / 64.0)
+        .collect::<Vec<_>>();
+    assert_eq!(ticks_to_bpm(&times, 64.0), Some(60.0));
+}
+
+#[test]
 fn a_new_tempo_is_there_once_all_ticks_came_after_it() {
     let slow = steady(100.0, 24.0, 49);
     let change = slow.last().copied().unwrap_or(f64::NAN);
