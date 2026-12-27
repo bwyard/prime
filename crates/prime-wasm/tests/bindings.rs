@@ -148,3 +148,36 @@ fn time_is_counted_with_64_bits() {
     assert_eq!(*prime_wasm::bar_and_beat(-1e-20, 4.0), [0.0, 0.0]);
     assert_eq!(prime_wasm::beats_at(-1.0, 3.0, 3.5), -0.5);
 }
+
+#[test]
+fn the_rhythm_is_that_of_the_crate() {
+    for step in -12..12_i32 {
+        let position = f64::from(step) * 0.7;
+        assert_eq!(
+            prime_wasm::euclidean_hit(step.into(), 5.0, 8.0, 1.0),
+            prime_tempo::euclidean_hit(step.into(), 5.0, 8.0, 1.0)
+        );
+        assert_eq!(
+            prime_wasm::rotate_step(step.into(), 7.0, 3.0),
+            prime_tempo::rotate_step(step.into(), 7.0, 3.0)
+        );
+        let (repeat, place) = prime_tempo::ratchet(position, 3.0);
+        assert_eq!(*prime_wasm::ratchet(position, 3.0), [repeat, place]);
+        assert_eq!(
+            prime_wasm::ratchet_position(step.into(), 2.0, 3.0),
+            prime_tempo::ratchet_position(step.into(), 2.0, 3.0)
+        );
+        assert_eq!(
+            prime_wasm::swing(position, 0.6),
+            prime_tempo::swing(position, 0.6)
+        );
+        assert_eq!(
+            prime_wasm::unswing(position, 0.6),
+            prime_tempo::unswing(position, 0.6)
+        );
+        assert_eq!(
+            prime_wasm::loop_position(position, 1.5, 2.5),
+            prime_tempo::loop_position(position, 1.5, 2.5)
+        );
+    }
+}

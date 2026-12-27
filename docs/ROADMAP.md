@@ -25,6 +25,7 @@ Math only: numbers in, numbers out. A new function has to pass one question: **d
 |---|---|
 | An oscillator, a filter, an envelope, a wave folder, a delay read | A bass, a kick drum, a reverb with a name |
 | Beats to seconds, a note number to a frequency | Note names, scales, chords |
+| Hits spread evenly over steps, swing by any share, repeats inside a step | A rhythm with a name, a swing chosen for a style |
 | Curves, noise, chaos, distances | What they are used for |
 
 A table that somebody chose by ear or by eye belongs to the program too. That is why instruments, scales and chords are in Score's engine.
@@ -42,7 +43,7 @@ A table that somebody chose by ear or by eye belongs to the program too. That is
 | `prime-interp` | Easing functions, lerp, smoothstep, remap, pingpong | ✅ Done — 48 tests |
 | `prime-signal` | Smoothdamp, spring, low/high pass, deadzone (f32/Vec2/Vec3) | ✅ Done — 36 tests |
 | `prime-osc` | LFO waveforms (sine/cos/tri/saw/square), ADSR envelope | ✅ Done — 34 tests |
-| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo | ✅ Done — 26 tests |
+| `prime-tempo` | Beats, seconds, samples, ticks and bars for one tempo, Euclidean rhythm, swing, repeats and loops | ✅ Done — 78 tests |
 | `prime-render` | A pure step function played sample by sample, whole or in blocks | ✅ Done — 29 tests |
 | `prime-noise` | Perlin, Simplex, FBM, Worley, curl noise (2D/3D) | ✅ Done — 74 tests |
 | `prime-color` | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | ✅ Done — 70 tests |
@@ -85,7 +86,7 @@ prime-random  ──► prime-diffusion, prime-noise, prime-dynamics (seeded sam
 prime-interp  ──► SCORE (lerp/easing), stage-loop
 prime-signal  ──► SCORE (smoothdamp), stage-ai
 prime-osc     ──► SCORE (LFO/ADSR)
-prime-tempo   ──► SCORE, synth deck (beats, samples, ticks)
+prime-tempo   ──► SCORE, synth deck (beats, samples, ticks, steps)
 prime-sdf ✅  ──► FORM (already live)
 prime-spatial ──► FORM, stage-nav
 prime-splines ──► FORM, stage-nav
@@ -283,7 +284,7 @@ stage-ai/proc/nav ──► idle-hero Phase 5+
 **Done.** PR #25 merged.
 
 All 14 crates have a TS package. Cross-language tests for every crate.
-`prime-wasm` binds 158 functions. What it and the TS packages leave out is listed with reasons in
+`prime-wasm` binds 165 functions. What it and the TS packages leave out is listed with reasons in
 `xtask/src/parity.rs`. `let` and `while` appear only where an ADVANCE-EXCEPTION is marked (ADR-007).
 
 ---
@@ -313,7 +314,7 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 | — | Phase 9 — STAGE AI + proc | Pending (separate repo) |
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
 | 2026-12-26 | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | ✅ |
-| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart | On `dev`, **next** to be published |
+| — | 1.3.0: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart, rhythm | On `dev`, **next** to be published |
 | — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | After 1.3.0 |
 
 ## Deferred items

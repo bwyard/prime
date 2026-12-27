@@ -1,7 +1,7 @@
 {
   "name": "@prime/prime-tempo",
   "version": "1.2.0",
-  "description": "Musical time — beats, seconds, samples, ticks and bars",
+  "description": "Musical time — beats, seconds, samples, ticks, bars and rhythm",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -28,7 +28,8 @@
     "pure-functions",
     "functional",
     "typescript",
-    "tempo"
+    "tempo",
+    "rhythm"
   ],
   "author": "Bree Yard",
   "scripts": {
