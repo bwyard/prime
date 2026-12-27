@@ -60,6 +60,29 @@ fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
             }),
         ),
         (
+            "diode_ladder_tuning, 100",
+            cases(32, -0.5, 1.0, |[cutoff, resonance]| {
+                let tuning = diode_ladder_tuning(cutoff * 60.0, resonance * 1.5, 100.0);
+                [
+                    tuning.pass.to_vec(),
+                    tuning.hold.to_vec(),
+                    vec![tuning.feedback, tuning.share],
+                ]
+                .concat()
+            }),
+        ),
+        (
+            "diode_ladder_step, 100",
+            cases(48, -0.5, 1.0, |[s1, s2, s4, input, cutoff, resonance]| {
+                let state = DiodeLadderState {
+                    stages: [s1, s2, 0.25, s4],
+                };
+                let (out, next) =
+                    diode_ladder_step(state, input * 4.0, cutoff * 60.0, resonance * 1.5, 100.0);
+                [vec![out], next.stages.to_vec()].concat()
+            }),
+        ),
+        (
             "delay_read",
             cases(48, -0.5, 1.0, |[a, b, c, d, e, delay]| {
                 vec![delay_read(&[a, b, c, d, e, 0.5], 7, delay * 5.0)]
