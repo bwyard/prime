@@ -11,6 +11,7 @@
 
 ### TypeScript
 
+- **prime-osc, prime-signal:** all of the above, with the same names in camelCase
 - **prime-tempo:** `euclideanHit`, `rotateStep`, `ratchet`, `ratchetPosition`, `swing`, `unswing` and `loopPosition`. Every result is the one of Rust, to the last bit
 
 ## 1.2.0
