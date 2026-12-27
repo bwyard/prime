@@ -56,6 +56,25 @@ fn steps_and_repeats() -> Results {
     });
     vec![
         (
+            "ticks_to_bpm",
+            exact_cases(
+                32,
+                0.01,
+                2.0,
+                &[],
+                |[first, second, third, fourth, per_beat]| {
+                    let times = [0.0, first, second, third, fourth]
+                        .iter()
+                        .scan(0.0, |time, step| {
+                            *time += step;
+                            Some(*time)
+                        })
+                        .collect::<Vec<_>>();
+                    vec![ticks_to_bpm(&times, per_beat).unwrap_or(f64::NAN)]
+                },
+            ),
+        ),
+        (
             "euclidean_hit",
             exact_cases(48, 0.0, 16.0, &loops, |[step, hits, steps, rotation]| {
                 vec![euclidean_hit(step, hits, steps, rotation).into()]

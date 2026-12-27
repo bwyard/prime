@@ -3,7 +3,7 @@
 //! # Modules
 //! - Seconds: [`beats_to_seconds`], [`seconds_to_beats`]
 //! - Samples: [`samples_per_beat`], [`beats_to_samples`], [`samples_to_beats`]
-//! - Ticks: [`beats_to_ticks`], [`beats_to_nearest_tick`], [`ticks_to_beats`]
+//! - Ticks: [`beats_to_ticks`], [`beats_to_nearest_tick`], [`ticks_to_beats`], [`ticks_to_bpm`]
 //! - Bars: [`bar_and_beat`], [`beats_at`]
 //! - Steps: [`euclidean_hit`], [`rotate_step`], [`ratchet`], [`ratchet_position`], [`swing`], [`unswing`]
 //! - Loops: [`loop_position`]
@@ -200,6 +200,44 @@ pub fn beats_to_nearest_tick(beats: f64, ticks_per_beat: f64) -> f64 {
 #[must_use]
 pub fn ticks_to_beats(ticks: f64, ticks_per_beat: f64) -> f64 {
     ticks / ticks_per_beat
+}
+
+/// The tempo of ticks that came at these times. One that is late or early hardly changes it.
+///
+/// It is the slope of the straight line that fits all the times best (least squares). So it always lies between the
+/// tempos of the slowest and the fastest step from one tick to the next. More ticks make it steadier, and slower to
+/// follow a new tempo: it is there when all of them came after the change.
+///
+/// # Math
+///   wᵢ = i − (n − 1) / 2, seconds per tick = Σ wᵢ tᵢ / Σ wᵢ², bpm = 60 / (ticks_per_beat × seconds per tick)
+///
+/// # Arguments
+/// * `times` - When each tick came, in seconds, the oldest first. None may be missing
+/// * `ticks_per_beat` - Ticks in one beat, for example 24 for a MIDI clock
+///
+/// # Returns
+/// The tempo in beats per minute, or `None` for fewer than two ticks, for times that do not go forward, and for a
+/// number that is not one
+///
+/// # Example
+/// ```rust
+/// use prime_tempo::ticks_to_bpm;
+/// assert_eq!(ticks_to_bpm(&[1.0, 1.5, 2.0], 1.0), Some(120.0));
+/// assert_eq!(ticks_to_bpm(&[1.0], 1.0), None);
+/// ```
+#[must_use]
+pub fn ticks_to_bpm(times: &[f64], ticks_per_beat: f64) -> Option<f64> {
+    let first = times.first()?;
+    let middle = (times.len() - 1) as f64 / 2.0;
+    let (rise, run) = times
+        .iter()
+        .enumerate()
+        .map(|(tick, time)| (tick as f64 - middle, time - first))
+        .fold((0.0, 0.0), |(rise, run), (from_middle, time)| {
+            (rise + from_middle * time, run + from_middle * from_middle)
+        });
+    let bpm = SECONDS_PER_MINUTE * run / (ticks_per_beat * rise);
+    (bpm.is_finite() && bpm > 0.0).then_some(bpm)
 }
 
 // ── Bars ──────────────────────────────────────────────────────────────────
