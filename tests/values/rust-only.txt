@@ -4,6 +4,7 @@ prime-signal::diode_ladder_step
 prime-signal::diode_ladder_tuned_step
 prime-signal::diode_ladder_tuning
 prime-signal::fade_factor
+prime-signal::low_pass_delay
 prime-signal::ring_step
 prime-signal::ring_tuned_step
 prime-signal::ring_tuning

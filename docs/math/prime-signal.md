@@ -133,6 +133,38 @@ doubling $dt$ produces the same result as two half-steps.
 
 ---
 
+## low_pass_delay
+
+How many samples later a steady tone comes out of the low-pass. A string or pipe with that filter in its loop needs a delay
+line that is shorter by as much. With $a = 1 - \alpha$, the filter $y_n = a\,y_{n-1} + \alpha\,x_n$ is
+
+$$H(z) = \frac{\alpha}{1 - a z^{-1}}$$
+
+A tone of frequency $f$ turns by $\omega = 2\pi f / f_s$ in each sample. At $z = e^{i\omega}$ the denominator is
+$1 - a\cos\omega + i\,a\sin\omega$. Its angle is how far the tone falls behind, and divided by $\omega$ that is a number of
+samples:
+
+$$d = \frac{1}{\omega}\,\text{atan2}(a\sin\omega,\; 1 - a\cos\omega)$$
+
+For low tones and a small $\alpha$, $1 - a\cos\omega$ is a small difference of two numbers close to 1, which an `f32` has few
+digits for. The same without that difference is $\alpha + 2a\sin^2(\omega/2)$.
+
+### Limits
+
+| Where | $d$ |
+|-------|-----|
+| $\omega \to 0$ | $a / \alpha$ |
+| $\alpha \to 0$ | $\frac{\pi}{2\omega} - \frac12$, a quarter of a turn less half a sample |
+| $\alpha = 1$ or $\omega = \pi$ | $0$ |
+
+### Edge cases
+
+- $\alpha$ clamped to $[10^{-9}, 1]$, so with $f = 0$ the result is at most $10^9$
+- $f \leq 0$ gives the limit for low tones, and $f$ is at most $f_s / 2$
+- $f_s < 1$ treated as $1$
+
+---
+
 ## high_pass -- Complement of low_pass
 
 Isolates fast changes and removes slow drift (DC offset).
