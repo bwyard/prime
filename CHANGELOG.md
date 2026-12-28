@@ -11,6 +11,11 @@
 - **prime-signal:** how many samples the one-pole low-pass delays a tone (`low_pass_delay`), to keep a string or pipe with that filter in its loop in tune, in Rust only
 - **prime-tempo:** the tempo of ticks that arrive, such as those of a MIDI clock (`ticks_to_bpm`), in Rust only
 
+### Fixes
+
+- **prime-random:** `poisson_disk_2d` no longer copies its grid for every point. The points are exactly the same. An area of 500 × 500 with points 5 apart takes 19 ms, where it took 241
+- **prime-random:** `poisson_disk_2d` with a distance of 0 has no points, where it never ended
+
 ### Documentation
 
 - **prime-signal, prime-osc:** formulas that could not be read on their maths pages
