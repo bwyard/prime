@@ -1,7 +1,7 @@
 //! Points that keep their distance, after Bridson.
 //!
-//! The grid is copied at every step. `im::Vector` was tried and was slower below 5600 cells. Persistent data structures win
-//! above 10,000 elements.
+//! Each step takes the state and gives it back changed, without copying it. A copy of the grid for every point takes far
+//! longer than finding the point.
 
 use crate::draw::whole;
 use crate::prng_next;
@@ -17,12 +17,21 @@ struct BridsonParams {
     cell_size: f32,
 }
 
-#[derive(Clone)]
 struct BridsonState {
     grid: Vec<Option<(f32, f32)>>,
     active: Vec<usize>,
     points: Vec<(f32, f32)>,
     seed: u32,
+}
+
+impl BridsonState {
+    fn put(&mut self, (x, y): (f32, f32), p: &BridsonParams) {
+        let cell = whole(y / p.cell_size) * p.cols + whole(x / p.cell_size);
+        if let Some(cell) = self.grid.get_mut(cell) {
+            *cell = Some((x, y));
+        }
+        self.points.push((x, y));
+    }
 }
 
 fn bridson_too_close(x: f32, y: f32, grid: &[Option<(f32, f32)>], p: &BridsonParams) -> bool {
@@ -51,11 +60,7 @@ fn bridson_too_close(x: f32, y: f32, grid: &[Option<(f32, f32)>], p: &BridsonPar
     clippy::indexing_slicing,
     reason = "a draw is below 1, and points are never removed"
 )]
-fn bridson_step(state: &BridsonState, p: &BridsonParams) -> BridsonState {
-    if state.active.is_empty() {
-        return state.clone();
-    }
-
+fn bridson_step(mut state: BridsonState, p: &BridsonParams) -> BridsonState {
     let (ai_f, s1) = prng_next(state.seed);
     let ai = whole(ai_f * state.active.len() as f32);
     let (ax, ay) = state.points[state.active[ai]];
@@ -80,53 +85,23 @@ fn bridson_step(state: &BridsonState, p: &BridsonParams) -> BridsonState {
             (Some((cx, cy)), s3)
         });
 
-    if let Some((cx, cy)) = candidate {
-        let cell_idx = whole(cy / p.cell_size) * p.cols + whole(cx / p.cell_size);
-        let new_pt_idx = state.points.len();
-        BridsonState {
-            grid: state
-                .grid
-                .iter()
-                .enumerate()
-                .map(|(i, v)| if i == cell_idx { Some((cx, cy)) } else { *v })
-                .collect(),
-            active: state
-                .active
-                .iter()
-                .copied()
-                .chain(std::iter::once(new_pt_idx))
-                .collect(),
-            points: state
-                .points
-                .iter()
-                .copied()
-                .chain(std::iter::once((cx, cy)))
-                .collect(),
-            seed: final_seed,
-        }
+    state.seed = final_seed;
+    if let Some(place) = candidate {
+        state.active.push(state.points.len());
+        state.put(place, p);
     } else {
-        BridsonState {
-            grid: state.grid.clone(), // O(1) for persistent vector
-            active: state
-                .active
-                .iter()
-                .enumerate()
-                .filter(|(i, _)| *i != ai)
-                .map(|(_, &v)| v)
-                .collect(),
-            points: state.points.clone(),
-            seed: final_seed,
-        }
+        state.active.remove(ai);
     }
+    state
 }
 
 /// Poisson disk sampling — minimum-distance spacing in 2D.
 ///
-/// Bridson's algorithm (2007) as a pure state fold (ADVANCE).
-/// Each step is `(state) -> new_state`. No mutable shared state.
+/// Bridson's algorithm (2007). The same seed and sizes always give the same points. Four times the area takes about four
+/// times as long.
 ///
-/// Performance: each step clones the spatial grid O(cols x rows).
-/// Typical game domains (< 2000x2000, min_dist > 5) are negligible.
+/// Returns the points and the next seed. There are none when `min_dist` is not above 0.
+///
 /// ```rust
 /// # use prime_random::poisson_disk_2d;
 /// let (pts, _seed) = poisson_disk_2d(42, 100.0, 100.0, 10.0, 30);
@@ -140,6 +115,9 @@ pub fn poisson_disk_2d(
     min_dist: f32,
     max_attempts: usize,
 ) -> (Vec<(f32, f32)>, u32) {
+    if min_dist.is_nan() || min_dist <= 0.0 {
+        return (vec![], seed);
+    }
     let cell_size = min_dist / 2.0_f32.sqrt();
     let cols = whole((width / cell_size).ceil()) + 1;
     let rows = whole((height / cell_size).ceil()) + 1;
@@ -158,29 +136,19 @@ pub fn poisson_disk_2d(
     let (y0f, s2) = prng_next(s1);
     let x0 = x0f * width;
     let y0 = y0f * height;
-    let cell_idx0 = whole(y0 / cell_size) * cols + whole(x0 / cell_size);
-
-    let initial_grid: Vec<Option<(f32, f32)>> = (0..cols * rows)
-        .map(|i| if i == cell_idx0 { Some((x0, y0)) } else { None })
-        .collect();
-
-    let initial = BridsonState {
-        grid: initial_grid,
+    let mut state = BridsonState {
+        grid: vec![None; cols * rows],
         active: vec![0],
-        points: vec![(x0, y0)],
+        points: vec![],
         seed: s2,
     };
+    state.put((x0, y0), &p);
 
-    // ADVANCE: pure state transition via successors; terminates when active list empties
-    std::iter::successors(Some(initial), |state| {
-        if state.active.is_empty() {
-            None
-        } else {
-            Some(bridson_step(state, &p))
-        }
-    })
-    .last()
-    .map_or_else(|| (vec![], seed), |end| (end.points, end.seed))
+    // ADVANCE-EXCEPTION: every step adds a point or retires one, and only so many fit
+    while !state.active.is_empty() {
+        state = bridson_step(state, &p);
+    }
+    (state.points, state.seed)
 }
 
 #[cfg(test)]
@@ -219,6 +187,16 @@ mod tests {
             assert!((pa.0 - pb.0).abs() < 1e-5);
             assert!((pa.1 - pb.1).abs() < 1e-5);
         });
+    }
+
+    #[test]
+    fn poisson_disk_without_a_distance_has_no_points() {
+        for min_dist in [0.0, -1.0, f32::NAN] {
+            assert_eq!(
+                poisson_disk_2d(42, 100.0, 100.0, min_dist, 30),
+                (vec![], 42)
+            );
+        }
     }
 
     #[test]
