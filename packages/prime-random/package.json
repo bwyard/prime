@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-random",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Seeded RNG — deterministic cross-platform randomness",
   "license": "MIT",
   "type": "module",
