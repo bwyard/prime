@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-spatial",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Spatial math — ray tests, AABB, frustum culling",
   "license": "MIT",
   "type": "module",

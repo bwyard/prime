@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-noise",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Noise functions — Perlin, Simplex, FBM, Worley, curl noise",
   "license": "MIT",
   "type": "module",
