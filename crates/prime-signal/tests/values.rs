@@ -103,6 +103,13 @@ fn low_pass_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
                 vec![low_pass_step(previous, input, coefficient)]
             }),
         ),
+        // The coefficient from below 0 to above 1, and the tone from below 0 to above half the sample rate.
+        (
+            "low_pass_delay, 100",
+            cases(48, -0.25, 1.25, |[coefficient, freq]| {
+                vec![low_pass_delay(coefficient, freq * 50.0, 100.0)]
+            }),
+        ),
         (
             "delay_read",
             cases(48, -0.5, 1.0, |[a, b, c, d, e, delay]| {
@@ -118,6 +125,35 @@ fn low_pass_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
         (
             "soft_limit",
             cases(48, -2.0, 2.0, |[x, knee]| vec![soft_limit(x, knee)]),
+        ),
+    ]
+}
+
+fn fades_and_rings() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "fade_factor",
+            cases(32, -0.5, 2.0, |[length, dt]| vec![fade_factor(length, dt)]),
+        ),
+        (
+            "ring_tuning, 100",
+            cases(32, -0.5, 1.0, |[freq, seconds]| {
+                let tuning = ring_tuning(freq * 60.0, seconds, 100.0);
+                vec![tuning.lost, tuning.taken]
+            }),
+        ),
+        (
+            "ring_step, 100",
+            cases(48, -0.5, 1.0, |[sine, cosine, input, freq, seconds]| {
+                let (out, next) = ring_step(
+                    RingState { sine, cosine },
+                    input,
+                    freq * 60.0,
+                    seconds,
+                    100.0,
+                );
+                vec![out, next.sine, next.cosine]
+            }),
         ),
     ]
 }
@@ -188,6 +224,7 @@ fn the_results_are_what_they_were() {
     .into_iter()
     .chain(ladders())
     .chain(low_pass_and_shapes())
+    .chain(fades_and_rings())
     .collect();
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),

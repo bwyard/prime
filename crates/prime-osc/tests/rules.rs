@@ -24,6 +24,18 @@ fn a_triangle_is_rounded_at_its_corner_by_the_known_amount() {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(4_000))]
 
+    /// Whole turns, so that nothing of a turn is left over in the mean.
+    #[test]
+    fn a_centered_pulse_has_no_constant_part(turns in 1_u16..40, width in numbers(-0.5_f32..1.5)) {
+        let samples = 4_800_u16;
+        let freq = f32::from(turns) * 10.0;
+        let (sum, _) = (0..samples).fold((0.0_f64, 0.0), |(sum, phase), _| {
+            let (y, next) = centered_pulse_step(phase, freq, RATE, width);
+            (sum + f64::from(y), next)
+        });
+        prop_assert!((sum / f64::from(samples)).abs() < 2e-3, "{}", sum / f64::from(samples));
+    }
+
     /// The band-limited waves are the plain ones, except within two steps of an edge.
     #[test]
     fn away_from_its_edges_a_wave_is_the_plain_one(phase in numbers(0.0_f32..1.0), freq in numbers(20.0_f32..5_000.0), width in numbers(0.25_f32..0.75)) {
