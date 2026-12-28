@@ -108,6 +108,35 @@ fn ladder_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
     ]
 }
 
+fn fades_and_rings() -> Vec<(&'static str, Vec<Case>)> {
+    vec![
+        (
+            "fade_factor",
+            cases(32, -0.5, 2.0, |[length, dt]| vec![fade_factor(length, dt)]),
+        ),
+        (
+            "ring_tuning, 100",
+            cases(32, -0.5, 1.0, |[freq, seconds]| {
+                let tuning = ring_tuning(freq * 60.0, seconds, 100.0);
+                vec![tuning.lost, tuning.taken]
+            }),
+        ),
+        (
+            "ring_step, 100",
+            cases(48, -0.5, 1.0, |[sine, cosine, input, freq, seconds]| {
+                let (out, next) = ring_step(
+                    RingState { sine, cosine },
+                    input,
+                    freq * 60.0,
+                    seconds,
+                    100.0,
+                );
+                vec![out, next.sine, next.cosine]
+            }),
+        ),
+    ]
+}
+
 #[test]
 fn the_results_are_what_they_were() {
     let some = |function: fn([f32; 5]) -> Vec<f32>| -> Vec<Case> { cases(32, 0.0, 2.0, function) };
@@ -173,6 +202,7 @@ fn the_results_are_what_they_were() {
     ])
     .into_iter()
     .chain(ladder_and_shapes())
+    .chain(fades_and_rings())
     .collect();
     check(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/values.json"),

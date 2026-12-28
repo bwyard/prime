@@ -16,6 +16,9 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `ladder_tuning` / `ladder_tuned_step` — the same, with the cutoff worked out once for many samples
 - `diode_ladder_step` — the ladder of an acid bass, whose stages pull at each other, which also sings from resonance 1
 - `diode_ladder_tuning` / `diode_ladder_tuned_step` — the same, with the cutoff worked out once
+- `ring_step` — a tone that is struck and dies away, as one of the many in a bell
+- `ring_tuning` / `ring_tuned_step` — the same, with its pitch and length worked out once
+- `fade_factor` — what is left after some time of a sound that takes so many seconds to fade by 60 dB
 - `delay_read` — read a ring of samples at a delay between two samples
 - `fold_step` / `soft_limit` — wave folder and soft limit
 - `deadzone` — input deadzone with curve shaping

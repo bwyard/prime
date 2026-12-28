@@ -9,6 +9,8 @@
 //! - [`svf_step`] — resonant state-variable filter (audio)
 //! - [`ladder_step`] — resonant ladder low-pass, as in analog synthesizers (audio)
 //! - [`diode_ladder_step`] — the ladder of an acid bass, whose stages pull at each other (audio)
+//! - [`ring_step`] — a tone that is struck and dies away (audio)
+//! - [`fade_factor`] — what is left of a sound that takes so many seconds to fade (audio)
 //! - [`delay_read`] — a delay line read between two samples (audio)
 //! - [`fold_step`] and [`soft_limit`] — a wave folder and a soft limiter (audio)
 //! - [`deadzone`] — axis deadzone and response curve (gamepad input)
@@ -21,6 +23,7 @@ mod diode_ladder;
 mod filter;
 mod follow;
 mod ladder;
+mod ring;
 mod shape;
 #[cfg(test)]
 mod test_support;
@@ -39,6 +42,7 @@ pub use follow::{smoothdamp, smoothdamp_vec2, smoothdamp_vec3, spring, spring_ve
 pub use ladder::{
     LadderOutput, LadderState, LadderTuning, ladder_step, ladder_tuned_step, ladder_tuning,
 };
+pub use ring::{RingState, RingTuning, fade_factor, ring_step, ring_tuned_step, ring_tuning};
 pub use shape::{fold_step, soft_limit};
 
 #[cfg(doctest)]
