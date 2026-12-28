@@ -8,6 +8,8 @@ prime-signal::low_pass_delay
 prime-signal::ring_step
 prime-signal::ring_tuned_step
 prime-signal::ring_tuning
+prime-signal::transistor_ladder_step
+prime-signal::transistor_ladder_tuned_step
 prime-tempo::euclidean_hit
 prime-tempo::loop_position
 prime-tempo::ratchet

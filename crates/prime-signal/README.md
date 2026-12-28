@@ -14,6 +14,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `svf_step` — resonant low-pass, band-pass and high-pass in one step
 - `ladder_step` — four-stage ladder low-pass with 12 and 24 dB outputs, which sings by itself from resonance 1
 - `ladder_tuning` / `ladder_tuned_step` — the same, with the cutoff worked out once for many samples
+- `transistor_ladder_step` / `transistor_ladder_tuned_step` — the same low-pass with a bend in each stage, so loud sounds get more overtones
 - `diode_ladder_step` — the ladder of an acid bass, whose stages pull at each other, which also sings from resonance 1
 - `diode_ladder_tuning` / `diode_ladder_tuned_step` — the same, with the cutoff worked out once
 - `ring_step` — a tone that is struck and dies away, as one of the many in a bell

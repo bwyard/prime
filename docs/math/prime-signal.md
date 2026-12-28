@@ -252,6 +252,44 @@ in another unit it is $s^4 + 6.727 s^3 + 14.142 s^2 + 9.514 s + 1$.
 
 ---
 
+## transistor_ladder_step
+
+Four stages in a row, each a pair of transistors with a capacitor between them. The current through a pair is the tanh of the
+voltage across it. So a stage gains the tanh of the one before and loses its own:
+
+$$y_n' = \omega\,(\tanh y_{n-1} - \tanh y_n) \qquad y_0 = x - k\,y_4 \qquad k = 4 \cdot \text{resonance}$$
+
+For quiet sounds $\tanh y = y$, which leaves the four one-pole low-passes of `ladder_step`, and it sings from $k = 4$ at $\omega$.
+
+### In samples
+
+With $g = \tan(\pi f_c / f_s)$ and the charge $s_n$, the trapezoidal rule is
+
+$$y_n = s_n + g\,(\tanh y_{n-1} - \tanh y_n) \qquad s_n' = 2 y_n - s_n$$
+
+There is exactly one solution: from any $y_0$ the stages follow one by one, each rises with the one before, so
+$y_0 + k\,y_4 - x$ only rises with $y_0$ and is 0 once. There is no formula for it. Write each bend as a gain,
+$\tanh y = b(y)\,y$ with $0 < b \leq 1$, and divide by $1 + g$, with $h = g / (1 + g)$:
+
+$$y_n = \frac{(1-h)\,s_n + h\,b_{n-1}\,y_{n-1}}{1 - h + h\,b_n}$$
+
+If the gains are known, each $y_n$ is a rest plus a share of $y_0$, say $y_4 = r + t\,y_0$, and the loop closes with
+
+$$y_0 = \frac{x - k\,r}{1 + k\,t}$$
+
+The gains come from the charges $s_n$ first, which are half a sample old, and then once more from the $y_n$ which that gives.
+
+Why gains and not Newton's method, which comes nearer in as many steps: a tanh is flat where it is loud, and Newton's
+method takes that slope for the whole way. With a cutoff near half the sample rate it jumps far past the solution. The gains
+are never below 0, so $1 + k\,t \geq 1$ and each denominator is at least $1 - h$, whatever the guess.
+
+### How flat it sings
+
+A sine that goes through a tanh comes out weaker, so a stage with a loud sound on it is slower, as if $\omega$ were lower. The
+sine grows until the loop gives back just as much as is lost. More resonance makes it louder, and with that flatter.
+
+---
+
 ## fade_factor
 
 What is left after $dt$ seconds of a sound that takes $L$ seconds to fall by 60 dB, which is to a thousandth:

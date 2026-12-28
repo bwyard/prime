@@ -5,6 +5,7 @@
 ### Features
 
 - **prime-signal:** the diode ladder of an acid bass (`diode_ladder_step`, or `diode_ladder_tuning` and `diode_ladder_tuned_step` to work out the cutoff once), in Rust only
+- **prime-signal:** the ladder with a bend in each of its four stages (`transistor_ladder_step`, or `ladder_tuning` and `transistor_ladder_tuned_step` to work out the cutoff once), in Rust only
 - **prime-signal:** a tone that is struck and dies away in so many seconds (`ring_step`, or `ring_tuning` and `ring_tuned_step` to work out its pitch and length once), and what is left of a sound that fades in so many seconds (`fade_factor`), in Rust only
 - **prime-osc:** the level of an envelope from its state, also during its release (`adsr_level`), and a pulse around 0, whose width can move without a thump (`centered_pulse_step`), in Rust only
 - **prime-signal:** how many samples the one-pole low-pass delays a tone (`low_pass_delay`), to keep a string or pipe with that filter in its loop in tune, in Rust only
