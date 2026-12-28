@@ -1,6 +1,12 @@
+prime-osc::adsr_level
+prime-osc::centered_pulse_step
 prime-signal::diode_ladder_step
 prime-signal::diode_ladder_tuned_step
 prime-signal::diode_ladder_tuning
+prime-signal::fade_factor
+prime-signal::ring_step
+prime-signal::ring_tuned_step
+prime-signal::ring_tuning
 prime-tempo::euclidean_hit
 prime-tempo::loop_position
 prime-tempo::ratchet

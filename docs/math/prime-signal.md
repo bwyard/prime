@@ -201,19 +201,47 @@ staying still, so it can move every sample.
 Four capacitors in a row with diodes between them, as in the bass synthesizer of acid house. For quiet sounds a diode is a
 resistor, so each stage is pulled by both of its neighbours. The first capacitor is half as big, so it moves twice as fast:
 
-$$egin{aligned}
-y_1' &= 2,(u - y_1 + y_2) \
-y_2' &= y_1 - 2 y_2 + y_3 \
-y_3' &= y_2 - 2 y_3 + y_4 \
+$$\begin{aligned}
+y_1' &= 2\,(u - y_1 + y_2) \\
+y_2' &= y_1 - 2 y_2 + y_3 \\
+y_3' &= y_2 - 2 y_3 + y_4 \\
 y_4' &= y_3 - 2 y_4
-end{aligned} qquad u = 	anh(x - k,y_4)$$
+\end{aligned} \qquad u = \tanh(x - k\,y_4)$$
 
-Without the tanh, $y_3 = (s+2),y_4$ and so on up to $u$, which gives
+Without the tanh, $y_3 = (s+2)\,y_4$ and so on up to $u$, which gives
 
-$$rac{y_4}{x} = rac{1}{	frac12 s^4 + 4 s^3 + 10 s^2 + 8 s + 1 + k}$$
+$$\frac{y_4}{x} = \frac{1}{\tfrac12 s^4 + 4 s^3 + 10 s^2 + 8 s + 1 + k}$$
 
-It sings where $4 s^3 + 8 s = 0$, so at $s = isqrt2$, and there $	frac12 cdot 4 - 10 cdot 2 + 1 + k = 0$ gives $k = 17$. So
-$k = 17 cdot 	ext{resonance}$, and a stage has the pace $g / sqrt2$ with $g = 	an(pi f_c / f_s)$.
+It sings where $4 s^3 + 8 s = 0$, so at $s = i\sqrt2$, and there $\tfrac12 \cdot 4 - 10 \cdot 2 + 1 + k = 0$ gives
+$k = 17$. So $k = 17 \cdot \text{resonance}$, and a stage has the pace $g / \sqrt2$ with $g = \tan(\pi f_c / f_s)$.
 
 [Tim Stinchcombe](https://www.timstinchcombe.co.uk/index.php?pge=diode) worked the same out from the circuit: with $s$ counted
 in another unit it is $s^4 + 6.727 s^3 + 14.142 s^2 + 9.514 s + 1$.
+
+---
+
+## fade_factor
+
+What is left after $dt$ seconds of a sound that takes $L$ seconds to fall by 60 dB, which is to a thousandth:
+
+$$y = 10^{-3\,dt / L} = e^{-6.908\,dt / L}$$
+
+---
+
+## ring_step
+
+A point that turns around 0 and comes nearer to it. Its height is a sine that dies away. With
+$\theta = 2\pi f / f_s$ and $r = 10^{-3 / (L f_s)}$, one sample is
+
+$$s' = r\,(s \cos\theta + c \sin\theta) \qquad c' = r\,(c \cos\theta - s \sin\theta)$$
+
+and after a hit of 1, which goes into $c$,
+
+$$y(t) = \sin(2\pi f t) \cdot 10^{-3t / L}$$
+
+For a long low tone $r \cos\theta$ is so close to 1 that rounding would change its length. So the step takes away what
+is lost instead, which is a small number and keeps its digits:
+
+$$1 - r\cos\theta = (1 - r) + 2r \sin^2\frac{\theta}{2}$$
+
+A turn with $r \le 1$ makes no point go further out, so pitch and length can change at every sample.

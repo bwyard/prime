@@ -150,6 +150,7 @@ the envelope immediately transitions to Release from the current level.
 
 Thread `new_state` forward. `AdsrState` contains: stage, current value, elapsed time
 in current stage. `AdsrState::IDLE` is the initial rest state (Done, value 0).
+In the release the value stays $v_0$, so `adsr_level` works out the level from the state.
 
 ## Band-limited sawtooth and pulse
 
@@ -158,7 +159,7 @@ fold back as tones that are out of tune with the note. PolyBLEP replaces the jum
 a cubic B-spline, two samples wide on each side. With $d = f / f_s$, phase $p$, and $t$ the distance
 from the jump in samples:
 
-$$r(t) = \begin{cases} 1 - \tfrac{4}{3}t + \tfrac{2}{3}t^3 - \tfrac{1}{4}t^4 & 0 \le t < 1 \ \tfrac{1}{12}(2 - t)^4 & 1 \le t < 2 \ 0 & t \ge 2 \end{cases}$$
+$$r(t) = \begin{cases} 1 - \tfrac{4}{3}t + \tfrac{2}{3}t^3 - \tfrac{1}{4}t^4 & 0 \le t < 1 \\ \tfrac{1}{12}(2 - t)^4 & 1 \le t < 2 \\ 0 & t \ge 2 \end{cases}$$
 
 $$b(p) = r\!\left(\frac{1 - p}{d}\right) - r\!\left(\frac{p}{d}\right)$$
 
@@ -168,13 +169,15 @@ The curve scales a partial at frequency $f$ by $\text{sinc}^4(f / f_s)$, which i
 $f_s$ = 48 kHz. For a sawtooth at 1010 Hz, the loudest false tone below 10 kHz is 82 dB under the
 fundamental. The plain sawtooth reaches 32 dB, and a two-sample correction 57 dB.
 
+The mean of the pulse is $2w - 1$. `centered_pulse_step` takes it away, so a width that moves does not move the whole wave.
+
 ## Band-limited triangle
 
 A triangle has corners instead of jumps. Its false tones are weaker, but at 3.5 kHz they still reach
 31 dB under the note. PolyBLAMP rounds the corners with the integral of the curve above. For a slope
 that rises by 2 per sample, $t$ samples away:
 
-$$R(t) = \int_t^2 r(u)\,du = \begin{cases} \tfrac{7}{15} - t + \tfrac{2}{3}t^2 - \tfrac{1}{6}t^4 + \tfrac{1}{20}t^5 & 0 \le t < 1 \ \tfrac{1}{60}(2 - t)^5 & 1 \le t < 2 \ 0 & t \ge 2 \end{cases}$$
+$$R(t) = \int_t^2 r(u)\,du = \begin{cases} \tfrac{7}{15} - t + \tfrac{2}{3}t^2 - \tfrac{1}{6}t^4 + \tfrac{1}{20}t^5 & 0 \le t < 1 \\ \tfrac{1}{60}(2 - t)^5 & 1 \le t < 2 \\ 0 & t \ge 2 \end{cases}$$
 
 The slope of a triangle changes by $8d$ per sample at phase 0.75 and by $-8d$ at 0.25, so each corner
 gets $\pm 4d\,R$, counted on both of its sides.
