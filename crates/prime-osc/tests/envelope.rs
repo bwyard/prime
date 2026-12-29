@@ -1,6 +1,8 @@
 //! The envelope across its stages, and when its gate changes early.
 
-use prime_osc::{AdsrParams, AdsrStage, AdsrState, adsr_curve_step, adsr_restart, adsr_step};
+use prime_osc::{
+    AdsrParams, AdsrStage, AdsrState, adsr_curve_step, adsr_level, adsr_restart, adsr_step,
+};
 use proptest::prelude::*;
 use random_numbers::numbers;
 
@@ -53,6 +55,18 @@ fn a_release_that_is_over_restarts_from_silence() {
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(4_000))]
+
+    #[test]
+    fn its_level_is_the_one_that_is_heard(held in 0_usize..500, released in 0_usize..700, bend in numbers(0.0_f32..8.0)) {
+        let run = |state, gate, steps| (0..steps).fold((0.0, state), |(_, state), _| adsr_curve_step(state, &PARAMS, bend, gate, DT));
+        let (heard, holding) = run(AdsrState::IDLE, true, held);
+        prop_assert!((adsr_level(holding, &PARAMS, bend) - heard).abs() < 1e-6);
+        let (_, state) = run(holding, false, released + 1);
+        let (next, after) = adsr_curve_step(state, &PARAMS, bend, false, DT);
+        // The last step of a release goes to 0 at once.
+        let most = if after == AdsrState::IDLE { 0.03 } else { 1e-6 };
+        prop_assert!((adsr_level(state, &PARAMS, bend) - next).abs() <= most);
+    }
 
     /// From one step to the next it moves by no more than it does anyway, at every stage.
     #[test]

@@ -1,7 +1,7 @@
 //! The filter of early analog synthesizers.
 
-/// The highest resonance. The filter sings by itself from 1.
-const MOST_RESONANCE: f32 = 1.25;
+/// The highest resonance. The filter sings by itself above 1.
+pub(crate) const MOST_RESONANCE: f32 = 1.25;
 
 /// State of [`ladder_step`]. Thread it forward from sample to sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,9 +39,14 @@ pub struct LadderOutput {
 ///
 /// # Arguments
 /// * `input` - An input of 1 is bent audibly, one of 0.1 hardly
-/// * `resonance` - 0 is none. From 1 the filter sings at the cutoff by itself, once it has heard something
+/// * `resonance` - 0 is none. Above 1 the filter sings at the cutoff by itself, once it has heard something: a sine of
+///   0.11 at 1.05 and of 0.21 at 1.25. The closer to 1, the slower it gets there, and at 1 it still fades out
 ///
 /// Resonance takes level away below the cutoff, by 1 / (1 + 4 × resonance) for quiet sounds.
+///
+/// High up it is darker than an analog one, as every filter of this kind: it treats a frequency f as
+/// tan(π × f / sample_rate) × sample_rate / π. With a cutoff of 1 kHz at 48 kHz, that takes another 0.7 dB at 4 kHz, 3 dB
+/// at 8 kHz and 17 dB at 16 kHz.
 ///
 /// # Returns
 /// `(output, new_state)` — thread `new_state` into the next call. With a cutoff of up to a quarter of the sample rate,

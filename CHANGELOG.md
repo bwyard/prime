@@ -1,5 +1,28 @@
 # prime — Changelog
 
+## 1.4.0
+
+### Features
+
+- **prime-signal:** the diode ladder of an acid bass (`diode_ladder_step`, or `diode_ladder_tuning` and `diode_ladder_tuned_step` to work out the cutoff once), in Rust only
+- **prime-signal:** the ladder with a bend in each of its four stages (`transistor_ladder_step`, or `ladder_tuning` and `transistor_ladder_tuned_step` to work out the cutoff once), in Rust only
+- **prime-signal:** a tone that is struck and dies away in so many seconds (`ring_step`, or `ring_tuning` and `ring_tuned_step` to work out its pitch and length once), and what is left of a sound that fades in so many seconds (`fade_factor`), in Rust only
+- **prime-osc:** the level of an envelope from its state, also during its release (`adsr_level`), and a pulse around 0, whose width can move without a thump (`centered_pulse_step`), in Rust only
+- **prime-signal:** how many samples the one-pole low-pass delays a tone (`low_pass_delay`), to keep a string or pipe with that filter in its loop in tune, in Rust only
+- **prime-tempo:** the tempo of ticks that arrive, such as those of a MIDI clock (`ticks_to_bpm`), in Rust only
+
+### Fixes
+
+- **prime-random:** `poisson_disk_2d` no longer copies its grid for every point. The points are exactly the same. An area of 500 × 500 with points 5 apart takes 19 ms, where it took 241
+- **prime-random:** `poisson_disk_2d` with a distance of 0 has no points, where it never ended
+
+### Documentation
+
+- **prime-signal, prime-osc:** formulas that could not be read on their maths pages
+- **prime-osc:** where the level of an envelope is during its release, the mean of a pulse, and how loud the false tones of hard sync are
+- **prime-signal:** from which resonance the ladder sings and how loud, and how much darker it is high up than an analog one
+- **prime-tempo:** how to get whole ticks back from `unswing` at a share of 2/3
+
 ## 1.3.0
 
 ### Features

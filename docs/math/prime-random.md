@@ -244,9 +244,10 @@ Measured on merged `dev` branch with `cargo bench -p prime-random` (criterion 0.
 |----------|------|--------|-------|
 | prng_next (1K chain) | 1.33 µs | 1.3 ns | Near theoretical minimum for 32-bit hash |
 | prng_gaussian (1K chain) | 434 ns | 0.4 ns | Box-Muller amortizes well in chains |
-| poisson_disk_2d 50x50 | 206 µs | — | ~40 points placed |
-| poisson_disk_2d 100x100 | 1.19 ms | — | ~160 points, grid clone dominates |
-| poisson_disk_2d 200x200 | 8.02 ms | — | ~640 points, still sub-frame |
+| poisson_disk_2d 50x50 | 181 µs | — | Measured 2026-12-27, points 5 apart |
+| poisson_disk_2d 100x100 | 727 µs | — | |
+| poisson_disk_2d 200x200 | 2.93 ms | — | Four times the area, four times as long |
+| poisson_disk_2d 500x500 | 19.3 ms | — | |
 | monte_carlo_1d n=100 | 671 ns | 6.7 ns | sin() is the bottleneck |
 | monte_carlo_1d n=10K | 88.2 µs | 8.8 ns | Slight cache pressure at scale |
 | monte_carlo_1d_stratified n=10K | 64.4 µs | 6.4 ns | **27% faster**, O(1/n) convergence |

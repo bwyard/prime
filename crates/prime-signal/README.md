@@ -10,9 +10,16 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `spring` / `spring_vec2` / `spring_vec3` — spring-damper simulation
 - `low_pass` / `high_pass` — first-order filters
 - `low_pass_coefficient` / `low_pass_step` — the low-pass with its coefficient worked out once
+- `low_pass_delay` — how many samples the low-pass delays a tone, to keep a string with that filter in tune
 - `svf_step` — resonant low-pass, band-pass and high-pass in one step
 - `ladder_step` — four-stage ladder low-pass with 12 and 24 dB outputs, which sings by itself from resonance 1
 - `ladder_tuning` / `ladder_tuned_step` — the same, with the cutoff worked out once for many samples
+- `transistor_ladder_step` / `transistor_ladder_tuned_step` — the same low-pass with a bend in each stage, so loud sounds get more overtones
+- `diode_ladder_step` — the ladder of an acid bass, whose stages pull at each other, which also sings from resonance 1
+- `diode_ladder_tuning` / `diode_ladder_tuned_step` — the same, with the cutoff worked out once
+- `ring_step` — a tone that is struck and dies away, as one of the many in a bell
+- `ring_tuning` / `ring_tuned_step` — the same, with its pitch and length worked out once
+- `fade_factor` — what is left after some time of a sound that takes so many seconds to fade by 60 dB
 - `delay_read` — read a ring of samples at a delay between two samples
 - `fold_step` / `soft_limit` — wave folder and soft limit
 - `deadzone` — input deadzone with curve shaping

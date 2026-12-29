@@ -1,6 +1,6 @@
 {
   "name": "@prime/prime-render",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Render math utilities — projection, viewport transforms",
   "license": "MIT",
   "type": "module",
@@ -38,7 +38,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^5.4.0",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
 }
