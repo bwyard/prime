@@ -168,6 +168,12 @@ fn the_results_are_what_they_were() {
             cases(24, 0.0, 1.0, |[note]| vec![note_to_freq(note * 100.0)]),
         ),
         (
+            "semitones_to_ratio",
+            cases(24, -48.0, 48.0, |[semitones]| {
+                vec![semitones_to_ratio(semitones)]
+            }),
+        ),
+        (
             "freq_to_note",
             cases(24, 0.0, 1.0, |[freq]| vec![freq_to_note(freq * 1_000.0)]),
         ),

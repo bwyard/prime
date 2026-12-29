@@ -20,6 +20,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 - `ring_step` — a tone that is struck and dies away, as one of the many in a bell
 - `ring_tuning` / `ring_tuned_step` — the same, with its pitch and length worked out once
 - `fade_factor` — what is left after some time of a sound that takes so many seconds to fade by 60 dB
+- `db_to_gain` — decibels to the factor that makes a sound that much louder or softer
 - `delay_read` — read a ring of samples at a delay between two samples
 - `fold_step` / `soft_limit` — wave folder and soft limit
 - `deadzone` — input deadzone with curve shaping

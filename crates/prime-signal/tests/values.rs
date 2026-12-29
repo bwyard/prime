@@ -132,6 +132,10 @@ fn low_pass_and_shapes() -> Vec<(&'static str, Vec<Case>)> {
 fn fades_and_rings() -> Vec<(&'static str, Vec<Case>)> {
     vec![
         (
+            "db_to_gain",
+            cases(24, -60.0, 40.0, |[db]| vec![db_to_gain(db)]),
+        ),
+        (
             "fade_factor",
             cases(32, -0.5, 2.0, |[length, dt]| vec![fade_factor(length, dt)]),
         ),

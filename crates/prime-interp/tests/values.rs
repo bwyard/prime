@@ -29,6 +29,12 @@ fn the_results_are_what_they_were() {
             cases(16, -3.0, 3.0, |[v, a, b, c, d]| vec![remap(v, a, b, c, d)]),
         ),
         (
+            "step_toward",
+            cases(32, -1.0, 3.0, |[value, target, step]| {
+                vec![step_toward(value, target, step)]
+            }),
+        ),
+        (
             "repeat",
             cases(32, -9.0, 9.0, |[t, length]| vec![repeat(t, length)]),
         ),

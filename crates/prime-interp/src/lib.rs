@@ -1,7 +1,7 @@
 //! prime-interp — Interpolation, easing, and smoothstep functions.
 //!
 //! # Modules
-//! - Basic: [`lerp`], [`inv_lerp`], [`remap`]
+//! - Basic: [`lerp`], [`inv_lerp`], [`remap`], [`step_toward`]
 //! - Smooth: [`smoothstep`], [`smootherstep`]
 //! - Easing: quad, cubic, quart, quint, sine, expo, circ, elastic, bounce
 //!
@@ -29,7 +29,7 @@ pub use ease::{
     ease_out_cubic, ease_out_elastic, ease_out_expo, ease_out_quad, ease_out_quart, ease_out_quint,
     ease_out_sine,
 };
-pub use linear::{inv_lerp, lerp, lerp_clamped, pingpong, remap, repeat};
+pub use linear::{inv_lerp, lerp, lerp_clamped, pingpong, remap, repeat, step_toward};
 pub use smooth::{smootherstep, smoothstep};
 
 #[cfg(doctest)]

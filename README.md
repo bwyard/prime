@@ -56,9 +56,9 @@ let distance = smooth_union(ball, block, 0.1);
 | Crate | Description | Functions | Tests |
 |-------|-------------|-----------|-------|
 | **prime-random** | Mulberry32 PRNG, distributions, Bridson, Monte Carlo, Halton | 27 | 116 |
-| **prime-interp** | Lerp, smoothstep, 10 easing families, repeat, pingpong | 37 | 59 |
-| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filters, ringing tones, fades, delay reading, wave folder, soft limit, deadzone (f32/Vec2/Vec3) | 28 | 130 |
-| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, hard sync, ADSR and curved envelopes, pitch glides, note numbers | 21 | 91 |
+| **prime-interp** | Lerp, smoothstep, steps in a straight line, 10 easing families, repeat, pingpong | 38 | 65 |
+| **prime-signal** | Smoothdamp, spring, low/high pass, resonant filters, ringing tones, fades, decibels, delay reading, wave folder, soft limit, deadzone (f32/Vec2/Vec3) | 29 | 134 |
+| **prime-osc** | LFO waveforms, band-limited saw/pulse/triangle, hard sync, ADSR and curved envelopes, pitch glides, note numbers and intervals | 22 | 94 |
 | **prime-noise** | Perlin, simplex, FBM, Worley, curl noise (2D/3D) | 13 | 81 |
 | **prime-color** | Oklab, sRGB, HSL/HSV, luminance, contrast, palette | 14 | 77 |
 | **prime-splines** | Bezier, Catmull-Rom, B-spline, slerp, arc-length | 15 | 70 |

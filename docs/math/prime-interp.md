@@ -35,6 +35,15 @@ Maps a value from one range to another by composing inv_lerp and lerp:
 
 $$\text{remap}(v, i_0, i_1, o_0, o_1) = \text{lerp}\!\left(o_0,\; o_1,\; \text{inv\_lerp}(i_0, i_1, v)\right)$$
 
+### step_toward
+
+One step of at most $s$ from $v$ toward the target $g$:
+
+$$\text{step\_toward}(v, g, s) = \begin{cases} g & |g - v| \le s \\ v + \text{sign}(g - v)\,s & \text{otherwise} \end{cases}$$
+
+It arrives after $\lceil |g - v| / s \rceil$ steps, now and then one more because of rounding. An exponential approach never
+arrives. A step below 0 counts as 0.
+
 ---
 
 ## Wrapping

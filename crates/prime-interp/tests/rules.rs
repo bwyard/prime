@@ -116,6 +116,21 @@ proptest! {
     }
 
     #[test]
+    fn a_step_never_goes_past(value in numbers(-9.0_f32..9.0), target in numbers(-9.0_f32..9.0), step in numbers(0.0_f32..3.0)) {
+        let next = step_toward(value, target, step);
+        prop_assert!((value.min(target)..=value.max(target)).contains(&next));
+        prop_assert!((next - value).abs() <= step + 1e-5);
+    }
+
+    #[test]
+    fn equal_steps_arrive_in_time(value in numbers(-9.0_f32..9.0), way in numbers(0.1_f32..9.0), steps in 1_u8..200) {
+        let step = way / f32::from(steps);
+        let walk = |target| (0..=steps).fold(value, |at, _| step_toward(at, target, step));
+        prop_assert_eq!(walk(value + way), value + way);
+        prop_assert_eq!(walk(value - way), value - way);
+    }
+
+    #[test]
     fn repeating_stays_in_the_range_and_comes_back(t in numbers(-50.0_f32..50.0), length in numbers(0.1_f32..9.0)) {
         let around = |a: f32, b: f32| { let d = (a - b).abs(); d.min((length - d).abs()) < 1e-3 };
         prop_assert!((-1e-5..=length + 1e-5).contains(&repeat(t, length)));

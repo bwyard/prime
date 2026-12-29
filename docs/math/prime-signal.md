@@ -290,6 +290,14 @@ sine grows until the loop gives back just as much as is lost. More resonance mak
 
 ---
 
+## db_to_gain
+
+$$g = 10^{\,\text{dB} / 20}$$
+
+For the height of a wave. Its power goes with the square of that, hence 20 and not 10. Decibels add up, so gains multiply.
+
+---
+
 ## fade_factor
 
 What is left after $dt$ seconds of a sound that takes $L$ seconds to fall by 60 dB, which is to a thousandth:

@@ -8,6 +8,7 @@ Part of the [prime](https://github.com/bwyard/prime) math ecosystem.
 
 - `lerp` / `lerp_clamped` / `inv_lerp` — linear interpolation
 - `remap` — map a value from one range to another
+- `step_toward` — a step in a straight line that never goes past its target and arrives exactly
 - `smoothstep` / `smootherstep` — Hermite interpolation
 - `repeat` / `pingpong` — wrapping and bouncing ranges
 - Easing functions: `ease_in/out/in_out` × quad, cubic, quart, quint, sine, expo, circ, back, elastic, bounce

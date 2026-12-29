@@ -78,6 +78,45 @@ pub fn remap(v: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f3
     lerp(out_min, out_max, inv_lerp(in_min, in_max, v))
 }
 
+/// One step from `value` toward `target` in a straight line, at most `max_step` far.
+///
+/// It never goes past the target, and the last step ends exactly on it. A filter such as a low-pass only comes nearer.
+/// For a fade that takes so many seconds, step by the whole way × dt / seconds.
+///
+/// # Math
+///   y = target,  if |target − value| ≤ max_step
+///   y = value + sign(target − value) × max_step,  otherwise
+///
+/// # Arguments
+/// * `value` - Where it is now
+/// * `target` - Where it goes. It may be another one at every call.
+/// * `max_step` - The most it moves in this call, up or down
+///
+/// # Returns
+/// The next value. Pass it back in as `value`.
+///
+/// # Edge cases
+/// * `max_step <= 0` or NaN → stays at `value`
+/// * `max_step` too small to change `value` as an `f32` (less than about `value` / 30 million) → never arrives
+///
+/// # Example
+/// ```rust
+/// use prime_interp::step_toward;
+/// assert_eq!(step_toward(0.0, 1.0, 0.75), 0.75);
+/// assert_eq!(step_toward(0.75, 1.0, 0.75), 1.0);
+/// assert_eq!(step_toward(1.0, 0.0, 0.25), 0.75);
+/// ```
+#[must_use]
+pub fn step_toward(value: f32, target: f32, max_step: f32) -> f32 {
+    let step = max_step.max(0.0);
+    let way = target - value;
+    if way.abs() <= step {
+        target
+    } else {
+        value + step.copysign(way)
+    }
+}
+
 /// Repeat: wraps t into [0, length).
 ///
 /// `repeat(2.5, 1.0) = 0.5`
@@ -189,6 +228,27 @@ mod tests {
     #[test]
     fn lerp_clamped_clamps_below() {
         assert!((lerp_clamped(0.0, 10.0, -0.5) - 0.0).abs() < EPSILON);
+    }
+
+    #[test]
+    fn a_step_goes_up_and_down_by_no_more_than_it_may() {
+        assert_eq!(step_toward(1.0, 5.0, 0.5), 1.5);
+        assert_eq!(step_toward(1.0, -5.0, 0.5), 0.5);
+    }
+
+    #[test]
+    fn the_last_step_ends_on_the_target() {
+        assert_eq!(step_toward(0.9, 1.0, 0.5), 1.0);
+        assert_eq!(step_toward(1.5, 1.0, 0.5), 1.0);
+        assert_eq!(step_toward(1.0, 1.0, 0.0), 1.0);
+        assert_eq!(step_toward(-3.0, 1.0, f32::INFINITY), 1.0);
+    }
+
+    #[test]
+    fn a_step_that_is_no_step_stays() {
+        assert_eq!(step_toward(1.0, 5.0, 0.0), 1.0);
+        assert_eq!(step_toward(1.0, 5.0, -2.0), 1.0);
+        assert_eq!(step_toward(1.0, 5.0, f32::NAN), 1.0);
     }
 
     #[test]
