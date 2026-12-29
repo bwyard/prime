@@ -83,6 +83,10 @@ pub fn remap(v: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f3
 /// It never goes past the target, and the last step ends exactly on it. A filter such as a low-pass only comes nearer.
 /// For a fade that takes so many seconds, step by the whole way × dt / seconds.
 ///
+/// Every step is rounded, and over very many that adds up. At 48 kHz a fade between 0 and 1, or from 440 to 880, ends
+/// within 0.5% of its time up to 10 seconds. In 2 minutes it can be off by 20%. For those, count the time and use
+/// [`lerp`].
+///
 /// # Math
 ///   y = target,  if |target − value| ≤ max_step
 ///   y = value + sign(target − value) × max_step,  otherwise
@@ -97,7 +101,7 @@ pub fn remap(v: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f3
 ///
 /// # Edge cases
 /// * `max_step <= 0` or NaN → stays at `value`
-/// * `max_step` too small to change `value` as an `f32` (less than about `value` / 30 million) → never arrives
+/// * `max_step` too small to change `value` as an `f32` (from about `value` / 17 million down) → may never arrive
 ///
 /// # Example
 /// ```rust
