@@ -293,6 +293,7 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 - ✅ `cargo publish` all PRIME crates of that time in dependency order (1.1.1, 2026-04-05)
 - ✅ `cargo publish` 1.2.0 of all PRIME crates, `prime-tempo` for the first time (2026-12-26)
 - ✅ `cargo publish` 1.3.0 of all PRIME crates (2026-12-27)
+- ✅ `cargo publish` 1.4.0 of all PRIME crates (2026-12-28)
 - `pnpm publish` all TS packages
 - `cargo publish` STAGE crates
 - crates.io + npm README, examples, docs
@@ -315,6 +316,7 @@ All 14 crates have a TS package. Cross-language tests for every crate.
 | 2026-04-05 | Phase 11 — PRIME crates on crates.io (1.1.1) | ✅ |
 | 2026-12-26 | Phase 11 — PRIME crates 1.2.0 on crates.io, with `prime-tempo` | ✅ |
 | 2026-12-27 | Phase 11 — PRIME crates 1.3.0 on crates.io: hard sync, ladder filter, delay reading, wave folder, soft limit, note numbers, envelope restart, rhythm | ✅ |
+| 2026-12-28 | Phase 11 — PRIME crates 1.4.0 on crates.io: diode ladder, ladder that bends, ringing tones and fades, envelope level, centered pulse, tempo of a clock | ✅ |
 | — | Phase 11 — TypeScript packages on npm, STAGE crates on crates.io | **Next** |
 
 ## Deferred items

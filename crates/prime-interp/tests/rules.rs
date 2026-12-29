@@ -35,6 +35,31 @@ fn close(a: f32, b: f32) -> bool {
     (a - b).abs() <= 1e-3
 }
 
+/// How many steps a fade takes at 48 kHz, as a share of what was asked.
+fn time_taken(from: f32, to: f32, seconds: u16) -> f64 {
+    let asked = u32::from(seconds) * 48_000;
+    let step = (to - from).abs() / (f32::from(seconds) * 48_000.0);
+    let steps = std::iter::successors(Some(from), |&at| {
+        (at != to).then(|| step_toward(at, to, step))
+    })
+    .take(asked as usize * 2)
+    .count();
+    (steps - 1) as f64 / f64::from(asked)
+}
+
+#[test]
+fn a_fade_takes_as_long_as_the_documentation_says() {
+    for (from, to) in [(0.0, 1.0), (1.0, 0.0), (440.0, 880.0)] {
+        for seconds in [1, 2, 10] {
+            let taken = time_taken(from, to, seconds);
+            assert!((taken - 1.0).abs() < 0.005, "{from} {seconds}: {taken}");
+        }
+        assert!((time_taken(from, to, 120) - 1.0).abs() < 0.2);
+    }
+    assert!((time_taken(0.0, 1.0, 120) - 0.975).abs() < 0.001);
+    assert!((time_taken(440.0, 880.0, 120) - 1.183).abs() < 0.001);
+}
+
 #[test]
 fn every_easing_starts_at_zero_and_ends_at_one() {
     let back: [(&str, Ease); 2] = [("in back", ease_in_back), ("out back", ease_out_back)];
@@ -113,6 +138,21 @@ proptest! {
         prop_assert!(close(inv_lerp(a, b, lerp(a, b, t)), t));
         prop_assert!(close(remap(lerp(a, b, t), a, b, c, c - length), lerp(c, c - length, t)));
         prop_assert!((a - 1e-5..=b + 1e-5).contains(&lerp_clamped(a, b, t)));
+    }
+
+    #[test]
+    fn a_step_never_goes_past(value in numbers(-9.0_f32..9.0), target in numbers(-9.0_f32..9.0), step in numbers(0.0_f32..3.0)) {
+        let next = step_toward(value, target, step);
+        prop_assert!((value.min(target)..=value.max(target)).contains(&next));
+        prop_assert!((next - value).abs() <= step + 1e-5);
+    }
+
+    #[test]
+    fn equal_steps_arrive_in_time(value in numbers(-9.0_f32..9.0), way in numbers(0.1_f32..9.0), steps in 1_u8..200) {
+        let step = way / f32::from(steps);
+        let walk = |target| (0..=steps).fold(value, |at, _| step_toward(at, target, step));
+        prop_assert_eq!(walk(value + way), value + way);
+        prop_assert_eq!(walk(value - way), value - way);
     }
 
     #[test]

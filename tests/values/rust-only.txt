@@ -1,5 +1,8 @@
+prime-interp::step_toward
 prime-osc::adsr_level
 prime-osc::centered_pulse_step
+prime-osc::semitones_to_ratio
+prime-signal::db_to_gain
 prime-signal::diode_ladder_step
 prime-signal::diode_ladder_tuned_step
 prime-signal::diode_ladder_tuning

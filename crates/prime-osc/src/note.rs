@@ -4,6 +4,24 @@
 const A4: f32 = 69.0;
 const A4_HZ: f32 = 440.0;
 
+/// How many times higher a sound gets when it goes up by so many semitones.
+///
+/// # Math
+///   r = 2^(semitones / 12)
+///
+/// Below 0 it goes down. Parts of a semitone are fine: 0.01 is one cent. Intervals add up, so their ratios multiply.
+///
+/// # Example
+/// ```rust
+/// assert_eq!(prime_osc::semitones_to_ratio(12.0), 2.0);
+/// assert_eq!(prime_osc::semitones_to_ratio(-12.0), 0.5);
+/// assert!((prime_osc::semitones_to_ratio(7.0) - 1.4983).abs() < 1e-4);
+/// ```
+#[must_use]
+pub fn semitones_to_ratio(semitones: f32) -> f32 {
+    (semitones / 12.0).exp2()
+}
+
 /// Frequency of a note number, tuned to A4 = 440 Hz in equal steps.
 ///
 /// # Math
@@ -18,7 +36,7 @@ const A4_HZ: f32 = 440.0;
 /// ```
 #[must_use]
 pub fn note_to_freq(note: f32) -> f32 {
-    A4_HZ * ((note - A4) / 12.0).exp2()
+    A4_HZ * semitones_to_ratio(note - A4)
 }
 
 /// Note number of a frequency, the way back from [`note_to_freq`].

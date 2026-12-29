@@ -35,6 +35,27 @@ Maps a value from one range to another by composing inv_lerp and lerp:
 
 $$\text{remap}(v, i_0, i_1, o_0, o_1) = \text{lerp}\!\left(o_0,\; o_1,\; \text{inv\_lerp}(i_0, i_1, v)\right)$$
 
+### step_toward
+
+One step of at most $s$ from $v$ toward the target $g$:
+
+$$\text{step\_toward}(v, g, s) = \begin{cases} g & |g - v| \le s \\ v + \text{sign}(g - v)\,s & \text{otherwise} \end{cases}$$
+
+It arrives after $\lceil |g - v| / s \rceil$ steps, if nothing is rounded. An exponential approach never arrives. A step
+below 0 counts as 0.
+
+Every step is rounded to an `f32`, and with very many small steps that adds up. At 48 kHz:
+
+| Fade | 0 to 1 | 440 to 880 |
+|---|---|---|
+| 5 ms | +0.4% | +0.4% |
+| 0.5 s | +0.01% | +0.1% |
+| 10 s | −0.1% | +0.1% |
+| 30 s | −1.2% | +0.1% |
+| 120 s | −2.5% | +18% |
+
+For fades of more than 10 seconds, count the time and use `lerp`.
+
 ---
 
 ## Wrapping

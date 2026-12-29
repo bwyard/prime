@@ -1,5 +1,13 @@
 # prime — Changelog
 
+## Unreleased
+
+### Features
+
+- **prime-osc:** how many times higher a sound gets when it goes up by so many semitones (`semitones_to_ratio`), in Rust only
+- **prime-interp:** a step in a straight line toward a value, which never goes past it and arrives exactly (`step_toward`), in Rust only
+- **prime-signal:** decibels to a factor (`db_to_gain`), in Rust only
+
 ## 1.4.0
 
 ### Features

@@ -182,6 +182,13 @@ $$R(t) = \int_t^2 r(u)\,du = \begin{cases} \tfrac{7}{15} - t + \tfrac{2}{3}t^2 -
 The slope of a triangle changes by $8d$ per sample at phase 0.75 and by $-8d$ at 0.25, so each corner
 gets $\pm 4d\,R$, counted on both of its sides.
 
+## Notes and intervals
+
+$$r(n) = 2^{n / 12} \qquad f(\text{note}) = 440 \, r(\text{note} - 69) \qquad \text{note}(f) = 69 + 12 \log_2 \frac{f}{440}$$
+
+An octave doubles the frequency, and is split in 12 equal steps. Intervals add up, so their ratios multiply:
+$r(a + b) = r(a)\,r(b)$.
+
 ## Exponential curve
 
 $$c(t) = \frac{1 - e^{-kt}}{1 - e^{-k}} \qquad c(t) = t \text{ for } k = 0$$
